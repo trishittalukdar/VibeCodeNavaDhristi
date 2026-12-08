@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TalentLens AI — Enterprise Resume Screening &amp; Talent Intelligence</title>
+  <title>TalentLens AI — Kinetic Editorial Resume Screening Studio</title>
 
-  <!-- Google Fonts: Plus Jakarta Sans, Inter, JetBrains Mono -->
+  <!-- Google Fonts: Instrument Serif, Plus Jakarta Sans, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -17,17 +17,15 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-            display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
             mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
           },
           colors: {
-            obsidian: '#090D16',
-            elevated: '#111827',
-            sapphire: '#3B82F6',
-            emeraldMatch: '#10B981',
-            amberPartial: '#F59E0B',
-            roseGap: '#EF4444',
+            alabaster: '#F7F6F2',
+            carbon: '#0B0B0C',
+            vermilion: '#FF4D1C',
+            cobalt: '#1D4ED8',
           }
         }
       }
@@ -42,87 +40,44 @@
 
   <style>
     /* =====================================================================
-       1. DESIGN TOKENS — ENTERPRISE DARK (DEFAULT) & CRISP LIGHT MODE
+       1. DESIGN TOKENS — EDITORIAL ALABASTER & INK (DEFAULT) + CARBON NOIR
        ===================================================================== */
     :root,
-    :root[data-theme="dark"] {
-      color-scheme: dark;
-      --bg-canvas: #090D16;
-      --bg-card: rgba(17, 24, 39, 0.84);
-      --bg-card-solid: #111827;
-      --bg-nav: rgba(9, 13, 22, 0.82);
-      --bg-input: rgba(9, 13, 22, 0.72);
-      --bg-subtle: rgba(255, 255, 255, 0.035);
-      --bg-subtle-hover: rgba(255, 255, 255, 0.065);
-      --bg-viewer: rgba(7, 10, 18, 0.86);
-
-      --border-hairline: rgba(255, 255, 255, 0.08);
-      --border-hover: rgba(59, 130, 246, 0.42);
-      --inner-edge: rgba(255, 255, 255, 0.06);
-      --shadow-card: 0 18px 40px -20px rgba(0, 0, 0, 0.72);
-
-      --text-primary: #F8FAFC;
-      --text-secondary: #94A3B8;
-      --text-muted: #64748B;
-
-      --accent-blue: #3B82F6;
-      --accent-emerald: #10B981;
-      --accent-amber: #F59E0B;
-      --accent-rose: #EF4444;
-
-      --pill-emerald-bg: rgba(16, 185, 129, 0.13);
-      --pill-emerald-fg: #34D399;
-      --pill-emerald-bd: rgba(16, 185, 129, 0.28);
-
-      --pill-rose-bg: rgba(239, 68, 68, 0.13);
-      --pill-rose-fg: #FCA5A5;
-      --pill-rose-bd: rgba(239, 68, 68, 0.28);
-
-      --pill-amber-bg: rgba(245, 158, 11, 0.14);
-      --pill-amber-fg: #FCD34D;
-      --pill-amber-bd: rgba(245, 158, 11, 0.28);
-
-      --pill-blue-bg: rgba(59, 130, 246, 0.14);
-      --pill-blue-fg: #93C5FD;
-      --pill-blue-bd: rgba(59, 130, 246, 0.28);
-
-      --hl-skill-bg: rgba(16, 185, 129, 0.20);
-      --hl-skill-fg: #6EE7B7;
-      --hl-skill-bd: #10B981;
-      --hl-exp-bg: rgba(59, 130, 246, 0.20);
-      --hl-exp-fg: #BFDBFE;
-      --hl-exp-bd: #3B82F6;
-
-      --skeleton-tone: rgba(148, 163, 184, 0.12);
-      --skeleton-highlight: rgba(255, 255, 255, 0.10);
-      --spotlight-opacity: 0.9;
-      --scrollbar-thumb: rgba(148, 163, 184, 0.24);
-    }
-
     :root[data-theme="light"] {
       color-scheme: light;
-      --bg-canvas: #F8FAFC;
-      --bg-card: rgba(255, 255, 255, 0.92);
+      --bg-canvas: #F7F6F2;
+      --bg-card: rgba(255, 255, 255, 0.90);
       --bg-card-solid: #FFFFFF;
-      --bg-nav: rgba(248, 250, 252, 0.86);
+      --bg-nav: rgba(247, 246, 242, 0.84);
       --bg-input: #FFFFFF;
-      --bg-subtle: rgba(15, 23, 42, 0.035);
-      --bg-subtle-hover: rgba(59, 130, 246, 0.05);
-      --bg-viewer: #F1F5F9;
+      --bg-subtle: rgba(20, 20, 19, 0.035);
+      --bg-subtle-hover: rgba(255, 77, 28, 0.045);
+      --bg-viewer: #F2F0EA;
+      --bg-drawer: rgba(255, 255, 255, 0.92);
 
-      --border-hairline: rgba(15, 23, 42, 0.09);
-      --border-hover: rgba(59, 130, 246, 0.40);
-      --inner-edge: rgba(255, 255, 255, 0.9);
-      --shadow-card: 0 12px 30px -16px rgba(15, 23, 42, 0.12);
+      --border-hairline: #E4E2DC;
+      --border-strong: #D3CFC5;
+      --shadow-card: 0 10px 30px -18px rgba(20, 20, 19, 0.12), 0 1px 2px rgba(20, 20, 19, 0.04);
 
-      --text-primary: #0F172A;
-      --text-secondary: #475569;
-      --text-muted: #64748B;
+      --text-primary: #141413;
+      --text-secondary: #57554E;
+      --text-muted: #848076;
 
-      --accent-blue: #2563EB;
+      --accent-vermilion: #FF4D1C;
+      --accent-cobalt: #1D4ED8;
       --accent-emerald: #059669;
       --accent-amber: #D97706;
       --accent-rose: #DC2626;
+
+      --spotlight-surface: rgba(255, 77, 28, 0.055);
+      --spotlight-border: rgba(255, 77, 28, 0.55);
+
+      --orb-one: rgba(255, 77, 28, 0.14);
+      --orb-two: rgba(29, 78, 216, 0.12);
+
+      --dot-base: rgba(20, 20, 19, 0.18);
+      --dot-hover-a: #FF4D1C;
+      --dot-hover-b: #1D4ED8;
 
       --pill-emerald-bg: #ECFDF5;
       --pill-emerald-fg: #065F46;
@@ -136,159 +91,333 @@
       --pill-amber-fg: #92400E;
       --pill-amber-bd: #FDE68A;
 
-      --pill-blue-bg: #EFF6FF;
-      --pill-blue-fg: #1E40AF;
-      --pill-blue-bd: #BFDBFE;
+      --pill-cobalt-bg: #EFF6FF;
+      --pill-cobalt-fg: #1E40AF;
+      --pill-cobalt-bd: #BFDBFE;
+
+      --pill-vermilion-bg: #FFF3EE;
+      --pill-vermilion-fg: #C2360E;
+      --pill-vermilion-bd: #FECBB8;
 
       --hl-skill-bg: #D1FAE5;
       --hl-skill-fg: #065F46;
-      --hl-skill-bd: #10B981;
+      --hl-skill-bd: #059669;
       --hl-exp-bg: #DBEAFE;
       --hl-exp-fg: #1E3A8A;
-      --hl-exp-bd: #3B82F6;
+      --hl-exp-bd: #1D4ED8;
 
-      --skeleton-tone: rgba(15, 23, 42, 0.07);
-      --skeleton-highlight: rgba(255, 255, 255, 0.75);
-      --spotlight-opacity: 0.45;
-      --scrollbar-thumb: rgba(100, 116, 139, 0.30);
+      --skeleton-tone: rgba(20, 20, 19, 0.07);
+      --skeleton-highlight: rgba(255, 255, 255, 0.85);
+      --scrollbar-thumb: rgba(20, 20, 19, 0.20);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #0B0B0C;
+      --bg-card: rgba(20, 20, 22, 0.86);
+      --bg-card-solid: #141416;
+      --bg-nav: rgba(11, 11, 12, 0.84);
+      --bg-input: #0F0F11;
+      --bg-subtle: rgba(255, 255, 255, 0.04);
+      --bg-subtle-hover: rgba(255, 77, 28, 0.08);
+      --bg-viewer: #0E0E10;
+      --bg-drawer: rgba(18, 18, 21, 0.90);
+
+      --border-hairline: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --shadow-card: 0 20px 44px -20px rgba(0, 0, 0, 0.85);
+
+      --text-primary: #F5F4F0;
+      --text-secondary: #A6A39B;
+      --text-muted: #706D66;
+
+      --accent-vermilion: #FF4D1C;
+      --accent-cobalt: #60A5FA;
+      --accent-emerald: #34D399;
+      --accent-amber: #FBBF24;
+      --accent-rose: #FB7185;
+
+      --spotlight-surface: rgba(255, 77, 28, 0.08);
+      --spotlight-border: rgba(255, 77, 28, 0.60);
+
+      --orb-one: rgba(255, 77, 28, 0.15);
+      --orb-two: rgba(29, 78, 216, 0.18);
+
+      --dot-base: rgba(245, 244, 240, 0.16);
+      --dot-hover-a: #FF4D1C;
+      --dot-hover-b: #60A5FA;
+
+      --pill-emerald-bg: rgba(16, 185, 129, 0.14);
+      --pill-emerald-fg: #6EE7B7;
+      --pill-emerald-bd: rgba(16, 185, 129, 0.30);
+
+      --pill-rose-bg: rgba(239, 68, 68, 0.14);
+      --pill-rose-fg: #FCA5A5;
+      --pill-rose-bd: rgba(239, 68, 68, 0.30);
+
+      --pill-amber-bg: rgba(245, 158, 11, 0.14);
+      --pill-amber-fg: #FCD34D;
+      --pill-amber-bd: rgba(245, 158, 11, 0.30);
+
+      --pill-cobalt-bg: rgba(59, 130, 246, 0.15);
+      --pill-cobalt-fg: #93C5FD;
+      --pill-cobalt-bd: rgba(59, 130, 246, 0.32);
+
+      --pill-vermilion-bg: rgba(255, 77, 28, 0.15);
+      --pill-vermilion-fg: #FF9373;
+      --pill-vermilion-bd: rgba(255, 77, 28, 0.34);
+
+      --hl-skill-bg: rgba(16, 185, 129, 0.22);
+      --hl-skill-fg: #6EE7B7;
+      --hl-skill-bd: #10B981;
+      --hl-exp-bg: rgba(96, 165, 250, 0.22);
+      --hl-exp-fg: #BFDBFE;
+      --hl-exp-bd: #60A5FA;
+
+      --skeleton-tone: rgba(255, 255, 255, 0.06);
+      --skeleton-highlight: rgba(255, 255, 255, 0.10);
+      --scrollbar-thumb: rgba(245, 244, 240, 0.20);
     }
 
     /* =====================================================================
-       2. TYPOGRAPHY, RADIAL SPOTLIGHT & SCROLLBARS
+       2. TYPOGRAPHY & SCROLLBARS
        ===================================================================== */
     html, body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       background-color: var(--bg-canvas);
       color: var(--text-primary);
-      transition: background-color 200ms ease, color 200ms ease;
+      transition: background-color 260ms ease, color 260ms ease;
     }
 
-    h1, h2, h3, h4, .font-display {
-      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    .font-editorial {
+      font-family: 'Instrument Serif', Georgia, serif;
+      letter-spacing: -0.02em;
     }
 
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
 
     :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-      outline: 2px solid var(--accent-blue);
+      outline: 2px solid var(--accent-vermilion);
       outline-offset: 2px;
     }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(59, 130, 246, 0.5); }
 
-    /* Subtle Linear/Vercel radial spotlight behind workspace header */
-    .hero-spotlight {
+    /* =====================================================================
+       3. CURSOR-REACTIVE BACKGROUND (PARALLAX ORBS + DOT-MATRIX CANVAS)
+       ===================================================================== */
+    .ambient-stage {
       position: fixed;
       inset: 0;
       z-index: 0;
+      overflow: hidden;
       pointer-events: none;
-      opacity: var(--spotlight-opacity);
-      background:
-        radial-gradient(60% 42% at 50% -6%, rgba(59, 130, 246, 0.18), transparent 72%),
-        radial-gradient(36% 28% at 84% 12%, rgba(16, 185, 129, 0.09), transparent 70%),
-        radial-gradient(32% 28% at 14% 24%, rgba(99, 102, 241, 0.10), transparent 70%);
     }
-
-    .subtle-grid {
+    .ambient-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(95px);
+      will-change: transform;
+    }
+    .ambient-orb-1 {
+      width: 42rem; height: 42rem;
+      top: -12rem; right: -8rem;
+      background: radial-gradient(circle, var(--orb-one) 0%, transparent 70%);
+    }
+    .ambient-orb-2 {
+      width: 38rem; height: 38rem;
+      bottom: -10rem; left: -8rem;
+      background: radial-gradient(circle, var(--orb-two) 0%, transparent 70%);
+    }
+    #bg-dot-canvas {
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100%;
       z-index: 0;
       pointer-events: none;
-      background-image:
-        linear-gradient(to right, var(--border-hairline) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--border-hairline) 1px, transparent 1px);
-      background-size: 64px 64px;
-      mask-image: radial-gradient(ellipse 75% 50% at 50% 0%, #000 15%, transparent 90%);
-      opacity: 0.45;
     }
 
     /* =====================================================================
-       3. ELEVATED SURFACES, HOVER ELEVATION & CONTROLS
+       4. SPOTLIGHT BORDER GLOW, 3D PERSPECTIVE TILT & MAGNETIC CTAS
        ===================================================================== */
-    .saas-nav {
+    .studio-nav {
       background: var(--bg-nav);
-      backdrop-filter: blur(16px) saturate(150%);
-      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
       border-bottom: 1px solid var(--border-hairline);
     }
 
-    .saas-card {
+    .spotlight-card {
+      position: relative;
       background: var(--bg-card);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border-hairline);
-      box-shadow: var(--shadow-card), inset 0 1px 0 var(--inner-edge);
-      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 200ms ease;
-    }
-    .saas-card-interactive:hover {
-      border-color: var(--border-hover);
-      transform: translateY(-2px);
+      box-shadow: var(--shadow-card);
+      --mouse-x: 50%;
+      --mouse-y: 50%;
+      transition:
+        border-color 240ms ease,
+        box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1),
+        transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .saas-subcard {
+    /* Soft surface spotlight */
+    .spotlight-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(420px circle at var(--mouse-x) var(--mouse-y), var(--spotlight-surface), transparent 65%);
+      transition: opacity 220ms ease;
+    }
+
+    /* Crisp 1px border spotlight mask */
+    .spotlight-card::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1px;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(280px circle at var(--mouse-x) var(--mouse-y), var(--spotlight-border), transparent 70%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      transition: opacity 220ms ease;
+    }
+
+    .spotlight-card:hover::before,
+    .spotlight-card:hover::after {
+      opacity: 1;
+    }
+
+    .tilt-card {
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .magnetic-cta {
+      will-change: transform;
+      transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), filter 180ms ease, box-shadow 200ms ease;
+    }
+    .magnetic-cta:active {
+      transform: scale(0.97) !important;
+    }
+
+    .studio-subcard {
       background: var(--bg-subtle);
       border: 1px solid var(--border-hairline);
     }
 
-    .saas-input {
+    .studio-input {
       background: var(--bg-input);
       border: 1px solid var(--border-hairline);
       color: var(--text-primary);
-      transition: border-color 150ms ease, box-shadow 150ms ease;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
     }
-    .saas-input::placeholder { color: var(--text-muted); }
-    .saas-input:focus {
-      border-color: var(--accent-blue);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+    .studio-input::placeholder { color: var(--text-muted); }
+    .studio-input:focus {
+      border-color: var(--accent-vermilion);
+      box-shadow: 0 0 0 3px rgba(255, 77, 28, 0.14);
       outline: none;
     }
 
-    .saas-viewer {
+    .studio-viewer {
       background: var(--bg-viewer);
       border: 1px solid var(--border-hairline);
       scroll-behavior: smooth;
     }
 
-    /* Sleek Enterprise Range Sliders */
-    input[type="range"].saas-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 6px;
+    /* =====================================================================
+       5. CUSTOM SPRING TRACK SLIDERS WITH FLOATING BADGES
+       ===================================================================== */
+    .spring-slider-wrap {
+      position: relative;
+      padding-top: 4px;
+    }
+    .spring-track {
+      position: relative;
+      height: 8px;
       border-radius: 9999px;
       background: var(--bg-subtle);
       border: 1px solid var(--border-hairline);
-      cursor: pointer;
     }
-    input[type="range"].saas-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 16px;
-      height: 16px;
+    .spring-fill {
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
       border-radius: 9999px;
-      background: #3B82F6;
-      border: 2px solid #FFFFFF;
-      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.45);
-      cursor: grab;
-      transition: transform 150ms ease;
+      transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
     }
-    input[type="range"].saas-slider.slider-emerald::-webkit-slider-thumb { background: #10B981; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.45); }
-    input[type="range"].saas-slider.slider-amber::-webkit-slider-thumb { background: #F59E0B; box-shadow: 0 2px 8px rgba(245, 158, 11, 0.45); }
-    input[type="range"].saas-slider::-webkit-slider-thumb:hover { transform: scale(1.14); }
-    input[type="range"].saas-slider::-moz-range-thumb {
-      width: 16px; height: 16px; border-radius: 9999px;
-      background: #3B82F6; border: 2px solid #FFFFFF; cursor: grab;
+    .spring-thumb-visual {
+      position: absolute;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      border: 2.5px solid var(--accent-vermilion);
+      box-shadow: 0 3px 10px rgba(20, 20, 19, 0.20);
+      transform: translate(-50%, -50%) scale(1);
+      transition: left 220ms cubic-bezier(0.16, 1, 0.3, 1), transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .spring-thumb-cobalt { border-color: var(--accent-cobalt); }
+    .spring-thumb-emerald { border-color: var(--accent-emerald); }
+
+    .spring-floating-badge {
+      position: absolute;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(4px) scale(0.92);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--text-primary);
+      color: var(--bg-canvas);
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 160ms ease, transform 200ms cubic-bezier(0.16, 1, 0.3, 1), left 220ms cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 4;
+    }
+    .spring-slider-wrap:hover .spring-floating-badge,
+    .spring-slider-wrap:focus-within .spring-floating-badge,
+    .spring-slider-wrap.is-dragging .spring-floating-badge {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+    .spring-slider-wrap:hover .spring-thumb-visual,
+    .spring-slider-wrap.is-dragging .spring-thumb-visual {
+      transform: translate(-50%, -50%) scale(1.16);
+    }
+
+    input[type="range"].spring-native-input {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 22px;
+      margin-top: -15px;
+      opacity: 0;
+      cursor: pointer;
     }
 
     /* Semantic Pills */
     .pill-emerald { background: var(--pill-emerald-bg); color: var(--pill-emerald-fg); border: 1px solid var(--pill-emerald-bd); }
     .pill-rose { background: var(--pill-rose-bg); color: var(--pill-rose-fg); border: 1px solid var(--pill-rose-bd); }
     .pill-amber { background: var(--pill-amber-bg); color: var(--pill-amber-fg); border: 1px solid var(--pill-amber-bd); }
-    .pill-blue { background: var(--pill-blue-bg); color: var(--pill-blue-fg); border: 1px solid var(--pill-blue-bd); }
+    .pill-cobalt { background: var(--pill-cobalt-bg); color: var(--pill-cobalt-fg); border: 1px solid var(--pill-cobalt-bd); }
+    .pill-vermilion { background: var(--pill-vermilion-bg); color: var(--pill-vermilion-fg); border: 1px solid var(--pill-vermilion-bd); }
 
     /* Highlighted Resume Tokens */
     .hl-skill {
@@ -308,20 +437,58 @@
       border-bottom: 1.5px solid var(--hl-exp-bd);
     }
     .hl-pulse {
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.45);
+      box-shadow: 0 0 0 3px rgba(255, 77, 28, 0.45);
       border-radius: 5px;
     }
 
-    /* Drag & drop active state */
     .dropzone-active {
-      border-color: var(--accent-blue) !important;
-      background: rgba(59, 130, 246, 0.09) !important;
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+      border-color: var(--accent-vermilion) !important;
+      background: rgba(255, 77, 28, 0.07) !important;
+      box-shadow: 0 0 0 3px rgba(255, 77, 28, 0.14);
     }
 
     /* =====================================================================
-       4. SHIMMER SKELETON LOADERS & RADIAL GAUGE ANIMATIONS
+       6. CHOREOGRAPHED STAGGERED ENTRANCE & LIVE AI RADAR SCAN
        ===================================================================== */
+    .stagger-in {
+      opacity: 1;
+      transform: none;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .stagger-in {
+        opacity: 0;
+        transform: translate3d(0, 16px, 0);
+        animation: editorialRise 680ms cubic-bezier(0.16, 1, 0.3, 1) var(--stagger-delay, 0ms) forwards;
+      }
+      @keyframes editorialRise {
+        from { opacity: 0; transform: translate3d(0, 16px, 0); }
+        to { opacity: 1; transform: translate3d(0, 0, 0); }
+      }
+    }
+
+    /* Radar Scan Stage */
+    .radar-stage {
+      position: relative;
+      overflow: hidden;
+    }
+    .radar-beam {
+      position: absolute;
+      inset: 0;
+      width: 38%;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 77, 28, 0.14) 45%, rgba(29, 78, 216, 0.16) 55%, transparent 100%);
+      pointer-events: none;
+      transform: translate3d(-120%, 0, 0);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .radar-beam {
+        animation: radarSweep 1.7s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+      }
+    }
+    @keyframes radarSweep {
+      0% { transform: translate3d(-120%, 0, 0); }
+      100% { transform: translate3d(290%, 0, 0); }
+    }
+
     .skeleton-block {
       background-color: var(--skeleton-tone);
       border-radius: 8px;
@@ -335,7 +502,7 @@
         inset: 0;
         background: linear-gradient(90deg, transparent 0%, var(--skeleton-highlight) 50%, transparent 100%);
         transform: translate3d(-100%, 0, 0);
-        animation: shimmerSlide 1.5s linear infinite;
+        animation: shimmerSlide 1.4s linear infinite;
       }
     }
     @keyframes shimmerSlide {
@@ -344,32 +511,27 @@
     }
 
     .radial-ring-arc {
-      transition: stroke-dashoffset 750ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: stroke-dashoffset 820ms cubic-bezier(0.16, 1, 0.3, 1);
     }
     .bar-fill-anim {
-      transition: width 650ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: width 700ms cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     /* =====================================================================
-       5. SLIDE-OVER CANDIDATE DRAWER (<dialog>) & ENGINE MODAL
+       7. FROSTED SLIDE-OVER DRAWER & DIAGNOSTICS DIALOG
        ===================================================================== */
-    dialog.saas-modal {
+    dialog.studio-modal {
       background: var(--bg-card-solid);
       color: var(--text-primary);
       border: 1px solid var(--border-hairline);
-      box-shadow: 0 28px 65px -16px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 32px 72px -18px rgba(0, 0, 0, 0.38);
     }
-    dialog.saas-modal::backdrop {
-      background: rgba(3, 7, 18, 0.68);
-      backdrop-filter: blur(4px);
+    dialog.studio-modal::backdrop {
+      background: rgba(11, 11, 12, 0.55);
+      backdrop-filter: blur(5px);
     }
-    dialog:modal {
-      overscroll-behavior: contain;
-    }
-    dialog::backdrop {
-      overflow: hidden;
-      overscroll-behavior: contain;
-    }
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 
     dialog.slide-drawer {
       margin: 0 0 0 auto;
@@ -380,18 +542,20 @@
       max-width: 100vw;
       border-radius: 0;
       border-left: 1px solid var(--border-hairline);
-      background: var(--bg-card-solid);
+      background: var(--bg-drawer);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
       color: var(--text-primary);
       padding: 0;
-      box-shadow: -24px 0 60px -15px rgba(0, 0, 0, 0.68);
+      box-shadow: -24px 0 64px -16px rgba(11, 11, 12, 0.32);
       overflow-y: auto;
       opacity: 0;
-      transform: translate3d(28px, 0, 0);
+      transform: translate3d(34px, 0, 0);
       transition:
-        opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
-        transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-        display 240ms allow-discrete,
-        overlay 240ms allow-discrete;
+        opacity 240ms cubic-bezier(0.16, 1, 0.3, 1),
+        transform 280ms cubic-bezier(0.16, 1, 0.3, 1),
+        display 280ms allow-discrete,
+        overlay 280ms allow-discrete;
     }
     dialog.slide-drawer[open] {
       opacity: 1;
@@ -400,13 +564,13 @@
     @starting-style {
       dialog.slide-drawer[open] {
         opacity: 0;
-        transform: translate3d(28px, 0, 0);
+        transform: translate3d(34px, 0, 0);
       }
     }
     dialog.slide-drawer::backdrop {
-      background: rgba(3, 7, 18, 0.68);
-      backdrop-filter: blur(4px);
-      transition: opacity 220ms ease, display 220ms allow-discrete, overlay 220ms allow-discrete;
+      background: rgba(11, 11, 12, 0.45);
+      backdrop-filter: blur(6px);
+      transition: opacity 240ms ease, display 280ms allow-discrete, overlay 280ms allow-discrete;
     }
     @media (prefers-reduced-motion: reduce) {
       dialog.slide-drawer,
@@ -417,75 +581,80 @@
     }
 
     @media print {
-      header, aside, #toast-container, .no-print { display: none !important; }
+      header, aside, #toast-container, .no-print, .ambient-stage, #bg-dot-canvas { display: none !important; }
       body { background: #ffffff !important; color: #000000 !important; }
       dialog.slide-drawer { position: static !important; width: 100% !important; height: auto !important; box-shadow: none !important; border: none !important; }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-blue-500/25 selection:text-blue-200 relative">
+<body class="min-h-screen flex flex-col antialiased selection:bg-[#FF4D1C]/20 selection:text-[#FF4D1C] relative">
 
-  <!-- Ambient Spotlight & Hairline Grid -->
-  <div class="hero-spotlight" aria-hidden="true"></div>
-  <div class="subtle-grid" aria-hidden="true"></div>
+  <!-- ==================== CURSOR-REACTIVE BACKGROUND LAYER ==================== -->
+  <div class="ambient-stage" aria-hidden="true">
+    <div id="parallax-orb-1" class="ambient-orb ambient-orb-1"></div>
+    <div id="parallax-orb-2" class="ambient-orb ambient-orb-2"></div>
+  </div>
+  <canvas id="bg-dot-canvas" aria-hidden="true"></canvas>
 
-  <!-- ==================== STICKY COMMAND NAVBAR ==================== -->
-  <header class="sticky top-0 z-40 saas-nav">
+  <!-- ==================== STICKY EDITORIAL COMMAND NAVBAR ==================== -->
+  <header class="sticky top-0 z-40 studio-nav stagger-in" style="--stagger-delay: 0ms;">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <!-- Brand Mark -->
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/25 shrink-0">
-          <i data-lucide="scan-search" class="w-4.5 h-4.5"></i>
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-sm shrink-0"
+             style="background: linear-gradient(135deg, #FF4D1C 0%, #1D4ED8 100%);">
+          <i data-lucide="scan-search" class="w-4 h-4"></i>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate" style="color: var(--text-primary)">TalentLens AI</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold pill-blue">
+            <h1 class="font-editorial text-xl sm:text-2xl leading-none tracking-tight truncate" style="color: var(--text-primary)">
+              TalentLens <span class="italic" style="color: var(--accent-vermilion)">AI</span>
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-cobalt">
               VIBE CODE 1.0
             </span>
           </div>
-          <p class="text-[11px] truncate hidden sm:block" style="color: var(--text-muted)">
-            NLP &bull; Python FastAPI &bull; PDF/DOCX Parser &bull; Gemini AI
+          <p class="text-[11px] font-mono truncate hidden sm:block mt-0.5" style="color: var(--text-muted)">
+            NLP &bull; Python FastAPI &bull; PDF/DOCX Parser &bull; Gemini
           </p>
         </div>
       </div>
 
       <!-- Command Actions -->
       <div class="flex items-center gap-2 sm:gap-2.5">
-        <!-- Live Backend Status Indicator Pill -->
-        <button type="button" id="backend-status-btn" onclick="openEngineModal()" title="Configure Backend & AI Engine"
-                class="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium saas-subcard hover:border-blue-500/40 transition cursor-pointer">
-          <span id="backend-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <!-- Live Backend Status Pill -->
+        <button type="button" id="backend-status-btn" onclick="openEngineModal()" title="Inspect Backend & AI Engine"
+                class="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium studio-subcard hover:border-[#FF4D1C]/50 transition cursor-pointer">
+          <span id="backend-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
           <span id="backend-status-text" class="font-mono text-[11px] hidden md:inline">Engine: Browser Fallback</span>
           <span class="font-mono text-[11px] md:hidden">Engine</span>
         </button>
 
         <!-- Screening Mode Indicator Pill -->
         <div id="header-mode-badge" class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-semibold pill-emerald">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
           <span id="header-mode-text">Gemini AI + NLP</span>
         </div>
 
-        <!-- Instant Live Presentation Demo Loader -->
-        <button type="button" onclick="loadDemoResumesAndJD()"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 transition cursor-pointer"
-                style="color: var(--pill-blue-fg)">
+        <!-- Instant Live Demo Loader (Magnetic CTA) -->
+        <button type="button" id="btn-demo-nav" onclick="loadDemoResumesAndJD()"
+                class="magnetic-cta inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold pill-vermilion hover:brightness-95 cursor-pointer">
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Load Demo Resumes &amp; JD</span>
           <span class="sm:hidden">Demo</span>
         </button>
 
-        <!-- Light/Dark Theme Toggle -->
+        <!-- Alabaster / Carbon Noir Theme Toggle -->
         <button type="button" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle Light or Dark Theme"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold saas-subcard hover:border-blue-500/40 transition cursor-pointer"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold studio-subcard hover:border-[#1D4ED8]/50 transition cursor-pointer"
                 style="color: var(--text-primary)">
-          <i id="theme-toggle-icon" data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i>
-          <span id="theme-toggle-label" class="hidden lg:inline">Light</span>
+          <i id="theme-toggle-icon" data-lucide="moon" class="w-3.5 h-3.5" style="color: var(--accent-cobalt)"></i>
+          <span id="theme-toggle-label" class="hidden lg:inline">Noir</span>
         </button>
 
         <!-- Workspace Reset -->
         <button id="btn-reset-mobile" type="button" title="Reset workspace"
-                class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-medium saas-subcard hover:border-rose-500/40 transition cursor-pointer"
+                class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-medium studio-subcard hover:border-rose-500/40 transition cursor-pointer"
                 style="color: var(--text-secondary)">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
         </button>
@@ -497,11 +666,11 @@
   <div id="toast-container" aria-live="polite" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- ==================== ENGINE DIAGNOSTICS & SETTINGS MODAL ==================== -->
-  <dialog id="engine-modal" closedby="any" class="saas-modal rounded-2xl p-0 max-w-lg w-[92vw]" aria-labelledby="engine-modal-title">
+  <dialog id="engine-modal" closedby="any" class="studio-modal rounded-2xl p-0 max-w-lg w-[92vw]" aria-labelledby="engine-modal-title">
     <div class="p-5 sm:p-6 space-y-4">
       <div class="flex items-start justify-between gap-3">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl pill-blue flex items-center justify-center">
+          <div class="w-9 h-9 rounded-xl pill-cobalt flex items-center justify-center">
             <i data-lucide="server" class="w-4 h-4"></i>
           </div>
           <div>
@@ -509,15 +678,15 @@
             <p class="text-[11px]" style="color: var(--text-secondary)">Auto-connects to FastAPI `/api/*` or falls back to in-browser PDF.js + TF-IDF</p>
           </div>
         </div>
-        <button type="button" onclick="document.getElementById('engine-modal').close()" class="p-1.5 rounded-lg saas-subcard" style="color: var(--text-secondary)" aria-label="Close modal">
+        <button type="button" onclick="document.getElementById('engine-modal').close()" class="p-1.5 rounded-lg studio-subcard" style="color: var(--text-secondary)" aria-label="Close modal">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <div class="saas-subcard rounded-xl p-3.5 space-y-2 text-xs">
+      <div class="studio-subcard rounded-xl p-3.5 space-y-2 text-xs">
         <div class="flex items-center justify-between gap-2">
           <span style="color: var(--text-secondary)">FastAPI Backend Status</span>
-          <span id="modal-backend-state" class="font-mono font-semibold text-amber-400">Checking...</span>
+          <span id="modal-backend-state" class="font-mono font-semibold text-amber-500">Checking...</span>
         </div>
         <div class="flex items-center justify-between gap-2">
           <span style="color: var(--text-secondary)">Active Endpoint</span>
@@ -538,14 +707,14 @@
       </div>
 
       <!-- Fast Local NLP Mode Toggle -->
-      <div class="flex items-center justify-between saas-subcard rounded-xl p-3">
+      <div class="flex items-center justify-between studio-subcard rounded-xl p-3">
         <div>
           <p class="text-xs font-semibold" style="color: var(--text-primary)">Fast Local NLP Mode</p>
           <p class="text-[11px]" style="color: var(--text-muted)">Force deterministic TF-IDF + Regex scoring without LLM calls</p>
         </div>
         <label class="relative inline-flex items-center cursor-pointer">
           <input type="checkbox" id="toggle-local-nlp" class="sr-only peer" />
-          <div class="w-10 h-5 bg-slate-500/30 border border-slate-400/30 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+          <div class="w-10 h-5 bg-slate-400/30 border border-slate-400/40 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#FF4D1C]"></div>
         </label>
       </div>
 
@@ -553,21 +722,21 @@
         <label for="custom-backend-url" class="block text-xs font-semibold" style="color: var(--text-secondary)">
           Optional Custom FastAPI Backend URL (session-only)
         </label>
-        <input id="custom-backend-url" type="url" placeholder="e.g., http://localhost:8000 or https://your-api.vercel.app" class="w-full px-3.5 py-2 rounded-lg text-xs font-mono saas-input" />
+        <input id="custom-backend-url" type="url" placeholder="e.g., http://localhost:8000 or https://your-api.vercel.app" class="w-full px-3.5 py-2 rounded-lg text-xs font-mono studio-input" />
       </div>
 
       <div class="space-y-1.5">
         <label for="session-gemini-key" class="block text-xs font-semibold" style="color: var(--text-secondary)">
           Optional Browser Gemini API Key (session-only, never stored)
         </label>
-        <input id="session-gemini-key" type="password" placeholder="Paste key for direct browser Gemini calls (optional)..." class="w-full px-3.5 py-2 rounded-lg text-xs font-mono saas-input" />
+        <input id="session-gemini-key" type="password" placeholder="Paste key for direct browser Gemini calls (optional)..." class="w-full px-3.5 py-2 rounded-lg text-xs font-mono studio-input" />
       </div>
 
       <div class="flex items-center justify-between gap-2 pt-2">
-        <button type="button" onclick="probeBackendHealth(true)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold saas-subcard hover:border-blue-500/40 transition" style="color: var(--text-primary)">
+        <button type="button" onclick="probeBackendHealth(true)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold studio-subcard hover:border-[#1D4ED8]/50 transition" style="color: var(--text-primary)">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Re-check API
         </button>
-        <button type="button" onclick="saveSessionKey()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition">
+        <button type="button" onclick="saveSessionKey()" class="px-4 py-2 rounded-lg text-xs font-semibold text-white transition" style="background: var(--accent-vermilion)">
           Save &amp; Close
         </button>
       </div>
@@ -581,7 +750,7 @@
     </div>
   </dialog>
 
-  <!-- ==================== TWO-COLUMN ENTERPRISE WORKSPACE ==================== -->
+  <!-- ==================== TWO-COLUMN EDITORIAL STUDIO WORKSPACE ==================== -->
   <main class="relative z-10 flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <div class="grid grid-cols-1 lg:grid-cols-[38%_minmax(0,1fr)] gap-6 items-start">
 
@@ -591,23 +760,23 @@
       <aside class="min-w-0 space-y-5 lg:sticky lg:top-[5.25rem]">
 
         <!-- 1. JOB DESCRIPTION STUDIO -->
-        <section class="saas-card rounded-2xl p-5 space-y-4">
+        <section class="spotlight-card rounded-2xl p-5 space-y-4 stagger-in" style="--stagger-delay: 60ms;">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-lg pill-blue flex items-center justify-center">
+              <div class="w-8 h-8 rounded-lg pill-vermilion flex items-center justify-center">
                 <i data-lucide="briefcase" class="w-4 h-4"></i>
               </div>
               <div>
-                <h2 class="text-sm font-bold tracking-tight" style="color: var(--text-primary)">Job Description Studio</h2>
-                <p class="text-[11px]" style="color: var(--text-muted)">Define role benchmarks &amp; weights</p>
+                <h2 class="font-editorial text-xl leading-tight" style="color: var(--text-primary)">Job Description Studio</h2>
+                <p class="text-[11px]" style="color: var(--text-muted)">Calibrate role benchmarks &amp; weights</p>
               </div>
             </div>
 
             <!-- Role Presets Dropdown -->
-            <div class="relative">
+            <div>
               <label for="jd-preset-select" class="sr-only">Role Presets</label>
               <select id="jd-preset-select" onchange="if(this.value) loadSampleJD(this.value)"
-                      class="px-2.5 py-1.5 rounded-lg text-xs font-semibold saas-input cursor-pointer">
+                      class="px-2.5 py-1.5 rounded-lg text-xs font-semibold studio-input cursor-pointer">
                 <option value="aiml">Preset: AI/ML Engineer</option>
                 <option value="fullstack">Preset: Full-Stack Dev</option>
                 <option value="data">Preset: Data Analyst</option>
@@ -617,126 +786,148 @@
 
           <!-- Target Role Title -->
           <div>
-            <label for="jd-title" class="block text-[11px] font-semibold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary)">Target Role Title</label>
-            <input id="jd-title" type="text" placeholder="e.g., AI/ML Software Engineer" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm saas-input" />
+            <label for="jd-title" class="block text-[11px] font-mono font-semibold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary)">Target Role Title</label>
+            <input id="jd-title" type="text" placeholder="e.g., AI/ML Software Engineer" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm studio-input" />
           </div>
 
           <!-- JD Textarea + Live Char/Keyword Counter -->
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <label for="jd-text" class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-secondary)">Role Requirements</label>
+              <label for="jd-text" class="text-[11px] font-mono font-semibold uppercase tracking-wider" style="color: var(--text-secondary)">Role Requirements</label>
               <span id="jd-metrics-counter" class="text-[11px] font-mono tabular-nums" style="color: var(--text-muted)">0 chars &bull; 0 keywords</span>
             </div>
-            <textarea id="jd-text" rows="5" oninput="updateJDCounter()" placeholder="Paste the full job description here..."
-                      class="w-full px-3 py-2.5 rounded-lg text-xs sm:text-sm leading-relaxed saas-input resize-y"></textarea>
+            <textarea id="jd-text" rows="4" oninput="updateJDCounter()" placeholder="Paste the full job description here..."
+                      class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm leading-relaxed studio-input resize-y"></textarea>
           </div>
 
           <!-- Priority Skills Editor -->
           <div class="space-y-2">
             <div class="flex items-center justify-between">
-              <label for="skill-input" class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-secondary)">Priority Must-Have Skills</label>
+              <label for="skill-input" class="text-[11px] font-mono font-semibold uppercase tracking-wider" style="color: var(--text-secondary)">Priority Must-Have Skills</label>
               <span class="text-[10px] font-mono" style="color: var(--text-muted)">Enter ↵</span>
             </div>
             <div class="flex gap-2">
-              <input id="skill-input" type="text" placeholder="Add skill (e.g., PyTorch, FastAPI)..." class="flex-1 px-3 py-1.5 rounded-lg text-xs saas-input" />
-              <button type="button" onclick="addPrioritySkillFromInput()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">
+              <input id="skill-input" type="text" placeholder="Add skill (e.g., PyTorch, FastAPI)..." class="flex-1 px-3 py-1.5 rounded-lg text-xs studio-input" />
+              <button type="button" onclick="addPrioritySkillFromInput()" class="px-3 py-1.5 rounded-lg text-white text-xs font-semibold transition cursor-pointer" style="background: var(--accent-cobalt)">
                 Add
               </button>
             </div>
             <div id="priority-skills-container" class="flex flex-wrap gap-1.5 min-h-[28px]"></div>
           </div>
 
-          <!-- Adjustable Weight Sliders (Skills %, Experience %, Education % = 100%) -->
-          <div class="pt-3 border-t space-y-3" style="border-color: var(--border-hairline);">
+          <!-- Custom Spring Track Sliders (Skills %, Experience %, Education % = 100%) -->
+          <div class="pt-3 border-t space-y-4" style="border-color: var(--border-hairline);">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-secondary)">Scoring Weights</span>
-              <span class="text-[11px] font-mono tabular-nums font-semibold pill-emerald px-2 py-0.5 rounded-md">Sum: 100%</span>
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider" style="color: var(--text-secondary)">Scoring Weights</span>
+              <span class="text-[10px] font-mono tabular-nums font-semibold pill-emerald px-2 py-0.5 rounded">Sum: 100%</span>
             </div>
 
-            <!-- Skills Match % -->
-            <div>
-              <div class="flex justify-between text-xs mb-1">
-                <span style="color: var(--text-secondary)">Skills Match</span>
-                <span id="weight-skills-val" class="font-mono font-bold tabular-nums text-blue-400">50%</span>
+            <!-- Skills Slider -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <span class="font-medium" style="color: var(--text-secondary)">Skills Match</span>
+                <span id="weight-skills-val" class="font-mono font-bold tabular-nums" style="color: var(--accent-vermilion)">50%</span>
               </div>
-              <input id="weight-skills" type="range" min="15" max="80" step="5" value="50" oninput="syncWeights('skills')" class="w-full saas-slider" />
+              <div class="spring-slider-wrap" data-slider="skills">
+                <div id="badge-weight-skills" class="spring-floating-badge" style="left: 53.85%">50%</div>
+                <div class="spring-track">
+                  <div id="fill-weight-skills" class="spring-fill" style="width: 53.85%; background: #FF4D1C;"></div>
+                  <div id="thumb-weight-skills" class="spring-thumb-visual" style="left: 53.85%;"></div>
+                </div>
+                <input id="weight-skills" type="range" min="15" max="80" step="5" value="50" oninput="syncWeights('skills')" class="spring-native-input" aria-label="Skills Match Weight" />
+              </div>
             </div>
 
-            <!-- Experience % -->
-            <div>
-              <div class="flex justify-between text-xs mb-1">
-                <span style="color: var(--text-secondary)">Experience</span>
-                <span id="weight-exp-val" class="font-mono font-bold tabular-nums text-emerald-400">35%</span>
+            <!-- Experience Slider -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <span class="font-medium" style="color: var(--text-secondary)">Experience</span>
+                <span id="weight-exp-val" class="font-mono font-bold tabular-nums" style="color: var(--accent-cobalt)">35%</span>
               </div>
-              <input id="weight-exp" type="range" min="10" max="75" step="5" value="35" oninput="syncWeights('exp')" class="w-full saas-slider slider-emerald" />
+              <div class="spring-slider-wrap" data-slider="exp">
+                <div id="badge-weight-exp" class="spring-floating-badge" style="left: 38.46%">35%</div>
+                <div class="spring-track">
+                  <div id="fill-weight-exp" class="spring-fill" style="width: 38.46%; background: #1D4ED8;"></div>
+                  <div id="thumb-weight-exp" class="spring-thumb-visual spring-thumb-cobalt" style="left: 38.46%;"></div>
+                </div>
+                <input id="weight-exp" type="range" min="10" max="75" step="5" value="35" oninput="syncWeights('exp')" class="spring-native-input" aria-label="Experience Weight" />
+              </div>
             </div>
 
-            <!-- Education % -->
-            <div>
-              <div class="flex justify-between text-xs mb-1">
-                <span style="color: var(--text-secondary)">Education</span>
-                <span id="weight-edu-val" class="font-mono font-bold tabular-nums text-amber-400">15%</span>
+            <!-- Education Slider -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <span class="font-medium" style="color: var(--text-secondary)">Education</span>
+                <span id="weight-edu-val" class="font-mono font-bold tabular-nums" style="color: var(--accent-emerald)">15%</span>
               </div>
-              <input id="weight-edu" type="range" min="0" max="50" step="5" value="15" oninput="syncWeights('edu')" class="w-full saas-slider slider-amber" />
+              <div class="spring-slider-wrap" data-slider="edu">
+                <div id="badge-weight-edu" class="spring-floating-badge" style="left: 30%">15%</div>
+                <div class="spring-track">
+                  <div id="fill-weight-edu" class="spring-fill" style="width: 30%; background: #059669;"></div>
+                  <div id="thumb-weight-edu" class="spring-thumb-visual spring-thumb-emerald" style="left: 30%;"></div>
+                </div>
+                <input id="weight-edu" type="range" min="0" max="50" step="5" value="15" oninput="syncWeights('edu')" class="spring-native-input" aria-label="Education Weight" />
+              </div>
             </div>
 
             <!-- Stacked Allocation Bar -->
-            <div class="w-full h-1.5 rounded-full overflow-hidden flex saas-subcard">
-              <div id="weight-bar-skills" class="h-full bg-blue-500 transition-all duration-200" style="width: 50%"></div>
-              <div id="weight-bar-exp" class="h-full bg-emerald-500 transition-all duration-200" style="width: 35%"></div>
-              <div id="weight-bar-edu" class="h-full bg-amber-500 transition-all duration-200" style="width: 15%"></div>
+            <div class="w-full h-1.5 rounded-full overflow-hidden flex studio-subcard">
+              <div id="weight-bar-skills" class="h-full transition-all duration-200" style="width: 50%; background: #FF4D1C;"></div>
+              <div id="weight-bar-exp" class="h-full transition-all duration-200" style="width: 35%; background: #1D4ED8;"></div>
+              <div id="weight-bar-edu" class="h-full transition-all duration-200" style="width: 15%; background: #059669;"></div>
             </div>
           </div>
         </section>
 
-        <!-- 2. MULTI-RESUME DROPZONE & PRIMARY CTA -->
-        <section class="saas-card rounded-2xl p-5 space-y-4">
+        <!-- 2. MULTI-RESUME DROPZONE & PRIMARY MAGNETIC CTA -->
+        <section class="spotlight-card rounded-2xl p-5 space-y-4 stagger-in" style="--stagger-delay: 120ms;">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-lg pill-emerald flex items-center justify-center">
+              <div class="w-8 h-8 rounded-lg pill-cobalt flex items-center justify-center">
                 <i data-lucide="files" class="w-4 h-4"></i>
               </div>
               <div>
-                <h2 class="text-sm font-bold tracking-tight" style="color: var(--text-primary)">Candidate Resumes</h2>
+                <h2 class="font-editorial text-xl leading-tight" style="color: var(--text-primary)">Candidate Resumes</h2>
                 <p class="text-[11px]" style="color: var(--text-muted)">PDF, DOCX, or TXT batch upload</p>
               </div>
             </div>
-            <span id="resume-count-badge" class="px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold tabular-nums saas-subcard" style="color: var(--text-primary)">
+            <span id="resume-count-badge" class="px-2.5 py-1 rounded text-[11px] font-mono font-semibold tabular-nums studio-subcard" style="color: var(--text-primary)">
               0 files
             </span>
           </div>
 
           <!-- Drag & Drop Upload Zone -->
-          <div id="dropzone" class="relative border border-dashed rounded-xl p-5 text-center transition cursor-pointer saas-subcard hover:border-blue-500/60" style="border-color: var(--border-hover);">
+          <div id="dropzone" class="relative border border-dashed rounded-xl p-5 text-center transition cursor-pointer studio-subcard hover:border-[#FF4D1C]/60" style="border-color: var(--border-strong);">
             <input id="file-input" type="file" accept=".pdf,.docx,.txt" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-            <div class="w-10 h-10 rounded-xl pill-blue flex items-center justify-center mx-auto mb-2.5">
+            <div class="w-10 h-10 rounded-xl pill-vermilion flex items-center justify-center mx-auto mb-2.5">
               <i data-lucide="upload-cloud" class="w-5 h-5"></i>
             </div>
             <p class="text-xs font-semibold" style="color: var(--text-primary)">Drop PDF, DOCX, or TXT resumes here</p>
-            <p class="text-[11px] mt-0.5" style="color: var(--text-muted)">or click to browse &bull; Multi-file batch parsing</p>
+            <p class="text-[11px] mt-0.5" style="color: var(--text-muted)">or click to browse &bull; Real-time client &amp; FastAPI parsing</p>
           </div>
 
-          <!-- Upload Progress Bar (shown during file ingestion) -->
+          <!-- Upload Progress Bar -->
           <div id="upload-progress-wrap" class="hidden space-y-1.5">
             <div class="flex justify-between text-[11px] font-mono">
               <span id="upload-progress-label" style="color: var(--text-secondary)">Parsing files...</span>
-              <span id="upload-progress-pct" class="tabular-nums" style="color: var(--accent-blue)">0%</span>
+              <span id="upload-progress-pct" class="tabular-nums" style="color: var(--accent-vermilion)">0%</span>
             </div>
-            <div class="w-full h-1.5 rounded-full overflow-hidden saas-subcard">
-              <div id="upload-progress-bar" class="h-full bg-blue-500 transition-all duration-200" style="width: 0%"></div>
+            <div class="w-full h-1.5 rounded-full overflow-hidden studio-subcard">
+              <div id="upload-progress-bar" class="h-full transition-all duration-200" style="width: 0%; background: var(--accent-vermilion);"></div>
             </div>
           </div>
 
           <!-- Queued Resumes List -->
           <div id="resume-list" class="space-y-2 max-h-[210px] overflow-y-auto pr-1">
             <div class="text-center py-6 text-xs" style="color: var(--text-muted)">
-              No resumes queued yet. Upload files or click <span class="font-semibold" style="color: var(--text-secondary)">Load Demo Resumes &amp; JD</span> above.
+              No resumes queued yet. Drop files or click <span class="font-semibold" style="color: var(--text-primary)">Try Live Demo</span>.
             </div>
           </div>
 
-          <!-- Primary Gradient CTA -->
+          <!-- Primary Magnetic CTA -->
           <button id="btn-start-screening" type="button" onclick="startScreening()"
-                  class="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-600 hover:brightness-110 active:scale-[0.99] text-white text-sm font-bold shadow-lg shadow-blue-600/25 transition cursor-pointer">
+                  class="magnetic-cta w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-white text-sm font-bold shadow-lg cursor-pointer"
+                  style="background: linear-gradient(135deg, #FF4D1C 0%, #D9380E 100%); box-shadow: 0 12px 26px -8px rgba(255, 77, 28, 0.45);">
             <i id="btn-screen-icon" data-lucide="cpu" class="w-4 h-4"></i>
             <span id="btn-screen-text">Screen &amp; Rank Candidates</span>
             <i id="btn-screen-arrow" data-lucide="arrow-right" class="w-4 h-4"></i>
@@ -750,83 +941,97 @@
       <!-- =================================================================== -->
       <section class="min-w-0 space-y-5">
 
-        <!-- 1. EXECUTIVE KPI STRIP (4 CARDS) -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-          <div class="saas-card saas-card-interactive rounded-2xl p-4">
+        <!-- 1. EXECUTIVE KPI STRIP (4 TILT + SPOTLIGHT CARDS WITH INSTRUMENT SERIF NUMERALS) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 stagger-in" style="--stagger-delay: 140ms;">
+          <div class="spotlight-card tilt-card rounded-2xl p-4 sm:p-5">
             <div class="flex items-center justify-between">
-              <p class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted)">Screened</p>
-              <i data-lucide="users" class="w-4 h-4 text-blue-400"></i>
+              <p class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--text-muted)">Screened</p>
+              <i data-lucide="users" class="w-4 h-4" style="color: var(--accent-cobalt)"></i>
             </div>
-            <p id="kpi-total" class="text-2xl font-bold font-mono tabular-nums mt-2" style="color: var(--text-primary)">0</p>
-            <p class="text-[11px] mt-0.5" style="color: var(--text-muted)">Total candidates</p>
+            <p id="kpi-total" class="font-editorial text-4xl sm:text-[42px] leading-none tabular-nums mt-2.5" style="color: var(--text-primary)">0</p>
+            <p class="text-[11px] mt-1.5" style="color: var(--text-secondary)">Total candidates</p>
           </div>
 
-          <div class="saas-card saas-card-interactive rounded-2xl p-4">
+          <div class="spotlight-card tilt-card rounded-2xl p-4 sm:p-5">
             <div class="flex items-center justify-between">
-              <p class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted)">Top Match</p>
-              <i data-lucide="trophy" class="w-4 h-4 text-emerald-400"></i>
+              <p class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--text-muted)">Top Match</p>
+              <i data-lucide="trophy" class="w-4 h-4" style="color: var(--accent-vermilion)"></i>
             </div>
-            <p id="kpi-top-score" class="text-2xl font-bold font-mono tabular-nums mt-2 text-emerald-400">0%</p>
-            <p class="text-[11px] mt-0.5" style="color: var(--text-muted)">Highest ATS fit</p>
+            <p id="kpi-top-score" class="font-editorial text-4xl sm:text-[42px] leading-none tabular-nums mt-2.5" style="color: var(--accent-vermilion)">0%</p>
+            <p class="text-[11px] mt-1.5" style="color: var(--text-secondary)">Highest ATS fit</p>
           </div>
 
-          <div class="saas-card saas-card-interactive rounded-2xl p-4">
+          <div class="spotlight-card tilt-card rounded-2xl p-4 sm:p-5">
             <div class="flex items-center justify-between">
-              <p class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted)">Pool Fit Avg</p>
-              <i data-lucide="activity" class="w-4 h-4 text-blue-400"></i>
+              <p class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--text-muted)">Pool Fit Avg</p>
+              <i data-lucide="activity" class="w-4 h-4" style="color: var(--accent-cobalt)"></i>
             </div>
-            <p id="kpi-avg-skills" class="text-2xl font-bold font-mono tabular-nums mt-2 text-blue-400">0%</p>
-            <p class="text-[11px] mt-0.5" style="color: var(--text-muted)">Mean match score</p>
+            <p id="kpi-avg-skills" class="font-editorial text-4xl sm:text-[42px] leading-none tabular-nums mt-2.5" style="color: var(--accent-cobalt)">0%</p>
+            <p class="text-[11px] mt-1.5" style="color: var(--text-secondary)">Mean match score</p>
           </div>
 
-          <div class="saas-card saas-card-interactive rounded-2xl p-4">
+          <div class="spotlight-card tilt-card rounded-2xl p-4 sm:p-5">
             <div class="flex items-center justify-between">
-              <p class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted)">Shortlisted</p>
-              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+              <p class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--text-muted)">Shortlisted</p>
+              <i data-lucide="check-circle-2" class="w-4 h-4" style="color: var(--accent-emerald)"></i>
             </div>
-            <p id="kpi-shortlisted" class="text-2xl font-bold font-mono tabular-nums mt-2 text-emerald-400">0</p>
-            <p class="text-[11px] mt-0.5" style="color: var(--text-muted)">&gt;75% or approved</p>
+            <p id="kpi-shortlisted" class="font-editorial text-4xl sm:text-[42px] leading-none tabular-nums mt-2.5" style="color: var(--accent-emerald)">0</p>
+            <p class="text-[11px] mt-1.5" style="color: var(--text-secondary)">&gt;75% or approved</p>
           </div>
         </div>
 
-        <!-- 2. SHIMMER SKELETON LOADER (VISIBLE WHILE SCREENING) -->
+        <!-- 2. LIVE AI RADAR SCAN + TELEMETRY SKELETON (VISIBLE DURING SCREENING) -->
         <p id="screening-aria-status" class="sr-only" role="status"></p>
-        <div id="screening-skeleton" class="hidden saas-card rounded-2xl p-5 space-y-4" aria-busy="true" aria-hidden="true">
-          <div class="flex items-center justify-between">
-            <div class="space-y-1.5">
-              <div class="skeleton-block h-4 w-52"></div>
-              <div class="skeleton-block h-3 w-72"></div>
+        <div id="screening-skeleton" class="hidden spotlight-card radar-stage rounded-2xl p-6 space-y-5" aria-busy="true" aria-hidden="true">
+          <div class="radar-beam"></div>
+
+          <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl pill-vermilion flex items-center justify-center">
+                <i data-lucide="radar" class="w-5 h-5 animate-spin"></i>
+              </div>
+              <div>
+                <h3 class="font-editorial text-xl" style="color: var(--text-primary)">Live AI Screening Telemetry</h3>
+                <p id="radar-telemetry-step" class="text-xs font-mono" style="color: var(--accent-vermilion)">
+                  Parsing document vectors...
+                </p>
+              </div>
             </div>
-            <div class="skeleton-block h-6 w-24 rounded-full"></div>
+            <span id="radar-telemetry-pct" class="font-mono text-xs font-bold tabular-nums pill-cobalt px-2.5 py-1 rounded">
+              25%
+            </span>
           </div>
-          <div class="space-y-3 pt-2">
-            <div class="saas-subcard rounded-xl p-4 flex items-center justify-between gap-4">
+
+          <!-- 3-Step Telemetry Track -->
+          <div class="relative z-10 grid grid-cols-3 gap-2 text-[11px] font-mono">
+            <div id="tele-step-1" class="p-2.5 rounded-lg studio-subcard border-[#FF4D1C]/40" style="color: var(--text-primary)">
+              01. Parsing document vectors...
+            </div>
+            <div id="tele-step-2" class="p-2.5 rounded-lg studio-subcard opacity-55" style="color: var(--text-secondary)">
+              02. Computing semantic JD alignment...
+            </div>
+            <div id="tele-step-3" class="p-2.5 rounded-lg studio-subcard opacity-55" style="color: var(--text-secondary)">
+              03. Ranking top matches...
+            </div>
+          </div>
+
+          <!-- Shimmer Placeholder Rows -->
+          <div class="relative z-10 space-y-3">
+            <div class="studio-subcard rounded-xl p-4 flex items-center justify-between gap-4">
               <div class="space-y-2 flex-1">
                 <div class="skeleton-block h-4 w-44"></div>
                 <div class="skeleton-block h-3 w-64"></div>
                 <div class="flex gap-2 pt-1">
-                  <div class="skeleton-block h-5 w-16 rounded-md"></div>
-                  <div class="skeleton-block h-5 w-16 rounded-md"></div>
-                  <div class="skeleton-block h-5 w-20 rounded-md"></div>
+                  <div class="skeleton-block h-5 w-16 rounded"></div>
+                  <div class="skeleton-block h-5 w-16 rounded"></div>
                 </div>
               </div>
               <div class="skeleton-block w-14 h-14 rounded-full shrink-0"></div>
             </div>
-            <div class="saas-subcard rounded-xl p-4 flex items-center justify-between gap-4">
+            <div class="studio-subcard rounded-xl p-4 flex items-center justify-between gap-4">
               <div class="space-y-2 flex-1">
                 <div class="skeleton-block h-4 w-40"></div>
                 <div class="skeleton-block h-3 w-56"></div>
-                <div class="flex gap-2 pt-1">
-                  <div class="skeleton-block h-5 w-16 rounded-md"></div>
-                  <div class="skeleton-block h-5 w-16 rounded-md"></div>
-                </div>
-              </div>
-              <div class="skeleton-block w-14 h-14 rounded-full shrink-0"></div>
-            </div>
-            <div class="saas-subcard rounded-xl p-4 flex items-center justify-between gap-4">
-              <div class="space-y-2 flex-1">
-                <div class="skeleton-block h-4 w-48"></div>
-                <div class="skeleton-block h-3 w-60"></div>
               </div>
               <div class="skeleton-block w-14 h-14 rounded-full shrink-0"></div>
             </div>
@@ -834,56 +1039,57 @@
         </div>
 
         <!-- 3. RANKED CANDIDATE LEADERBOARD STAGE -->
-        <div id="leaderboard-panel" class="saas-card rounded-2xl overflow-hidden">
+        <div id="leaderboard-panel" class="spotlight-card rounded-2xl overflow-hidden stagger-in" style="--stagger-delay: 200ms;">
           <!-- Leaderboard Toolbar -->
           <div class="p-4 sm:p-5 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="border-color: var(--border-hairline);">
             <div>
               <div class="flex flex-wrap items-center gap-2">
-                <h2 class="text-base font-bold tracking-tight" style="color: var(--text-primary)">Ranked Candidate Leaderboard</h2>
-                <span id="review-engine-pill" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold pill-blue">
+                <h2 class="font-editorial text-2xl leading-none" style="color: var(--text-primary)">Candidate Leaderboard</h2>
+                <span id="review-engine-pill" class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-cobalt">
                   Ready
                 </span>
-                <span id="review-latency-pill" class="hidden px-2 py-0.5 rounded-md text-[10px] font-mono tabular-nums saas-subcard" style="color: var(--text-secondary)">
+                <span id="review-latency-pill" class="hidden px-2 py-0.5 rounded text-[10px] font-mono tabular-nums studio-subcard" style="color: var(--text-secondary)">
                   0 ms
                 </span>
               </div>
-              <p id="review-role-subtitle" class="text-xs mt-0.5" style="color: var(--text-muted)">
-                Configure a JD &amp; upload resumes on the left, then click Screen &amp; Rank Candidates.
+              <p id="review-role-subtitle" class="text-xs mt-1" style="color: var(--text-muted)">
+                Configure a JD &amp; upload resumes on the left, or launch the interactive studio demo.
               </p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
               <!-- Filter Pills -->
-              <div class="flex items-center gap-1 p-1 rounded-lg saas-subcard" id="filter-pills">
-                <button type="button" onclick="setFilter('all')" data-filter="all" class="filter-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600 text-white transition">All</button>
+              <div class="flex items-center gap-1 p-1 rounded-lg studio-subcard" id="filter-pills">
+                <button type="button" onclick="setFilter('all')" data-filter="all" class="filter-btn px-2.5 py-1 rounded-md text-xs font-semibold text-white transition" style="background: var(--text-primary); color: var(--bg-canvas);">All</button>
                 <button type="button" onclick="setFilter('Shortlisted')" data-filter="Shortlisted" class="filter-btn px-2.5 py-1 rounded-md text-xs font-medium transition" style="color: var(--text-secondary)">Shortlisted</button>
                 <button type="button" onclick="setFilter('Hold')" data-filter="Hold" class="filter-btn px-2.5 py-1 rounded-md text-xs font-medium transition" style="color: var(--text-secondary)">Hold</button>
                 <button type="button" onclick="setFilter('Rejected')" data-filter="Rejected" class="filter-btn px-2.5 py-1 rounded-md text-xs font-medium transition" style="color: var(--text-secondary)">Rejected</button>
               </div>
 
-              <button type="button" onclick="exportShortlistCSV()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold saas-subcard hover:border-emerald-500/40 transition" style="color: var(--text-primary)">
-                <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <button type="button" onclick="exportShortlistCSV()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold studio-subcard hover:border-emerald-500/50 transition cursor-pointer" style="color: var(--text-primary)">
+                <i data-lucide="download" class="w-3.5 h-3.5" style="color: var(--accent-emerald)"></i>
                 <span>Export CSV</span>
               </button>
             </div>
           </div>
 
           <!-- Leaderboard Rows / Empty State -->
-          <div id="leaderboard-list" class="divide-y" style="border-color: var(--border-hairline);">
-            <div class="px-6 py-16 text-center space-y-4">
-              <div class="w-12 h-12 rounded-2xl pill-blue flex items-center justify-center mx-auto">
+          <div id="leaderboard-list" class="p-3 sm:p-4 space-y-3">
+            <div class="px-6 py-14 text-center space-y-4">
+              <div class="w-12 h-12 rounded-2xl pill-vermilion flex items-center justify-center mx-auto">
                 <i data-lucide="radar" class="w-6 h-6"></i>
               </div>
               <div class="max-w-md mx-auto space-y-1.5">
-                <h3 class="text-sm font-bold" style="color: var(--text-primary)">Executive Talent Pipeline Ready</h3>
+                <h3 class="font-editorial text-2xl" style="color: var(--text-primary)">Editorial Talent Studio Ready</h3>
                 <p class="text-xs leading-relaxed" style="color: var(--text-secondary)">
-                  Load the 4 realistic sample candidates and JD in one click or drop your own PDF/DOCX resumes to inspect ranked scores, skill gaps, and AI executive summaries.
+                  Launch the live demo to watch the radar scanner parse, vector-align, and rank 4 realistic candidates in real time—or drop your own PDF/DOCX files on the left.
                 </p>
               </div>
-              <button type="button" onclick="loadDemoResumesAndJD()"
-                      class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white shadow-md shadow-blue-600/20 transition cursor-pointer">
+              <button type="button" id="btn-demo-empty" onclick="loadDemoResumesAndJD()"
+                      class="magnetic-cta inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-md cursor-pointer"
+                      style="background: linear-gradient(135deg, #1D4ED8 0%, #1E40AF 100%); box-shadow: 0 10px 24px -8px rgba(29, 78, 216, 0.45);">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                Load Demo Resumes &amp; JD
+                <span>Try Live Demo</span>
               </button>
             </div>
           </div>
@@ -894,9 +1100,9 @@
   </main>
 
   <!-- ==================== FOOTER ==================== -->
-  <footer class="relative z-10 border-t py-4 mt-8 saas-nav" style="border-color: var(--border-hairline);">
+  <footer class="relative z-10 border-t py-4 mt-8 studio-nav" style="border-color: var(--border-hairline);">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs" style="color: var(--text-muted)">
-      <p>TalentLens AI &mdash; Enterprise Human-in-the-Loop Resume Screening</p>
+      <p>TalentLens AI &mdash; Tactile Editorial Resume Screening Studio</p>
       <p>Built for <span class="font-semibold" style="color: var(--text-primary)">VIBE CODE 1.0</span> &bull; Transparent Scoring &amp; Evidence</p>
     </div>
   </footer>
@@ -914,6 +1120,7 @@
       window.location.hostname === '127.0.0.1';
     const IS_STATIC_GITHUB_PAGES = window.location.hostname.endsWith('github.io');
     const REDUCED_MOTION_QUERY = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const COARSE_POINTER_QUERY = window.matchMedia('(pointer: coarse)');
 
     function getBackendBaseUrl() {
       const custom = (state?.customBackendUrl || sessionStorage.getItem('talentlens_backend_url') || '').trim();
@@ -927,7 +1134,7 @@
     // 1. APPLICATION STATE & SAMPLE DATA
     // =========================================================================
     const state = {
-      theme: 'dark',
+      theme: 'light',
       jdTitle: '',
       jdText: '',
       prioritySkills: [],
@@ -1095,26 +1302,259 @@ B.Tech in Electronics & Communication`
     ];
 
     // =========================================================================
-    // 2. INITIALIZATION, THEME & LIGHT-DISMISS DIALOG FALLBACK
+    // 2. INTERACTIVE CURSOR-REACTIVE BACKGROUND (DOT-MATRIX + PARALLAX ORBS)
+    // =========================================================================
+    function initKineticField() {
+      const canvas = document.getElementById('bg-dot-canvas');
+      const orb1 = document.getElementById('parallax-orb-1');
+      const orb2 = document.getElementById('parallax-orb-2');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const spacing = 28;
+      const radius = 180;
+      const dots = [];
+
+      const pointer = { x: -9999, y: -9999, normX: 0, normY: 0, active: false };
+      const orbPos = { x: 0, y: 0 };
+      let rafId = null;
+
+      function rebuildGrid() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        dots.length = 0;
+        const cols = Math.ceil(width / spacing) + 1;
+        const rows = Math.ceil(height / spacing) + 1;
+        const offsetX = (width % spacing) * 0.5;
+        const offsetY = (height % spacing) * 0.5;
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const ox = offsetX + c * spacing;
+            const oy = offsetY + r * spacing;
+            dots.push({
+              ox, oy,
+              x: ox, y: oy,
+              vx: 0, vy: 0,
+              tintMix: (c + r) % 2 === 0 ? 0 : 1
+            });
+          }
+        }
+      }
+
+      function drawStatic() {
+        ctx.clearRect(0, 0, width, height);
+        const baseColor = getComputedStyle(document.documentElement).getPropertyValue('--dot-base').trim() || 'rgba(20,20,19,0.16)';
+        ctx.fillStyle = baseColor;
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
+          ctx.beginPath();
+          ctx.arc(d.ox, d.oy, 1.15, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function tick() {
+        if (document.hidden) {
+          rafId = null;
+          return;
+        }
+        ctx.clearRect(0, 0, width, height);
+
+        // Smooth lerp parallax for ambient aurora orbs
+        orbPos.x += (pointer.normX - orbPos.x) * 0.06;
+        orbPos.y += (pointer.normY - orbPos.y) * 0.06;
+        if (orb1) orb1.style.transform = `translate3d(${(orbPos.x * -36).toFixed(1)}px, ${(orbPos.y * -28).toFixed(1)}px, 0)`;
+        if (orb2) orb2.style.transform = `translate3d(${(orbPos.x * 32).toFixed(1)}px, ${(orbPos.y * 26).toFixed(1)}px, 0)`;
+
+        const isDark = state.theme === 'dark';
+        const baseRgb = isDark ? '245, 244, 240' : '20, 20, 19';
+        const radiusSq = radius * radius;
+
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
+          const dx = d.ox - pointer.x;
+          const dy = d.oy - pointer.y;
+          const distSq = dx * dx + dy * dy;
+
+          let influence = 0;
+          if (pointer.active && distSq < radiusSq && distSq > 0.001) {
+            const dist = Math.sqrt(distSq);
+            influence = 1 - dist / radius;
+            const force = influence * 22;
+            const tx = d.ox + (dx / dist) * force;
+            const ty = d.oy + (dy / dist) * force;
+            d.vx += (tx - d.x) * 0.14;
+            d.vy += (ty - d.y) * 0.14;
+          } else {
+            // Spring back to origin
+            d.vx += (d.ox - d.x) * 0.10;
+            d.vy += (d.oy - d.y) * 0.10;
+          }
+
+          d.vx *= 0.78;
+          d.vy *= 0.78;
+          d.x += d.vx;
+          d.y += d.vy;
+
+          if (influence > 0.05) {
+            const dotColor = d.tintMix === 0
+              ? `rgba(255, 77, 28, ${(0.22 + influence * 0.62).toFixed(2)})`
+              : `rgba(29, 78, 216, ${(0.20 + influence * 0.56).toFixed(2)})`;
+            ctx.fillStyle = dotColor;
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, 1.15 + influence * 1.35, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = `rgba(${baseRgb}, ${isDark ? 0.16 : 0.18})`;
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, 1.15, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        rafId = requestAnimationFrame(tick);
+      }
+
+      rebuildGrid();
+      window.addEventListener('resize', () => {
+        rebuildGrid();
+        if (REDUCED_MOTION_QUERY.matches) drawStatic();
+      });
+
+      if (REDUCED_MOTION_QUERY.matches || COARSE_POINTER_QUERY.matches) {
+        drawStatic();
+        return;
+      }
+
+      window.addEventListener('pointermove', (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.normX = (e.clientX / width - 0.5) * 2;
+        pointer.normY = (e.clientY / height - 0.5) * 2;
+        pointer.active = true;
+      }, { passive: true });
+
+      document.addEventListener('pointerleave', () => {
+        pointer.active = false;
+        pointer.normX = 0;
+        pointer.normY = 0;
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        } else if (!document.hidden && !rafId) {
+          rafId = requestAnimationFrame(tick);
+        }
+      });
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    // =========================================================================
+    // 3. SPOTLIGHT CARDS, 3D PERSPECTIVE TILT & MAGNETIC CTAs
+    // =========================================================================
+    function bindInteractiveMotion(root = document) {
+      const disableHeavy = REDUCED_MOTION_QUERY.matches || COARSE_POINTER_QUERY.matches;
+
+      // Spotlight Border & Surface Glow
+      root.querySelectorAll('.spotlight-card').forEach(card => {
+        if (card.dataset.spotlightBound) return;
+        card.dataset.spotlightBound = 'true';
+        if (disableHeavy) return;
+
+        card.addEventListener('pointermove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          card.style.setProperty('--mouse-x', `${x.toFixed(1)}px`);
+          card.style.setProperty('--mouse-y', `${y.toFixed(1)}px`);
+
+          // Subtle damped 3D tilt (max 2.5deg) on KPI & candidate cards
+          if (card.classList.contains('tilt-card')) {
+            const nx = (x / rect.width - 0.5) * 2;
+            const ny = (y / rect.height - 0.5) * 2;
+            const rotY = (nx * 2.5).toFixed(2);
+            const rotX = (-ny * 2.5).toFixed(2);
+            card.style.transform = `perspective(900px) rotateX(${rotX}deg) rotateY(${rotY}deg) translate3d(0, -2px, 0)`;
+          }
+        });
+
+        card.addEventListener('pointerleave', () => {
+          if (card.classList.contains('tilt-card')) {
+            card.style.transform = '';
+          }
+        });
+      });
+
+      // Magnetic CTAs (12px pull field)
+      root.querySelectorAll('.magnetic-cta').forEach(btn => {
+        if (btn.dataset.magneticBound) return;
+        btn.dataset.magneticBound = 'true';
+        if (disableHeavy) return;
+
+        let raf = null;
+        let tx = 0, ty = 0;
+
+        const commit = () => {
+          btn.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0)`;
+          raf = null;
+        };
+
+        btn.addEventListener('pointermove', (e) => {
+          const rect = btn.getBoundingClientRect();
+          const rx = (e.clientX - rect.left) / rect.width - 0.5;
+          const ry = (e.clientY - rect.top) / rect.height - 0.5;
+          tx = Math.max(-12, Math.min(12, rx * 24));
+          ty = Math.max(-12, Math.min(12, ry * 24));
+          if (!raf) raf = requestAnimationFrame(commit);
+        });
+
+        btn.addEventListener('pointerleave', () => {
+          tx = 0; ty = 0;
+          if (raf) cancelAnimationFrame(raf);
+          btn.style.transform = 'translate3d(0, 0, 0)';
+        });
+      });
+    }
+
+    // =========================================================================
+    // 4. INITIALIZATION, THEME & LIGHT-DISMISS DIALOG FALLBACK
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       initTheme();
       lucide.createIcons();
+      initKineticField();
+      bindInteractiveMotion();
       loadSampleJD('aiml', true);
+      syncWeights('skills');
       setupEventListeners();
       setupDialogFallbacks();
       probeBackendHealth(false);
     });
 
     function initTheme() {
-      const saved = localStorage.getItem('talentlens_theme');
-      applyTheme(saved === 'light' ? 'light' : 'dark');
+      const saved = localStorage.getItem('talentlens_editorial_theme');
+      applyTheme(saved === 'dark' ? 'dark' : 'light');
     }
 
     function toggleTheme() {
-      const next = state.theme === 'dark' ? 'light' : 'dark';
+      const next = state.theme === 'light' ? 'dark' : 'light';
       applyTheme(next);
-      localStorage.setItem('talentlens_theme', next);
+      localStorage.setItem('talentlens_editorial_theme', next);
     }
 
     function applyTheme(theme) {
@@ -1123,21 +1563,20 @@ B.Tech in Electronics & Communication`
       const icon = document.getElementById('theme-toggle-icon');
       const label = document.getElementById('theme-toggle-label');
       if (icon && label) {
-        if (theme === 'light') {
-          icon.setAttribute('data-lucide', 'moon');
-          icon.className = 'w-3.5 h-3.5 text-blue-600';
-          label.textContent = 'Dark';
-        } else {
+        if (theme === 'dark') {
           icon.setAttribute('data-lucide', 'sun');
-          icon.className = 'w-3.5 h-3.5 text-amber-400';
-          label.textContent = 'Light';
+          icon.style.color = '#FBBF24';
+          label.textContent = 'Alabaster';
+        } else {
+          icon.setAttribute('data-lucide', 'moon');
+          icon.style.color = '#1D4ED8';
+          label.textContent = 'Noir';
         }
         lucide.createIcons();
       }
     }
 
     function setupDialogFallbacks() {
-      // Backdrop light-dismiss fallback for browsers without closedby="any"
       ['candidate-drawer', 'engine-modal'].forEach(id => {
         const dlg = document.getElementById(id);
         if (!dlg) return;
@@ -1154,7 +1593,7 @@ B.Tech in Electronics & Communication`
     }
 
     // =========================================================================
-    // 3. BACKEND AUTO-DETECTION BRIDGE
+    // 5. BACKEND AUTO-DETECTION BRIDGE
     // =========================================================================
     async function probeBackendHealth(showFeedback = false) {
       const baseUrl = getBackendBaseUrl();
@@ -1199,31 +1638,31 @@ B.Tech in Electronics & Communication`
       if (modalUrl) modalUrl.textContent = getBackendBaseUrl() || 'Static / Browser Only';
 
       if (state.backendAvailable) {
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
         if (text) text.textContent = 'API: Connected (FastAPI)';
         if (modalState) {
           modalState.textContent = 'Connected (Online)';
-          modalState.className = 'font-mono font-semibold text-emerald-400';
+          modalState.className = 'font-mono font-semibold text-emerald-600';
         }
         if (modalPdf) modalPdf.textContent = state.backendInfo?.pdfParser || 'PyMuPDF (fitz)';
         if (modalNlp) modalNlp.textContent = state.backendInfo?.nlpEngine || 'scikit-learn TF-IDF';
         if (modalGemini) {
           const ready = Boolean(state.backendInfo?.geminiConfigured);
           modalGemini.textContent = ready ? `Configured (${state.backendInfo.geminiModel})` : 'Not set (NLP Fallback)';
-          modalGemini.className = ready ? 'font-mono text-emerald-400' : 'font-mono text-amber-400';
+          modalGemini.className = ready ? 'font-mono text-emerald-600' : 'font-mono text-amber-600';
         }
       } else {
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-500';
         if (text) text.textContent = 'Engine: Browser Fallback';
         if (modalState) {
           modalState.textContent = 'Browser Mode (Active)';
-          modalState.className = 'font-mono font-semibold text-amber-400';
+          modalState.className = 'font-mono font-semibold text-amber-600';
         }
         if (modalPdf) modalPdf.textContent = 'PDF.js / DOCX / TXT';
         if (modalNlp) modalNlp.textContent = 'Local TF-IDF Cosine';
         if (modalGemini) {
           modalGemini.textContent = state.sessionGeminiKey ? 'Session Key Active' : 'Offline Fallback';
-          modalGemini.className = state.sessionGeminiKey ? 'font-mono text-blue-400' : 'font-mono text-slate-400';
+          modalGemini.className = state.sessionGeminiKey ? 'font-mono text-blue-600' : 'font-mono text-slate-500';
         }
       }
     }
@@ -1250,7 +1689,7 @@ B.Tech in Electronics & Communication`
     }
 
     // =========================================================================
-    // 4. EVENT LISTENERS & TOASTS
+    // 6. EVENT LISTENERS & TOASTS
     // =========================================================================
     function setupEventListeners() {
       document.getElementById('skill-input').addEventListener('keydown', (e) => {
@@ -1260,6 +1699,14 @@ B.Tech in Electronics & Communication`
         }
       });
 
+      // Dragging feedback on spring sliders
+      document.querySelectorAll('.spring-slider-wrap').forEach(wrap => {
+        const input = wrap.querySelector('input[type="range"]');
+        if (!input) return;
+        input.addEventListener('pointerdown', () => wrap.classList.add('is-dragging'));
+        window.addEventListener('pointerup', () => wrap.classList.remove('is-dragging'));
+      });
+
       document.getElementById('toggle-local-nlp').addEventListener('change', (e) => {
         state.localNlpMode = e.target.checked;
         const badge = document.getElementById('header-mode-badge');
@@ -1267,11 +1714,11 @@ B.Tech in Electronics & Communication`
         const dot = badge.querySelector('span');
         if (state.localNlpMode) {
           badge.className = 'hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-semibold pill-amber';
-          dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
           text.textContent = 'Fast Local NLP';
         } else {
           badge.className = 'hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-semibold pill-emerald';
-          dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
           text.textContent = 'Gemini AI + NLP';
         }
       });
@@ -1285,7 +1732,7 @@ B.Tech in Electronics & Communication`
         renderLeaderboardEmpty();
         document.getElementById('review-engine-pill').textContent = 'Ready';
         document.getElementById('review-latency-pill').classList.add('hidden');
-        document.getElementById('review-role-subtitle').textContent = 'Configure a JD & upload resumes on the left, then click Screen & Rank Candidates.';
+        document.getElementById('review-role-subtitle').textContent = 'Configure a JD & upload resumes on the left, or launch the interactive studio demo.';
         showToast('Workspace reset.', 'info');
       });
 
@@ -1316,13 +1763,13 @@ B.Tech in Electronics & Communication`
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       const styles = {
-        info: 'bg-slate-900/95 text-slate-100 border-slate-700',
-        success: 'bg-emerald-600/95 text-white border-emerald-400/40',
-        warning: 'bg-amber-600/95 text-white border-amber-400/40',
-        error: 'bg-rose-600/95 text-white border-rose-400/40'
+        info: 'bg-[#141413] text-[#F7F6F2] border-black/20',
+        success: 'bg-emerald-700 text-white border-emerald-500/40',
+        warning: 'bg-amber-600 text-white border-amber-400/40',
+        error: 'bg-rose-700 text-white border-rose-500/40'
       };
       const el = document.createElement('div');
-      el.className = `pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-xl border backdrop-blur-md shadow-xl text-xs font-medium ${styles[type] || styles.info}`;
+      el.className = `pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-xl border shadow-xl text-xs font-medium ${styles[type] || styles.info}`;
       el.innerHTML = `<span>${escapeHtml(message)}</span>`;
       container.appendChild(el);
       setTimeout(() => {
@@ -1346,7 +1793,7 @@ B.Tech in Electronics & Communication`
     }
 
     // =========================================================================
-    // 5. JOB DESCRIPTION STUDIO & WEIGHT BALANCER (SKILLS + EXP + EDU = 100%)
+    // 7. JOB DESCRIPTION STUDIO & SPRING SLIDERS (SUM = 100%)
     // =========================================================================
     function loadSampleJD(key, silent = false) {
       const sample = SAMPLE_JDS[key];
@@ -1361,10 +1808,10 @@ B.Tech in Electronics & Communication`
       if (!silent) showToast(`Loaded "${sample.title}" Job Description.`, 'info');
     }
 
-    function loadDemoResumesAndJD() {
+    async function loadDemoResumesAndJD() {
       loadSampleJD('aiml', true);
       loadSampleResumes(true);
-      showToast('Loaded AI/ML Engineer JD & 4 realistic sample resumes — click "Screen & Rank Candidates"!', 'success');
+      await startScreening();
     }
 
     function updateJDCounter() {
@@ -1382,9 +1829,9 @@ B.Tech in Electronics & Communication`
         return;
       }
       container.innerHTML = state.prioritySkills.map((skill, idx) => `
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold pill-blue">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-mono font-semibold pill-cobalt">
           ${escapeHtml(skill)}
-          <button type="button" onclick="removePrioritySkill(${idx})" class="hover:text-rose-400 transition font-bold ml-0.5" aria-label="Remove ${escapeHtml(skill)}">&times;</button>
+          <button type="button" onclick="removePrioritySkill(${idx})" class="hover:text-rose-500 transition font-bold ml-0.5" aria-label="Remove ${escapeHtml(skill)}">&times;</button>
         </span>
       `).join('');
     }
@@ -1405,6 +1852,21 @@ B.Tech in Electronics & Communication`
       renderPrioritySkills();
     }
 
+    function updateSpringSliderVisual(key, inputEl, val) {
+      const min = parseFloat(inputEl.min);
+      const max = parseFloat(inputEl.max);
+      const pct = (((val - min) / (max - min)) * 100).toFixed(2);
+      const fill = document.getElementById(`fill-weight-${key}`);
+      const thumb = document.getElementById(`thumb-weight-${key}`);
+      const badge = document.getElementById(`badge-weight-${key}`);
+      if (fill) fill.style.width = `${pct}%`;
+      if (thumb) thumb.style.left = `${pct}%`;
+      if (badge) {
+        badge.style.left = `${pct}%`;
+        badge.textContent = `${val}%`;
+      }
+    }
+
     function syncWeights(changed) {
       const sInput = document.getElementById('weight-skills');
       const eInput = document.getElementById('weight-exp');
@@ -1414,7 +1876,6 @@ B.Tech in Electronics & Communication`
       let e = parseInt(eInput.value, 10);
       let ed = parseInt(edInput.value, 10);
 
-      // Rebalance the other two sliders in 5% increments so total strictly equals 100%
       if (changed === 'skills') {
         const rem = 100 - s;
         const sumOther = e + ed || 1;
@@ -1445,13 +1906,18 @@ B.Tech in Electronics & Communication`
       document.getElementById('weight-skills-val').textContent = `${s}%`;
       document.getElementById('weight-exp-val').textContent = `${e}%`;
       document.getElementById('weight-edu-val').textContent = `${ed}%`;
+
+      updateSpringSliderVisual('skills', sInput, s);
+      updateSpringSliderVisual('exp', eInput, e);
+      updateSpringSliderVisual('edu', edInput, ed);
+
       document.getElementById('weight-bar-skills').style.width = `${s}%`;
       document.getElementById('weight-bar-exp').style.width = `${e}%`;
       document.getElementById('weight-bar-edu').style.width = `${ed}%`;
     }
 
     // =========================================================================
-    // 6. MULTI-RESUME INGESTION (PDF.js + DOCX ZIP/XML + TXT)
+    // 8. MULTI-RESUME INGESTION (PDF.js + DOCX ZIP/XML + TXT)
     // =========================================================================
     async function handleUploadedFiles(files) {
       if (!files.length) return;
@@ -1495,18 +1961,15 @@ B.Tech in Electronics & Communication`
             }
           }
 
-          const candidateName = inferCandidateName(extractedText, file.name);
-          const roleTitle = inferCandidateRole(extractedText);
-
           state.resumes.push({
             id: 'res_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
             fileName: file.name,
-            candidateName,
-            roleTitle,
+            candidateName: inferCandidateName(extractedText, file.name),
+            roleTitle: inferCandidateRole(extractedText),
             text: extractedText.trim(),
             sourceType: ext.toUpperCase(),
             fileSizeBytes: file.size || extractedText.length,
-            rawFile: ext === 'docx' ? null : file // Send extracted DOCX text cleanly to backend too
+            rawFile: ext === 'docx' ? null : file
           });
           addedCount++;
         } catch (err) {
@@ -1542,7 +2005,6 @@ B.Tech in Electronics & Communication`
       const view = new DataView(buf.buffer);
       let offset = 0;
 
-      // Scan ZIP local file headers for word/document.xml
       while (offset + 30 < buf.length) {
         if (view.getUint32(offset, true) !== 0x04034b50) break;
         const method = view.getUint16(offset + 8, true);
@@ -1589,10 +2051,7 @@ B.Tech in Electronics & Communication`
 
     function inferCandidateRole(text) {
       const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
-      if (lines.length >= 2 && lines[1].length <= 80 && !lines[1].includes('@')) {
-        return lines[1].split('|')[0].trim();
-      }
-      if (lines.length >= 2 && lines[1].includes('|')) {
+      if (lines.length >= 2 && lines[1].length <= 80) {
         return lines[1].split('|')[0].trim();
       }
       return 'Technical Candidate';
@@ -1641,15 +2100,15 @@ B.Tech in Electronics & Communication`
       if (state.resumes.length === 0) {
         list.innerHTML = `
           <div class="text-center py-6 text-xs" style="color: var(--text-muted)">
-            No resumes queued yet. Upload files or click <span class="font-semibold" style="color: var(--text-secondary)">Load Demo Resumes &amp; JD</span> above.
+            No resumes queued yet. Drop files or click <span class="font-semibold" style="color: var(--text-primary)">Try Live Demo</span>.
           </div>`;
         return;
       }
 
       list.innerHTML = state.resumes.map(res => `
-        <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl saas-subcard transition hover:border-blue-500/35">
+        <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl studio-subcard transition hover:border-[#FF4D1C]/40">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-lg pill-blue flex items-center justify-center shrink-0">
+            <div class="w-8 h-8 rounded-lg pill-cobalt flex items-center justify-center shrink-0">
               <i data-lucide="file-check-2" class="w-4 h-4"></i>
             </div>
             <div class="min-w-0">
@@ -1660,7 +2119,7 @@ B.Tech in Electronics & Communication`
               <p class="text-[11px] font-mono tabular-nums truncate" style="color: var(--text-muted)">${escapeHtml(res.fileName)} &bull; ${formatBytes(res.fileSizeBytes)}</p>
             </div>
           </div>
-          <button type="button" onclick="removeResume('${res.id}')" class="p-1.5 rounded-lg hover:bg-rose-500/15 hover:text-rose-400 transition" style="color: var(--text-muted)" aria-label="Remove ${escapeHtml(res.fileName)}">
+          <button type="button" onclick="removeResume('${res.id}')" class="p-1.5 rounded-lg hover:bg-rose-500/15 hover:text-rose-500 transition" style="color: var(--text-muted)" aria-label="Remove ${escapeHtml(res.fileName)}">
             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
           </button>
         </div>
@@ -1669,8 +2128,27 @@ B.Tech in Electronics & Communication`
     }
 
     // =========================================================================
-    // 7. SCREENING PIPELINE (SHIMMER SKELETON + FASTAPI /api/screen + FALLBACK)
+    // 9. LIVE AI RADAR SCAN + SCREENING PIPELINE
     // =========================================================================
+    function updateRadarTelemetry(stepIndex, labelText, pct) {
+      const stepLbl = document.getElementById('radar-telemetry-step');
+      const pctLbl = document.getElementById('radar-telemetry-pct');
+      if (stepLbl) stepLbl.textContent = labelText;
+      if (pctLbl) pctLbl.textContent = `${pct}%`;
+
+      [1, 2, 3].forEach(n => {
+        const el = document.getElementById(`tele-step-${n}`);
+        if (!el) return;
+        if (n < stepIndex) {
+          el.className = 'p-2.5 rounded-lg pill-emerald font-semibold';
+        } else if (n === stepIndex) {
+          el.className = 'p-2.5 rounded-lg pill-vermilion font-semibold';
+        } else {
+          el.className = 'p-2.5 rounded-lg studio-subcard opacity-55';
+        }
+      });
+    }
+
     function setScreeningLoading(loading) {
       state.isScreening = loading;
       const btn = document.getElementById('btn-start-screening');
@@ -1685,10 +2163,11 @@ B.Tech in Electronics & Communication`
       if (loading) {
         icon.setAttribute('data-lucide', 'loader-2');
         icon.classList.add('animate-spin');
-        text.textContent = 'Analyzing & Ranking Candidates...';
+        text.textContent = 'Scanning & Ranking...';
         arrow.classList.add('hidden');
         skeleton.classList.remove('hidden');
         board.classList.add('hidden');
+        updateRadarTelemetry(1, 'Parsing document vectors...', 25);
         if (ariaStatus) ariaStatus.textContent = 'Screening resumes and ranking candidates.';
       } else {
         icon.setAttribute('data-lucide', 'cpu');
@@ -1712,7 +2191,7 @@ B.Tech in Electronics & Communication`
         return;
       }
       if (state.resumes.length === 0) {
-        showToast('Please upload at least one resume or click "Load Demo Resumes & JD".', 'warning');
+        showToast('Please upload at least one resume or click "Try Live Demo".', 'warning');
         return;
       }
 
@@ -1766,6 +2245,8 @@ B.Tech in Electronics & Communication`
       });
       formData.append('text_resumes', JSON.stringify(inlineResumes));
 
+      updateRadarTelemetry(2, 'Computing semantic JD alignment...', 60);
+
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 30000);
       const response = await fetch(`${baseUrl}/api/screen`, {
@@ -1776,6 +2257,7 @@ B.Tech in Electronics & Communication`
       clearTimeout(timeoutId);
       if (!response.ok) throw new Error(`Backend HTTP ${response.status}`);
 
+      updateRadarTelemetry(3, 'Ranking top matches...', 95);
       const payload = await response.json();
       const backendResults = payload.results || [];
 
@@ -1795,12 +2277,18 @@ B.Tech in Electronics & Communication`
 
       state.lastEngineUsed = payload.engineUsed || 'Python FastAPI';
       state.totalLatencyMs = Math.round(payload.totalLatencyMs || (performance.now() - pipelineStart));
+      if (!REDUCED_MOTION_QUERY.matches) await new Promise(r => setTimeout(r, 260));
       finalizeResults();
     }
 
     async function runBrowserPipeline(pipelineStart) {
       let usedGemini = false;
+      const delayStep = REDUCED_MOTION_QUERY.matches ? 20 : 240;
 
+      updateRadarTelemetry(1, 'Parsing document vectors...', 30);
+      await new Promise(r => setTimeout(r, delayStep));
+
+      updateRadarTelemetry(2, 'Computing semantic JD alignment...', 65);
       for (let i = 0; i < state.resumes.length; i++) {
         const res = state.resumes[i];
         const t0 = performance.now();
@@ -1816,7 +2304,6 @@ B.Tech in Electronics & Communication`
             analysis = analyzeWithLocalNLP(res, state.jdTitle, state.jdText, state.prioritySkills, state.weights);
           }
         } else {
-          await new Promise(r => setTimeout(r, 140));
           analysis = analyzeWithLocalNLP(res, state.jdTitle, state.jdText, state.prioritySkills, state.weights);
         }
 
@@ -1832,6 +2319,9 @@ B.Tech in Electronics & Communication`
         });
       }
 
+      updateRadarTelemetry(3, 'Ranking top matches...', 100);
+      await new Promise(r => setTimeout(r, delayStep));
+
       state.lastEngineUsed = usedGemini ? 'Gemini AI API' : 'Fast Local NLP';
       state.totalLatencyMs = Math.round(performance.now() - pipelineStart);
       finalizeResults();
@@ -1846,7 +2336,7 @@ B.Tech in Electronics & Communication`
     }
 
     // =========================================================================
-    // 8. GEMINI API & DETERMINISTIC LOCAL NLP ENGINE
+    // 10. GEMINI API & DETERMINISTIC LOCAL NLP ENGINE
     // =========================================================================
     async function analyzeWithGeminiAPI(resume, jdTitle, jdText, prioritySkills, weights) {
       const apiKey = state.sessionGeminiKey || '';
@@ -2037,7 +2527,7 @@ ${resume.text.slice(0, 8000)}`;
     }
 
     // =========================================================================
-    // 9. EXECUTIVE DASHBOARD, KPI COUNT-UP & LEADERBOARD
+    // 11. EXECUTIVE DASHBOARD, KPI COUNT-UP & LEADERBOARD
     // =========================================================================
     function renderDashboard() {
       document.getElementById('review-role-subtitle').textContent = `Target Role: ${state.jdTitle} • ${state.results.length} candidates ranked`;
@@ -2057,7 +2547,7 @@ ${resume.text.slice(0, 8000)}`;
         return;
       }
       const start = parseInt(el.textContent, 10) || 0;
-      const duration = 520;
+      const duration = 560;
       const t0 = performance.now();
       const step = (now) => {
         const p = Math.min(1, (now - t0) / duration);
@@ -2084,45 +2574,53 @@ ${resume.text.slice(0, 8000)}`;
       state.activeFilter = filterVal;
       document.querySelectorAll('.filter-btn').forEach(btn => {
         const active = btn.dataset.filter === filterVal;
-        btn.className = active
-          ? 'filter-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600 text-white transition'
-          : 'filter-btn px-2.5 py-1 rounded-md text-xs font-medium transition';
-        btn.style.color = active ? '#ffffff' : 'var(--text-secondary)';
+        if (active) {
+          btn.className = 'filter-btn px-2.5 py-1 rounded-md text-xs font-semibold transition';
+          btn.style.background = 'var(--text-primary)';
+          btn.style.color = 'var(--bg-canvas)';
+        } else {
+          btn.className = 'filter-btn px-2.5 py-1 rounded-md text-xs font-medium transition';
+          btn.style.background = 'transparent';
+          btn.style.color = 'var(--text-secondary)';
+        }
       });
       renderLeaderboard();
     }
 
     function renderLeaderboardEmpty() {
-      document.getElementById('leaderboard-list').innerHTML = `
-        <div class="px-6 py-16 text-center space-y-4">
-          <div class="w-12 h-12 rounded-2xl pill-blue flex items-center justify-center mx-auto">
+      const list = document.getElementById('leaderboard-list');
+      list.innerHTML = `
+        <div class="px-6 py-14 text-center space-y-4">
+          <div class="w-12 h-12 rounded-2xl pill-vermilion flex items-center justify-center mx-auto">
             <i data-lucide="radar" class="w-6 h-6"></i>
           </div>
           <div class="max-w-md mx-auto space-y-1.5">
-            <h3 class="text-sm font-bold" style="color: var(--text-primary)">Executive Talent Pipeline Ready</h3>
+            <h3 class="font-editorial text-2xl" style="color: var(--text-primary)">Editorial Talent Studio Ready</h3>
             <p class="text-xs leading-relaxed" style="color: var(--text-secondary)">
-              Load the 4 realistic sample candidates and JD in one click or drop your own PDF/DOCX resumes to inspect ranked scores, skill gaps, and AI executive summaries.
+              Launch the live demo to watch the radar scanner parse, vector-align, and rank 4 realistic candidates in real time—or drop your own PDF/DOCX files on the left.
             </p>
           </div>
-          <button type="button" onclick="loadDemoResumesAndJD()"
-                  class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white shadow-md shadow-blue-600/20 transition cursor-pointer">
+          <button type="button" id="btn-demo-empty" onclick="loadDemoResumesAndJD()"
+                  class="magnetic-cta inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-md cursor-pointer"
+                  style="background: linear-gradient(135deg, #1D4ED8 0%, #1E40AF 100%); box-shadow: 0 10px 24px -8px rgba(29, 78, 216, 0.45);">
             <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-            Load Demo Resumes &amp; JD
+            <span>Try Live Demo</span>
           </button>
         </div>`;
       lucide.createIcons();
+      bindInteractiveMotion(list);
     }
 
     function getScoreTone(score) {
-      if (score >= 75) return { stroke: '#10B981', pill: 'pill-emerald', text: 'text-emerald-400' };
-      if (score >= 55) return { stroke: '#F59E0B', pill: 'pill-amber', text: 'text-amber-400' };
-      return { stroke: '#EF4444', pill: 'pill-rose', text: 'text-rose-400' };
+      if (score >= 75) return { stroke: '#059669', pill: 'pill-emerald' };
+      if (score >= 55) return { stroke: '#D97706', pill: 'pill-amber' };
+      return { stroke: '#DC2626', pill: 'pill-rose' };
     }
 
     function getDecisionBadge(decision) {
-      if (decision === 'Shortlisted') return `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold pill-emerald">Shortlisted</span>`;
-      if (decision === 'Hold') return `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold pill-amber">Hold</span>`;
-      if (decision === 'Rejected') return `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold pill-rose">Rejected</span>`;
+      if (decision === 'Shortlisted') return `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-emerald">Shortlisted</span>`;
+      if (decision === 'Hold') return `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-amber">Hold</span>`;
+      if (decision === 'Rejected') return `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-rose">Rejected</span>`;
       return '';
     }
 
@@ -2149,15 +2647,15 @@ ${resume.text.slice(0, 8000)}`;
         const globalRank = state.results.findIndex(r => r.id === cand.id) + 1;
         const tone = getScoreTone(cand.overallScore);
         const offset = (circumference * (1 - cand.overallScore / 100)).toFixed(2);
-        const rankStyle = globalRank === 1 ? 'pill-emerald' : globalRank === 2 ? 'pill-blue' : 'saas-subcard';
+        const rankStyle = globalRank === 1 ? 'pill-vermilion' : globalRank === 2 ? 'pill-cobalt' : 'studio-subcard';
 
         return `
           <div onclick="openCandidateDrawer('${cand.id}')"
-               class="p-4 sm:p-5 cursor-pointer transition hover:bg-blue-500/[0.04] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-               style="border-color: var(--border-hairline);">
+               class="spotlight-card tilt-card stagger-in rounded-xl p-4 sm:p-5 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+               style="--stagger-delay: ${idx * 65}ms;">
             <div class="flex items-start gap-3.5 min-w-0 flex-1">
               <!-- Rank Badge -->
-              <div class="w-8 h-8 rounded-lg ${rankStyle} flex items-center justify-center font-mono text-xs font-bold tabular-nums shrink-0 mt-0.5" style="color: var(--text-primary)">
+              <div class="w-8 h-8 rounded-lg ${rankStyle} flex items-center justify-center font-mono text-xs font-bold tabular-nums shrink-0 mt-0.5">
                 #${globalRank}
               </div>
 
@@ -2173,21 +2671,21 @@ ${resume.text.slice(0, 8000)}`;
                   <span class="font-mono tabular-nums">${escapeHtml(cand.yearsExperience)} exp</span>
                 </p>
 
-                <!-- Color-coded Matched (Emerald) & Missing (Rose) Skill Pills -->
+                <!-- Color-coded Matched & Missing Skill Pills -->
                 <div class="flex flex-wrap gap-1.5 pt-0.5">
-                  ${cand.matchedSkills.slice(0, 5).map(s => `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold pill-emerald">${escapeHtml(s)}</span>`).join('')}
-                  ${cand.matchedSkills.length > 5 ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-mono saas-subcard" style="color: var(--text-muted)">+${cand.matchedSkills.length - 5}</span>` : ''}
-                  ${cand.missingSkills.slice(0, 3).map(s => `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold pill-rose">-${escapeHtml(s)}</span>`).join('')}
+                  ${cand.matchedSkills.slice(0, 5).map(s => `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-emerald">${escapeHtml(s)}</span>`).join('')}
+                  ${cand.matchedSkills.length > 5 ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono studio-subcard" style="color: var(--text-muted)">+${cand.matchedSkills.length - 5}</span>` : ''}
+                  ${cand.missingSkills.slice(0, 3).map(s => `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-rose">-${escapeHtml(s)}</span>`).join('')}
                 </div>
               </div>
             </div>
 
-            <!-- Right Cluster: Radial Progress Ring + View Deep Analysis CTA -->
+            <!-- Right Cluster: Radial Ring + View Deep Analysis CTA -->
             <div class="flex items-center justify-between sm:justify-end gap-4 shrink-0">
               <div class="relative w-14 h-14 flex items-center justify-center" title="Overall ATS Match: ${cand.overallScore}%">
                 <svg class="w-14 h-14 -rotate-90" viewBox="0 0 54 54">
-                  <circle cx="27" cy="27" r="${radius}" fill="none" stroke="currentColor" stroke-width="4.5" class="opacity-15" style="color: var(--text-secondary)" />
-                  <circle cx="27" cy="27" r="${radius}" fill="none" stroke="${tone.stroke}" stroke-width="4.5" stroke-linecap="round"
+                  <circle cx="27" cy="27" r="${radius}" fill="none" stroke="currentColor" stroke-width="4" class="opacity-15" style="color: var(--text-secondary)" />
+                  <circle cx="27" cy="27" r="${radius}" fill="none" stroke="${tone.stroke}" stroke-width="4" stroke-linecap="round"
                           stroke-dasharray="${circumference.toFixed(2)}" stroke-dashoffset="${REDUCED_MOTION_QUERY.matches ? offset : circumference.toFixed(2)}"
                           data-target-offset="${offset}" class="leaderboard-ring radial-ring-arc" />
                 </svg>
@@ -2195,10 +2693,10 @@ ${resume.text.slice(0, 8000)}`;
               </div>
 
               <button type="button" onclick="event.stopPropagation(); openCandidateDrawer('${cand.id}')"
-                      class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold saas-subcard hover:border-blue-500/50 transition cursor-pointer"
+                      class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold studio-subcard hover:border-[#FF4D1C]/50 transition cursor-pointer"
                       style="color: var(--text-primary)">
                 <span>View Deep Analysis</span>
-                <i data-lucide="panel-right-open" class="w-3.5 h-3.5 text-blue-400"></i>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5" style="color: var(--accent-vermilion)"></i>
               </button>
             </div>
           </div>
@@ -2206,6 +2704,7 @@ ${resume.text.slice(0, 8000)}`;
       }).join('');
 
       lucide.createIcons();
+      bindInteractiveMotion(list);
 
       if (!REDUCED_MOTION_QUERY.matches) {
         requestAnimationFrame(() => {
@@ -2219,7 +2718,7 @@ ${resume.text.slice(0, 8000)}`;
     }
 
     // =========================================================================
-    // 10. CANDIDATE DEEP-DIVE SLIDE-OVER DRAWER
+    // 12. CANDIDATE DEEP-DIVE SLIDE-OVER DRAWER
     // =========================================================================
     function openCandidateDrawer(id) {
       state.selectedId = id;
@@ -2277,14 +2776,14 @@ ${resume.text.slice(0, 8000)}`;
 
       container.innerHTML = `
         <!-- Sticky Drawer Header -->
-        <div class="sticky top-0 z-20 px-6 py-4 border-b flex items-start justify-between gap-4 saas-nav" style="border-color: var(--border-hairline);">
+        <div class="sticky top-0 z-20 px-6 py-4 border-b flex items-start justify-between gap-4 studio-nav" style="border-color: var(--border-hairline);">
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold tabular-nums pill-blue">Rank #${rank}</span>
-              <h2 id="drawer-candidate-name" class="text-lg font-extrabold tracking-tight truncate" style="color: var(--text-primary)">${escapeHtml(cand.candidateName)}</h2>
+              <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold tabular-nums pill-vermilion">Rank #${rank}</span>
+              <h2 id="drawer-candidate-name" class="font-editorial text-2xl leading-none truncate" style="color: var(--text-primary)">${escapeHtml(cand.candidateName)}</h2>
               ${getDecisionBadge(cand.decision)}
             </div>
-            <p class="text-xs mt-1 truncate" style="color: var(--text-secondary)">
+            <p class="text-xs mt-1.5 truncate" style="color: var(--text-secondary)">
               ${escapeHtml(cand.roleTitle || 'Technical Candidate')} &bull;
               <span class="font-mono tabular-nums">${escapeHtml(cand.yearsExperience)} exp</span> &bull;
               <span class="font-mono">${escapeHtml(cand.fileName)}</span>
@@ -2294,7 +2793,7 @@ ${resume.text.slice(0, 8000)}`;
           <div class="flex items-center gap-2.5 shrink-0">
             <span class="px-3 py-1 rounded-lg text-sm font-mono font-bold tabular-nums ${tone.pill}">${cand.overallScore}%</span>
             <button type="button" onclick="document.getElementById('candidate-drawer').close()" autofocus
-                    class="p-2 rounded-lg saas-subcard hover:border-blue-500/40 transition cursor-pointer" style="color: var(--text-secondary)" aria-label="Close analysis drawer">
+                    class="p-2 rounded-lg studio-subcard hover:border-[#FF4D1C]/50 transition cursor-pointer" style="color: var(--text-secondary)" aria-label="Close analysis drawer">
               <i data-lucide="x" class="w-4 h-4"></i>
             </button>
           </div>
@@ -2307,15 +2806,15 @@ ${resume.text.slice(0, 8000)}`;
           <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b no-print" style="border-color: var(--border-hairline);">
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" onclick="setDecision('${cand.id}', 'Shortlisted')"
-                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${cand.decision === 'Shortlisted' ? 'bg-emerald-600 text-white' : 'pill-emerald hover:brightness-110'}">
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${cand.decision === 'Shortlisted' ? 'bg-emerald-600 text-white' : 'pill-emerald hover:brightness-95'}">
                 <i data-lucide="check" class="w-3.5 h-3.5"></i> Shortlist Candidate
               </button>
               <button type="button" onclick="setDecision('${cand.id}', 'Hold')"
-                      class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${cand.decision === 'Hold' ? 'bg-amber-500 text-slate-950' : 'pill-amber hover:brightness-110'}">
+                      class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${cand.decision === 'Hold' ? 'bg-amber-500 text-white' : 'pill-amber hover:brightness-95'}">
                 Hold
               </button>
               <button type="button" onclick="setDecision('${cand.id}', 'Rejected')"
-                      class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${cand.decision === 'Rejected' ? 'bg-rose-600 text-white' : 'pill-rose hover:brightness-110'}">
+                      class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${cand.decision === 'Rejected' ? 'bg-rose-600 text-white' : 'pill-rose hover:brightness-95'}">
                 Reject
               </button>
             </div>
@@ -2323,34 +2822,33 @@ ${resume.text.slice(0, 8000)}`;
             <div class="flex flex-wrap items-center gap-1.5">
               ${topBenchmark ? `
                 <button type="button" onclick="toggleCompareWithTop()"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${state.compareTop ? 'bg-blue-600 text-white' : 'saas-subcard hover:border-blue-500/40'}"
-                        style="${state.compareTop ? '' : 'color: var(--text-primary)'}">
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${state.compareTop ? 'text-white' : 'studio-subcard hover:border-[#1D4ED8]/50'}"
+                        style="${state.compareTop ? 'background: var(--accent-cobalt);' : 'color: var(--text-primary);'}">
                   <i data-lucide="git-compare" class="w-3.5 h-3.5"></i>
                   <span>${rank === 1 ? 'Compare with #2' : 'Compare with #1 Candidate'}</span>
                 </button>
               ` : ''}
-              <button type="button" onclick="exportCandidateJSON('${cand.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold saas-subcard hover:border-blue-500/40 transition cursor-pointer" style="color: var(--text-primary)">
-                <i data-lucide="file-json" class="w-3.5 h-3.5 text-blue-400"></i> JSON
+              <button type="button" onclick="exportCandidateJSON('${cand.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold studio-subcard hover:border-[#1D4ED8]/50 transition cursor-pointer" style="color: var(--text-primary)">
+                <i data-lucide="file-json" class="w-3.5 h-3.5" style="color: var(--accent-cobalt)"></i> JSON
               </button>
-              <button type="button" onclick="window.print()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold saas-subcard hover:border-blue-500/40 transition cursor-pointer" style="color: var(--text-primary)">
-                <i data-lucide="printer" class="w-3.5 h-3.5 text-emerald-400"></i> Print
+              <button type="button" onclick="window.print()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold studio-subcard hover:border-emerald-500/50 transition cursor-pointer" style="color: var(--text-primary)">
+                <i data-lucide="printer" class="w-3.5 h-3.5" style="color: var(--accent-emerald)"></i> Print
               </button>
             </div>
           </div>
 
-          <!-- Optional Compare Panel -->
           ${state.compareTop && topBenchmark ? renderComparePanel(cand, topBenchmark, rank === 1 ? '#2' : '#1') : ''}
 
           <!-- AI Executive Summary (3-Bullet Recruiter Takeaway) -->
-          <div class="saas-subcard rounded-xl p-4 space-y-2.5">
-            <div class="flex items-center gap-2 text-xs font-bold" style="color: var(--accent-blue)">
+          <div class="studio-subcard rounded-xl p-4 space-y-2.5">
+            <div class="flex items-center gap-2 text-xs font-bold" style="color: var(--accent-vermilion)">
               <i data-lucide="sparkles" class="w-4 h-4"></i>
               <span>AI Executive Summary (3-Bullet Takeaway)</span>
             </div>
             <ul class="space-y-1.5 text-xs leading-relaxed" style="color: var(--text-primary)">
               ${bullets.map(b => `
                 <li class="flex items-start gap-2">
-                  <span class="w-1.5 h-1.5 rounded-full bg-blue-400 mt-1.5 shrink-0"></span>
+                  <span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style="background: var(--accent-vermilion)"></span>
                   <span>${escapeHtml(b)}</span>
                 </li>
               `).join('')}
@@ -2359,36 +2857,35 @@ ${resume.text.slice(0, 8000)}`;
 
           <!-- Score Breakdown Bars -->
           <div class="space-y-3">
-            <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Score Breakdown</h3>
-            <div class="saas-subcard rounded-xl p-4 space-y-3">
-              ${drawerMetricBar('Technical Skills', cand.skillsScore, 'bg-emerald-500')}
-              ${drawerMetricBar('Semantic JD Similarity', cand.roleAlignmentScore, 'bg-blue-500', cand.tfidfSimilarity !== undefined ? `TF-IDF: ${cand.tfidfSimilarity}` : '')}
-              ${drawerMetricBar('Experience Relevance', cand.experienceScore, 'bg-indigo-500', cand.yearsExperience)}
-              ${drawerMetricBar('Education', cand.educationScore ?? 78, 'bg-amber-500', cand.educationSummary || '')}
+            <h3 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Score Breakdown</h3>
+            <div class="studio-subcard rounded-xl p-4 space-y-3">
+              ${drawerMetricBar('Technical Skills', cand.skillsScore, '#059669')}
+              ${drawerMetricBar('Semantic JD Similarity', cand.roleAlignmentScore, '#1D4ED8', cand.tfidfSimilarity !== undefined ? `TF-IDF: ${cand.tfidfSimilarity}` : '')}
+              ${drawerMetricBar('Experience Relevance', cand.experienceScore, '#FF4D1C', cand.yearsExperience)}
+              ${drawerMetricBar('Education', cand.educationScore ?? 78, '#D97706', cand.educationSummary || '')}
             </div>
           </div>
 
-          <!-- Skill Gap Matrix: Required JD Skills vs Extracted Resume Evidence -->
+          <!-- Skill Gap Matrix -->
           <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Skill Gap Matrix</h3>
-              <span class="text-[11px] font-mono" style="color: var(--accent-blue)">Click matched skills to jump to evidence ↓</span>
+              <h3 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Skill Gap Matrix</h3>
+              <span class="text-[11px] font-mono" style="color: var(--accent-cobalt)">Click matched skills to jump to evidence ↓</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <!-- Required JD Skills Coverage -->
-              <div class="saas-subcard rounded-xl p-4 space-y-3">
+              <div class="studio-subcard rounded-xl p-4 space-y-3">
                 <p class="text-xs font-bold" style="color: var(--text-primary)">Required JD Skills</p>
                 <div class="space-y-2">
                   <div class="flex flex-wrap gap-1.5">
                     ${cand.matchedSkills.map(s => `
                       <button type="button" onclick="scrollToSkillHighlight('${escapeAttr(s)}')"
-                              class="px-2 py-0.5 rounded-md text-[11px] font-semibold pill-emerald cursor-pointer hover:brightness-110 transition">
+                              class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold pill-emerald cursor-pointer hover:brightness-95 transition">
                         ✓ ${escapeHtml(s)}
                       </button>
                     `).join('')}
                     ${cand.missingSkills.map(s => `
-                      <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold pill-rose">
+                      <span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold pill-rose">
                         ✕ ${escapeHtml(s)}
                       </span>
                     `).join('')}
@@ -2397,21 +2894,20 @@ ${resume.text.slice(0, 8000)}`;
                     <div class="pt-2 border-t" style="border-color: var(--border-hairline);">
                       <p class="text-[10px] font-mono uppercase mb-1.5" style="color: var(--text-muted)">Bonus Capabilities</p>
                       <div class="flex flex-wrap gap-1">
-                        ${cand.bonusSkills.map(s => `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold pill-blue">${escapeHtml(s)}</span>`).join('')}
+                        ${cand.bonusSkills.map(s => `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-cobalt">${escapeHtml(s)}</span>`).join('')}
                       </div>
                     </div>
                   ` : ''}
                 </div>
               </div>
 
-              <!-- Extracted Resume Evidence -->
-              <div class="saas-subcard rounded-xl p-4 space-y-2.5">
+              <div class="studio-subcard rounded-xl p-4 space-y-2.5">
                 <p class="text-xs font-bold" style="color: var(--text-primary)">Extracted Resume Evidence</p>
                 ${(cand.keyExperiencePhrases && cand.keyExperiencePhrases.length) ? `
                   <ul class="space-y-1.5 text-[11px] leading-relaxed" style="color: var(--text-secondary)">
                     ${cand.keyExperiencePhrases.map(p => `
                       <li class="flex items-start gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 shrink-0"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span>
                         <span>${escapeHtml(p)}</span>
                       </li>
                     `).join('')}
@@ -2425,24 +2921,24 @@ ${resume.text.slice(0, 8000)}`;
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Resume Evidence Viewer</h3>
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold pill-emerald">Skill</span>
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold pill-blue">Impact</span>
+                <h3 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Resume Evidence Viewer</h3>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold pill-emerald">Skill</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold pill-cobalt">Impact</span>
               </div>
-              <button type="button" onclick="toggleHighlights()" class="text-xs font-semibold hover:underline cursor-pointer" style="color: var(--accent-blue)">
+              <button type="button" onclick="toggleHighlights()" class="text-xs font-semibold hover:underline cursor-pointer" style="color: var(--accent-cobalt)">
                 ${state.showHighlights ? 'Hide Highlights' : 'Show Highlights'}
               </button>
             </div>
-            <div id="resume-highlight-viewer" tabindex="0" class="saas-viewer p-4 rounded-xl max-h-[240px] overflow-y-auto text-xs leading-relaxed whitespace-pre-wrap font-mono" style="color: var(--text-primary)">${highlightedHTML}</div>
+            <div id="resume-highlight-viewer" tabindex="0" class="studio-viewer p-4 rounded-xl max-h-[240px] overflow-y-auto text-xs leading-relaxed whitespace-pre-wrap font-mono" style="color: var(--text-primary)">${highlightedHTML}</div>
           </div>
 
           <!-- Tailored Interview Questions & Recruiter Notes -->
           <div class="space-y-3">
-            <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Tailored Interview Questions</h3>
+            <h3 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Tailored Interview Questions</h3>
             <ul class="space-y-2">
               ${(cand.interviewQuestions || []).map((q, i) => `
-                <li class="flex items-start gap-2.5 text-xs saas-subcard p-3 rounded-xl">
-                  <span class="px-1.5 py-0.5 rounded font-mono font-bold text-[10px] pill-blue shrink-0">Q${i + 1}</span>
+                <li class="flex items-start gap-2.5 text-xs studio-subcard p-3 rounded-xl">
+                  <span class="px-1.5 py-0.5 rounded font-mono font-bold text-[10px] pill-cobalt shrink-0">Q${i + 1}</span>
                   <span class="leading-relaxed" style="color: var(--text-primary)">${escapeHtml(q)}</span>
                 </li>
               `).join('')}
@@ -2450,8 +2946,8 @@ ${resume.text.slice(0, 8000)}`;
           </div>
 
           <div class="space-y-1.5 no-print">
-            <label for="recruiter-notes-input" class="block text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Recruiter Notes</label>
-            <textarea id="recruiter-notes-input" rows="2" oninput="updateRecruiterNotes('${cand.id}', this.value)" placeholder="Add review notes before CSV/JSON export..." class="w-full px-3 py-2 rounded-xl text-xs saas-input">${escapeHtml(cand.notes)}</textarea>
+            <label for="recruiter-notes-input" class="block text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Recruiter Notes</label>
+            <textarea id="recruiter-notes-input" rows="2" oninput="updateRecruiterNotes('${cand.id}', this.value)" placeholder="Add review notes before CSV/JSON export..." class="w-full px-3 py-2 rounded-xl text-xs studio-input">${escapeHtml(cand.notes)}</textarea>
           </div>
         </div>
       `;
@@ -2472,7 +2968,7 @@ ${resume.text.slice(0, 8000)}`;
       }
     }
 
-    function drawerMetricBar(label, score, barColor, meta = '') {
+    function drawerMetricBar(label, score, hexColor, meta = '') {
       return `
         <div>
           <div class="flex items-center justify-between text-xs mb-1">
@@ -2482,8 +2978,8 @@ ${resume.text.slice(0, 8000)}`;
             </div>
             <span class="font-mono font-bold tabular-nums" style="color: var(--text-primary)">${score}%</span>
           </div>
-          <div class="w-full h-2 rounded-full overflow-hidden saas-subcard">
-            <div class="drawer-bar-fill bar-fill-anim h-full ${barColor} rounded-full" data-target="${score}" style="width: 0%"></div>
+          <div class="w-full h-2 rounded-full overflow-hidden studio-subcard">
+            <div class="drawer-bar-fill bar-fill-anim h-full rounded-full" data-target="${score}" style="width: 0%; background: ${hexColor};"></div>
           </div>
         </div>
       `;
@@ -2492,12 +2988,12 @@ ${resume.text.slice(0, 8000)}`;
     function renderComparePanel(cand, benchmark, benchRankLabel) {
       const diff = (a, b) => {
         const d = a - b;
-        if (d > 0) return `<span class="text-emerald-400 font-mono">+${d}%</span>`;
-        if (d < 0) return `<span class="text-rose-400 font-mono">${d}%</span>`;
+        if (d > 0) return `<span class="text-emerald-600 font-mono">+${d}%</span>`;
+        if (d < 0) return `<span class="text-rose-600 font-mono">${d}%</span>`;
         return `<span class="font-mono" style="color: var(--text-muted)">0%</span>`;
       };
       return `
-        <div class="saas-subcard rounded-xl p-4 border-blue-500/30 space-y-3">
+        <div class="studio-subcard rounded-xl p-4 space-y-3" style="border-color: var(--accent-cobalt);">
           <div class="flex items-center justify-between">
             <p class="text-xs font-bold" style="color: var(--text-primary)">
               Head-to-Head vs ${benchRankLabel}: ${escapeHtml(benchmark.candidateName)}
@@ -2505,19 +3001,19 @@ ${resume.text.slice(0, 8000)}`;
             <span class="text-[11px] font-mono tabular-nums" style="color: var(--text-muted)">${cand.overallScore}% vs ${benchmark.overallScore}%</span>
           </div>
           <div class="grid grid-cols-4 gap-2 text-center text-[11px]">
-            <div class="p-2 rounded-lg saas-subcard">
+            <div class="p-2 rounded-lg studio-subcard">
               <p style="color: var(--text-muted)">Overall</p>
               <p class="font-bold mt-0.5 tabular-nums">${diff(cand.overallScore, benchmark.overallScore)}</p>
             </div>
-            <div class="p-2 rounded-lg saas-subcard">
+            <div class="p-2 rounded-lg studio-subcard">
               <p style="color: var(--text-muted)">Skills</p>
               <p class="font-bold mt-0.5 tabular-nums">${diff(cand.skillsScore, benchmark.skillsScore)}</p>
             </div>
-            <div class="p-2 rounded-lg saas-subcard">
+            <div class="p-2 rounded-lg studio-subcard">
               <p style="color: var(--text-muted)">Exp</p>
               <p class="font-bold mt-0.5 tabular-nums">${diff(cand.experienceScore, benchmark.experienceScore)}</p>
             </div>
-            <div class="p-2 rounded-lg saas-subcard">
+            <div class="p-2 rounded-lg studio-subcard">
               <p style="color: var(--text-muted)">Education</p>
               <p class="font-bold mt-0.5 tabular-nums">${diff(cand.educationScore ?? 78, benchmark.educationScore ?? 78)}</p>
             </div>
@@ -2577,7 +3073,7 @@ ${resume.text.slice(0, 8000)}`;
     }
 
     // =========================================================================
-    // 11. EXPORTS (CSV & CANDIDATE JSON)
+    // 13. EXPORTS (CSV & CANDIDATE JSON)
     // =========================================================================
     function exportCandidateJSON(id) {
       const cand = state.results.find(r => r.id === id);
