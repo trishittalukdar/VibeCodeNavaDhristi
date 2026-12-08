@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TalentLens AI — AI Resume Screening System (VIBE CODE 1.0)</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- PDF.js via CDN for real in-browser PDF text extraction -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Highlighted resume text styles */
+    .hl-skill {
+      background-color: #d1fae5;
+      color: #065f46;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-weight: 600;
+      border-bottom: 1.5px solid #34d399;
+    }
+    .hl-exp {
+      background-color: #e0e7ff;
+      color: #3730a3;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-weight: 500;
+      border-bottom: 1.5px solid #818cf8;
+    }
+
+    /* Drag & drop active state */
+    .dropzone-active {
+      border-color: #4f46e5 !important;
+      background-color: #eef2ff !important;
+    }
+
+    /* Smooth fade-in animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ==================== TOP NAVIGATION & STEPPER ==================== -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        <!-- Brand & Tech Stack Badge -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm shadow-indigo-200">
+              <i data-lucide="scan-search" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">TalentLens AI</h1>
+                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                  VIBE CODE 1.0
+                </span>
+              </div>
+              <p class="text-[11px] font-medium text-slate-500 tracking-wide">
+                NLP &bull; PDF Parser &bull; AI API
+              </p>
+            </div>
+          </div>
+
+          <!-- Mobile Reset Button -->
+          <button id="btn-reset-mobile" class="md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+          </button>
+        </div>
+
+        <!-- 3-Step Indicator -->
+        <nav aria-label="Screening Progress" class="flex items-center justify-center gap-1 sm:gap-2">
+          <button onclick="goToStep(1)" id="step-pill-1" class="step-pill flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold transition">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold">01</span>
+            <span>Ingest</span>
+          </button>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300"></i>
+          <button onclick="goToStep(2)" id="step-pill-2" class="step-pill flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold transition" disabled>
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold">02</span>
+            <span>Screen</span>
+          </button>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300"></i>
+          <button onclick="goToStep(3)" id="step-pill-3" class="step-pill flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold transition" disabled>
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold">03</span>
+            <span>Human Review</span>
+          </button>
+        </nav>
+
+        <!-- Desktop Engine Mode Indicator -->
+        <div class="hidden md:flex items-center gap-2">
+          <div id="header-mode-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="header-mode-text">Gemini AI + NLP</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- STEP 1: INGEST (READ RESUMES & JOB DESCRIPTION)                       -->
+    <!-- ===================================================================== -->
+    <section id="view-step-1" class="animate-fade-in space-y-6">
+      <!-- Intro Banner -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900 tracking-tight">01. Read Resumes &amp; Job Description</h2>
+          <p class="text-sm text-slate-500 mt-1">
+            Define the target role, customize priority skills, and upload candidate PDF/TXT resumes for AI-assisted screening.
+          </p>
+        </div>
+        <!-- Engine Mode Toggle -->
+        <div class="flex items-center gap-3 bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-sm self-start sm:self-auto">
+          <div class="flex flex-col">
+            <span class="text-xs font-semibold text-slate-800">Fast Local NLP Mode</span>
+            <span class="text-[11px] text-slate-500">Offline TF-IDF + Regex fallback</span>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="toggle-local-nlp" class="sr-only peer" />
+            <div class="w-10 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Two-Column Grid: Left = JD & Weights, Right = Resume Upload -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- LEFT PANEL: JOB DESCRIPTION -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <i data-lucide="briefcase" class="w-4 h-4"></i>
+              </div>
+              <h3 class="text-base font-bold text-slate-900">Job Description (JD)</h3>
+            </div>
+            <!-- Sample JD Pills -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-medium text-slate-400 mr-1">Samples:</span>
+              <button type="button" onclick="loadSampleJD('aiml')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 transition">
+                AI/ML Engineer
+              </button>
+              <button type="button" onclick="loadSampleJD('fullstack')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 transition">
+                Full-Stack Dev
+              </button>
+              <button type="button" onclick="loadSampleJD('data')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 transition">
+                Data Analyst
+              </button>
+            </div>
+          </div>
+
+          <!-- Role Title Input -->
+          <div>
+            <label for="jd-title" class="block text-xs font-semibold text-slate-700 mb-1.5">Target Role Title</label>
+            <input id="jd-title" type="text" placeholder="e.g., AI/ML Software Engineer" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition" />
+          </div>
+
+          <!-- JD Textarea -->
+          <div>
+            <label for="jd-text" class="block text-xs font-semibold text-slate-700 mb-1.5">Role Requirements &amp; Responsibilities</label>
+            <textarea id="jd-text" rows="6" placeholder="Paste the full job description here..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition resize-y"></textarea>
+          </div>
+
+          <!-- Priority Skills Tag Editor -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="skill-input" class="text-xs font-semibold text-slate-700">Priority Must-Have Skills</label>
+              <span class="text-[11px] text-slate-400">Press Enter to add</span>
+            </div>
+            <div class="flex gap-2 mb-2.5">
+              <input id="skill-input" type="text" placeholder="Add a skill (e.g., Python, PyTorch, NLP)..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+              <button type="button" onclick="addPrioritySkillFromInput()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                Add
+              </button>
+            </div>
+            <div id="priority-skills-container" class="flex flex-wrap gap-1.5 min-h-[32px]"></div>
+          </div>
+
+          <!-- Scoring Weights -->
+          <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                <span>Skills Weight</span>
+                <span id="weight-skills-val" class="text-indigo-600">60%</span>
+              </div>
+              <input id="weight-skills" type="range" min="20" max="80" step="5" value="60" oninput="syncWeights('skills')" class="w-full accent-indigo-600 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                <span>Experience &amp; Role Fit Weight</span>
+                <span id="weight-exp-val" class="text-emerald-600">40%</span>
+              </div>
+              <input id="weight-exp" type="range" min="20" max="80" step="5" value="40" oninput="syncWeights('exp')" class="w-full accent-emerald-600 cursor-pointer" />
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL: RESUME UPLOADER -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col justify-between gap-5">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <i data-lucide="file-text" class="w-4 h-4"></i>
+                </div>
+                <h3 class="text-base font-bold text-slate-900">Candidate Resumes</h3>
+              </div>
+              <span id="resume-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                0 files
+              </span>
+            </div>
+
+            <!-- Drag & Drop Zone -->
+            <div id="dropzone" class="relative border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center hover:border-indigo-400 hover:bg-slate-50/80 transition cursor-pointer">
+              <input id="file-input" type="file" accept=".pdf,.txt" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+              <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+              </div>
+              <p class="text-sm font-semibold text-slate-800">Drop PDF or TXT resumes here</p>
+              <p class="text-xs text-slate-500 mt-1">or click to browse &bull; Real-time PDF.js text extraction</p>
+            </div>
+
+            <!-- Instant Demo Button -->
+            <button type="button" onclick="loadSampleResumes()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/80 text-indigo-700 text-xs font-semibold transition">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              Load Sample Resumes (4 Realistic Candidates)
+            </button>
+
+            <!-- Uploaded Resumes List -->
+            <div class="space-y-2 max-h-[260px] overflow-y-auto pr-1" id="resume-list">
+              <div class="text-center py-8 text-xs text-slate-400">
+                No resumes queued yet. Upload PDFs or load sample candidates above.
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Action CTA -->
+          <div class="pt-4 border-t border-slate-100">
+            <button id="btn-start-screening" type="button" onclick="startScreening()" class="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-semibold shadow-md shadow-indigo-200 transition">
+              <i data-lucide="cpu" class="w-4 h-4"></i>
+              <span>Run AI &amp; NLP Screening</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STEP 2: SCREENING ENGINE (PROGRESS & LIVE STATUS)                     -->
+    <!-- ===================================================================== -->
+    <section id="view-step-2" class="hidden animate-fade-in max-w-3xl mx-auto py-8">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+        <div class="text-center space-y-2">
+          <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto">
+            <i data-lucide="brain-circuit" class="w-7 h-7 animate-pulse"></i>
+          </div>
+          <h2 class="text-xl font-bold text-slate-900">02. Comparing Skills &amp; Experience</h2>
+          <p id="screening-status-subtitle" class="text-sm text-slate-500">
+            Initializing NLP pipeline and semantic matching engine...
+          </p>
+        </div>
+
+        <!-- Overall Progress Bar -->
+        <div class="space-y-2">
+          <div class="flex justify-between text-xs font-semibold">
+            <span id="screening-stage-label" class="text-indigo-600">Extracting text &amp; tokens</span>
+            <span id="screening-percent" class="text-slate-700">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="screening-progress-bar" class="h-full bg-gradient-to-r from-indigo-600 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Per-Candidate Live Status Cards -->
+        <div id="screening-live-list" class="space-y-2.5 pt-2"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STEP 3: HUMAN REVIEW DASHBOARD                                        -->
+    <!-- ===================================================================== -->
+    <section id="view-step-3" class="hidden animate-fade-in space-y-6">
+
+      <!-- Dashboard Header & Actions -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">03. Human Review Dashboard</h2>
+            <span id="review-engine-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+              Gemini AI
+            </span>
+          </div>
+          <p id="review-role-subtitle" class="text-sm text-slate-500 mt-0.5">
+            Target Role: AI/ML Software Engineer
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="goToStep(1)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Edit Inputs
+          </button>
+          <button onclick="exportShortlistCSV()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Shortlist CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Candidates Screened</p>
+          <p id="kpi-total" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Top Match Score</p>
+          <p id="kpi-top-score" class="text-2xl font-bold text-indigo-600 mt-1">0%</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Shortlisted</p>
+          <p id="kpi-shortlisted" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Avg. Skills Match</p>
+          <p id="kpi-avg-skills" class="text-2xl font-bold text-slate-900 mt-1">0%</p>
+        </div>
+      </div>
+
+      <!-- Master-Detail Split View -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT: CANDIDATE RANKING LEADERBOARD -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="p-4 border-b border-slate-100 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Ranked Leaderboard</h3>
+              <span class="text-[11px] font-medium text-slate-400">Sorted by Match %</span>
+            </div>
+            <!-- Filter Pills -->
+            <div class="flex flex-wrap gap-1.5" id="filter-pills">
+              <button onclick="setFilter('all')" data-filter="all" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white transition">All</button>
+              <button onclick="setFilter('Shortlisted')" data-filter="Shortlisted" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Shortlisted</button>
+              <button onclick="setFilter('Hold')" data-filter="Hold" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Hold</button>
+              <button onclick="setFilter('Rejected')" data-filter="Rejected" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Rejected</button>
+            </div>
+          </div>
+
+          <!-- Leaderboard List -->
+          <div id="leaderboard-list" class="divide-y divide-slate-100 max-h-[680px] overflow-y-auto"></div>
+        </div>
+
+        <!-- RIGHT: DETAILED CANDIDATE INSPECTOR -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-6" id="candidate-inspector">
+          <!-- Populated dynamically when a candidate is selected -->
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-slate-200 bg-white py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>TalentLens AI &mdash; Human-in-the-Loop Resume Screening System</p>
+      <p>Built for <span class="font-semibold text-slate-700">VIBE CODE 1.0</span> &bull; Transparent AI Scoring</p>
+    </div>
+  </footer>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    // Configure PDF.js worker
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // =========================================================================
+    // 1. APPLICATION STATE & SAMPLE DATA
+    // =========================================================================
+    const state = {
+      currentStep: 1,
+      jdTitle: '',
+      jdText: '',
+      prioritySkills: [],
+      weights: { skills: 60, exp: 40 },
+      localNlpMode: false,
+      resumes: [],       // { id, fileName, candidateName, text, sourceType }
+      results: [],       // Screened candidate objects
+      selectedId: null,
+      activeFilter: 'all',
+      showHighlights: true,
+      lastEngineUsed: 'Gemini AI'
+    };
+
+    const SAMPLE_JDS = {
+      aiml: {
+        title: 'AI/ML Software Engineer',
+        skills: ['Python', 'NLP', 'PyTorch', 'FastAPI', 'LLMs', 'Docker', 'SQL', 'Scikit-learn'],
+        text: `We are seeking an AI/ML Software Engineer to build production NLP pipelines and LLM-powered applications.
+Responsibilities:
+- Design, train, and deploy Natural Language Processing (NLP) models using Python, PyTorch, and Scikit-learn.
+- Build scalable inference APIs using FastAPI and Docker.
+- Integrate Large Language Models (LLMs), embeddings, and retrieval-augmented generation (RAG) workflows.
+- Work with SQL/NoSQL databases and collaborate with product teams to deliver measurable accuracy improvements.
+Requirements:
+- 2+ years of hands-on experience in Python and Machine Learning/NLP.
+- Strong software engineering fundamentals, Git workflows, and REST API design.`
+      },
+      fullstack: {
+        title: 'Full-Stack React & Python Developer',
+        skills: ['React', 'TypeScript', 'Python', 'FastAPI', 'PostgreSQL', 'Tailwind CSS', 'REST APIs', 'Git'],
+        text: `We are hiring a Full-Stack Developer to craft responsive web applications and robust Python backends.
+Responsibilities:
+- Build modern, accessible UIs using React, TypeScript, and Tailwind CSS.
+- Develop high-performance backend services and REST APIs using Python (FastAPI or Django).
+- Design relational schemas and optimize queries in PostgreSQL.
+- Collaborate in agile sprints with CI/CD pipelines and GitHub code reviews.
+Requirements:
+- 2+ years of full-stack web development experience.
+- Experience deploying cloud-native apps (AWS/GCP/Vercel).`
+      },
+      data: {
+        title: 'Data Analyst',
+        skills: ['SQL', 'Python', 'Pandas', 'Power BI', 'Tableau', 'Excel', 'Statistics', 'Data Visualization'],
+        text: `We are looking for a detail-oriented Data Analyst to turn raw business data into actionable insights.
+Responsibilities:
+- Write complex SQL queries and Python (Pandas/NumPy) scripts to clean and analyze large datasets.
+- Build executive dashboards and KPI trackers in Power BI or Tableau.
+- Conduct A/B testing, cohort analysis, and statistical modeling to guide product strategy.
+Requirements:
+- 1-3+ years of experience in data analytics or business intelligence.
+- Strong communication skills and ability to present insights to non-technical stakeholders.`
+      }
+    };
+
+    const SAMPLE_RESUMES = [
+      {
+        fileName: 'Aarav_Sharma_AIML.pdf',
+        candidateName: 'Aarav Sharma',
+        text: `AARAV SHARMA
+AI/ML Software Engineer | Bengaluru, India | aarav.sharma@example.com
+
+SUMMARY
+Machine Learning Engineer with 3.5 years of experience building production NLP pipelines, LLM agents, and scalable Python microservices.
+
+EXPERIENCE
+Senior ML Engineer — FinTech Pulse (2024 - Present)
+- Architected a resume and document parsing NLP pipeline using Python, PyTorch, and HuggingFace Transformers, improving entity extraction F1-score by 18%.
+- Built low-latency LLM inference microservices with FastAPI, Docker, and Redis handling 50k+ daily requests.
+- Implemented RAG search pipelines using vector databases and SQL analytics.
+
+Machine Learning Engineer — DataCraft Labs (2022 - 2024)
+- Developed text classification and sentiment analysis models with Scikit-learn and spaCy.
+- Automated model training and evaluation workflows with GitHub Actions and MLflow.
+
+SKILLS
+Python, PyTorch, NLP, LLMs, RAG, FastAPI, Docker, Scikit-learn, SQL, PostgreSQL, HuggingFace, Git, AWS
+
+EDUCATION
+B.Tech in Computer Science & Engineering`
+      },
+      {
+        fileName: 'Priya_Sen_FullStack_ML.pdf',
+        candidateName: 'Priya Sen',
+        text: `PRIYA SEN
+Full-Stack & Applied AI Developer | Kolkata, India | priya.sen@example.com
+
+SUMMARY
+Versatile Software Engineer with 2.5 years of experience in React, TypeScript, and Python backend development, with growing expertise in AI API integrations.
+
+EXPERIENCE
+Software Engineer — CloudNova Tech (2024 - Present)
+- Built responsive SaaS dashboards using React, TypeScript, and Tailwind CSS.
+- Developed REST APIs in Python and FastAPI connected to PostgreSQL databases.
+- Integrated Gemini and OpenAI APIs for automated document summarization and chat workflows.
+
+Junior Web Developer — PixelForge Studio (2023 - 2024)
+- Created reusable component libraries and improved Lighthouse performance by 35%.
+- Managed Git branching, Docker containers, and CI/CD deployments.
+
+SKILLS
+React, TypeScript, JavaScript, Tailwind CSS, Python, FastAPI, REST APIs, PostgreSQL, SQL, Docker, Git, LLMs
+
+EDUCATION
+B.Tech in Information Technology`
+      },
+      {
+        fileName: 'Rohan_Das_DataAnalyst.pdf',
+        candidateName: 'Rohan Das',
+        text: `ROHAN DAS
+Data Analyst & BI Specialist | Siliguri, India | rohan.das@example.com
+
+SUMMARY
+Analytical Data Analyst with 2 years of experience transforming operational datasets into executive dashboards and predictive insights.
+
+EXPERIENCE
+Data Analyst — RetailMetrics Corp (2024 - Present)
+- Authored complex SQL queries and Python (Pandas, NumPy) scripts to automate weekly revenue reporting, saving 12 hours/week.
+- Designed interactive Power BI and Tableau dashboards tracking customer churn and conversion funnels.
+- Performed statistical A/B testing and regression analysis using Scikit-learn.
+
+Data Analytics Intern — InsightWave (2023 - 2024)
+- Cleaned and validated 2M+ row e-commerce datasets using Excel and SQL.
+
+SKILLS
+SQL, Python, Pandas, NumPy, Power BI, Tableau, Excel, Statistics, Data Visualization, Scikit-learn, Git
+
+EDUCATION
+B.Sc. in Data Science & Statistics`
+      },
+      {
+        fileName: 'Meera_Nair_Frontend_Fresher.pdf',
+        candidateName: 'Meera Nair',
+        text: `MEERA NAIR
+Frontend Web Developer | Kochi, India | meera.nair@example.com
+
+SUMMARY
+Creative Frontend Developer with 1 year of internship and freelance experience building modern web interfaces.
+
+EXPERIENCE
+Frontend Intern — WebSpark Digital (2025 - 2026)
+- Developed landing pages and interactive UI components using HTML, CSS, JavaScript, and React.
+- Collaborated with UI/UX designers in Figma to implement pixel-perfect mobile layouts using Tailwind CSS.
+- Integrated third-party REST APIs for weather and e-commerce demo applications.
+
+PROJECTS
+- Portfolio Builder: Drag-and-drop React app with dark mode and local storage persistence.
+
+SKILLS
+HTML, CSS, JavaScript, React, Tailwind CSS, Figma, Git, REST APIs
+
+EDUCATION
+B.Tech in Electronics & Communication`
+      }
+    ];
+
+    // =========================================================================
+    // 2. INITIALIZATION & UI HELPERS
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      loadSampleJD('aiml', true);
+      updateStepperUI();
+      setupEventListeners();
+    });
+
+    function setupEventListeners() {
+      // Skill input Enter key
+      document.getElementById('skill-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addPrioritySkillFromInput();
+        }
+      });
+
+      // Local NLP toggle
+      document.getElementById('toggle-local-nlp').addEventListener('change', (e) => {
+        state.localNlpMode = e.target.checked;
+        const badge = document.getElementById('header-mode-badge');
+        const text = document.getElementById('header-mode-text');
+        if (state.localNlpMode) {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200';
+          text.textContent = 'Fast Local NLP';
+        } else {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+          text.textContent = 'Gemini AI + NLP';
+        }
+      });
+
+      // Mobile reset
+      document.getElementById('btn-reset-mobile').addEventListener('click', () => {
+        state.resumes = [];
+        state.results = [];
+        renderResumeList();
+        goToStep(1);
+        showToast('Workspace reset.', 'info');
+      });
+
+      // Drag and drop handlers
+      const dropzone = document.getElementById('dropzone');
+      const fileInput = document.getElementById('file-input');
+
+      ['dragenter', 'dragover'].forEach(evt => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.add('dropzone-active');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove('dropzone-active');
+        });
+      });
+      dropzone.addEventListener('drop', (e) => {
+        const files = Array.from(e.dataTransfer.files || []);
+        handleUploadedFiles(files);
+      });
+      fileInput.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        handleUploadedFiles(files);
+        e.target.value = '';
+      });
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-slate-900 text-white border-slate-800',
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        warning: 'bg-amber-600 text-white border-amber-500',
+        error: 'bg-rose-600 text-white border-rose-500'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-xl border shadow-lg text-xs font-medium animate-fade-in ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function goToStep(stepNum) {
+      state.currentStep = stepNum;
+      document.getElementById('view-step-1').classList.toggle('hidden', stepNum !== 1);
+      document.getElementById('view-step-2').classList.toggle('hidden', stepNum !== 2);
+      document.getElementById('view-step-3').classList.toggle('hidden', stepNum !== 3);
+      updateStepperUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function updateStepperUI() {
+      [1, 2, 3].forEach(num => {
+        const pill = document.getElementById(`step-pill-${num}`);
+        const badge = pill.querySelector('span');
+        const isActive = state.currentStep === num;
+        const isCompleted = state.currentStep > num || (num === 3 && state.results.length > 0);
+
+        pill.disabled = (num === 2) || (num === 3 && state.results.length === 0);
+
+        if (isActive) {
+          pill.className = 'step-pill flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white shadow-sm transition';
+          badge.className = 'w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold bg-white/20 text-white';
+        } else if (isCompleted) {
+          pill.className = 'step-pill flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition cursor-pointer';
+          badge.className = 'w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold bg-emerald-600 text-white';
+        } else {
+          pill.className = 'step-pill flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-400 transition';
+          badge.className = 'w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold bg-slate-200 text-slate-500';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 3. STEP 1: JD & RESUME INGESTION (PDF.js + TXT)
+    // =========================================================================
+    function loadSampleJD(key, silent = false) {
+      const sample = SAMPLE_JDS[key];
+      if (!sample) return;
+      document.getElementById('jd-title').value = sample.title;
+      document.getElementById('jd-text').value = sample.text;
+      state.prioritySkills = [...sample.skills];
+      renderPrioritySkills();
+      if (!silent) showToast(`Loaded "${sample.title}" Job Description.`, 'info');
+    }
+
+    function renderPrioritySkills() {
+      const container = document.getElementById('priority-skills-container');
+      if (state.prioritySkills.length === 0) {
+        container.innerHTML = `<span class="text-xs text-slate-400 italic">No priority skills added yet.</span>`;
+        return;
+      }
+      container.innerHTML = state.prioritySkills.map((skill, idx) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+          ${escapeHtml(skill)}
+          <button type="button" onclick="removePrioritySkill(${idx})" class="hover:text-indigo-950 focus:outline-none" aria-label="Remove ${escapeHtml(skill)}">&times;</button>
+        </span>
+      `).join('');
+    }
+
+    function addPrioritySkillFromInput() {
+      const input = document.getElementById('skill-input');
+      const val = input.value.trim();
+      if (!val) return;
+      if (!state.prioritySkills.some(s => s.toLowerCase() === val.toLowerCase())) {
+        state.prioritySkills.push(val);
+        renderPrioritySkills();
+      }
+      input.value = '';
+    }
+
+    function removePrioritySkill(index) {
+      state.prioritySkills.splice(index, 1);
+      renderPrioritySkills();
+    }
+
+    function syncWeights(changed) {
+      const sInput = document.getElementById('weight-skills');
+      const eInput = document.getElementById('weight-exp');
+      if (changed === 'skills') {
+        const sVal = parseInt(sInput.value, 10);
+        eInput.value = 100 - sVal;
+      } else {
+        const eVal = parseInt(eInput.value, 10);
+        sInput.value = 100 - eVal;
+      }
+      state.weights.skills = parseInt(sInput.value, 10);
+      state.weights.exp = parseInt(eInput.value, 10);
+      document.getElementById('weight-skills-val').textContent = `${state.weights.skills}%`;
+      document.getElementById('weight-exp-val').textContent = `${state.weights.exp}%`;
+    }
+
+    async function handleUploadedFiles(files) {
+      if (!files.length) return;
+      let addedCount = 0;
+
+      for (const file of files) {
+        const ext = file.name.split('.').pop().toLowerCase();
+        if (ext !== 'pdf' && ext !== 'txt') {
+          showToast(`Skipped "${file.name}" — only PDF and TXT supported.`, 'warning');
+          continue;
+        }
+        try {
+          let extractedText = '';
+          if (ext === 'pdf') {
+            extractedText = await extractTextFromPDF(file);
+          } else {
+            extractedText = await file.text();
+          }
+
+          if (!extractedText || extractedText.trim().length < 20) {
+            showToast(`Could not extract enough text from "${file.name}".`, 'warning');
+            continue;
+          }
+
+          const candidateName = inferCandidateName(extractedText, file.name);
+          state.resumes.push({
+            id: 'res_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            fileName: file.name,
+            candidateName,
+            text: extractedText.trim(),
+            sourceType: ext.toUpperCase()
+          });
+          addedCount++;
+        } catch (err) {
+          console.error('File parse error:', err);
+          showToast(`Failed to parse "${file.name}".`, 'error');
+        }
+      }
+
+      if (addedCount > 0) {
+        renderResumeList();
+        showToast(`Parsed ${addedCount} resume${addedCount > 1 ? 's' : ''} successfully.`, 'success');
+      }
+    }
+
+    async function extractTextFromPDF(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = '';
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const strings = content.items.map(item => item.str);
+        fullText += strings.join(' ') + '\n\n';
+      }
+      return fullText;
+    }
+
+    function inferCandidateName(text, fileName) {
+      const firstLine = (text.split('\n').find(l => l.trim().length > 2) || '').trim();
+      if (firstLine && firstLine.length <= 40 && /^[A-Za-z\s.'-]+$/.test(firstLine)) {
+        return firstLine
+          .toLowerCase()
+          .replace(/\b\w/g, c => c.toUpperCase());
+      }
+      return fileName.replace(/\.(pdf|txt)$/i, '').replace(/[_-]+/g, ' ').trim();
+    }
+
+    function loadSampleResumes() {
+      let added = 0;
+      SAMPLE_RESUMES.forEach(sample => {
+        if (!state.resumes.some(r => r.fileName === sample.fileName)) {
+          state.resumes.push({
+            id: 'res_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            fileName: sample.fileName,
+            candidateName: sample.candidateName,
+            text: sample.text,
+            sourceType: 'SAMPLE PDF'
+          });
+          added++;
+        }
+      });
+      renderResumeList();
+      if (added > 0) {
+        showToast(`Loaded ${added} sample candidate resumes.`, 'success');
+      } else {
+        showToast('Sample resumes are already loaded.', 'info');
+      }
+    }
+
+    function removeResume(id) {
+      state.resumes = state.resumes.filter(r => r.id !== id);
+      renderResumeList();
+    }
+
+    function renderResumeList() {
+      const list = document.getElementById('resume-list');
+      const badge = document.getElementById('resume-count-badge');
+      badge.textContent = `${state.resumes.length} file${state.resumes.length === 1 ? '' : 's'}`;
+
+      if (state.resumes.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-8 text-xs text-slate-400">
+            No resumes queued yet. Upload PDFs or load sample candidates above.
+          </div>`;
+        return;
+      }
+
+      list.innerHTML = state.resumes.map(res => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-indigo-600 shrink-0">
+              <i data-lucide="file-check-2" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(res.candidateName)}</p>
+              <p class="text-[11px] text-slate-500 truncate">${escapeHtml(res.fileName)} &bull; ${res.text.split(/\s+/).length} words</p>
+            </div>
+          </div>
+          <button type="button" onclick="removeResume('${res.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" aria-label="Remove resume">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 4. STEP 2: AI & LOCAL NLP SCREENING ENGINE
+    // =========================================================================
+    async function startScreening() {
+      state.jdTitle = document.getElementById('jd-title').value.trim() || 'Target Role';
+      state.jdText = document.getElementById('jd-text').value.trim();
+
+      if (!state.jdText) {
+        showToast('Please enter or load a Job Description first.', 'warning');
+        return;
+      }
+      if (state.resumes.length === 0) {
+        showToast('Please upload at least one resume or load sample resumes.', 'warning');
+        return;
+      }
+
+      goToStep(2);
+      state.results = [];
+
+      const liveList = document.getElementById('screening-live-list');
+      liveList.innerHTML = state.resumes.map(r => `
+        <div id="live-card-${r.id}" class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
+          <div class="flex items-center gap-3">
+            <div class="w-7 h-7 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xs font-bold" id="live-icon-${r.id}">
+              <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-slate-900">${escapeHtml(r.candidateName)}</p>
+              <p class="text-[11px] text-slate-500" id="live-status-${r.id}">Queued for analysis...</p>
+            </div>
+          </div>
+          <span class="text-xs font-bold text-slate-400" id="live-score-${r.id}">--</span>
+        </div>
+      `).join('');
+      lucide.createIcons();
+
+      const total = state.resumes.length;
+      let usedGemini = false;
+
+      for (let i = 0; i < total; i++) {
+        const res = state.resumes[i];
+        const statusEl = document.getElementById(`live-status-${res.id}`);
+        const iconEl = document.getElementById(`live-icon-${res.id}`);
+        const scoreEl = document.getElementById(`live-score-${res.id}`);
+
+        updateProgress(
+          Math.round((i / total) * 100),
+          state.localNlpMode ? `Running Local NLP on ${res.candidateName}...` : `Analyzing ${res.candidateName} with Gemini AI...`,
+          `Comparing skills, experience, and role alignment (${i + 1}/${total})`
+        );
+
+        statusEl.textContent = state.localNlpMode ? 'Computing TF-IDF & skill matches...' : 'Running semantic AI evaluation...';
+        iconEl.className = 'w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center animate-spin';
+        iconEl.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5"></i>`;
+        lucide.createIcons();
+
+        let analysis = null;
+        if (!state.localNlpMode) {
+          try {
+            analysis = await analyzeWithGeminiAPI(res, state.jdTitle, state.jdText, state.prioritySkills, state.weights);
+            usedGemini = true;
+          } catch (err) {
+            console.warn('Gemini API unavailable, falling back to Local NLP:', err);
+            statusEl.textContent = 'AI API unavailable — using Local NLP fallback...';
+            analysis = analyzeWithLocalNLP(res, state.jdTitle, state.jdText, state.prioritySkills, state.weights);
+          }
+        } else {
+          // Small delay for smooth visual feedback
+          await new Promise(r => setTimeout(r, 280));
+          analysis = analyzeWithLocalNLP(res, state.jdTitle, state.jdText, state.prioritySkills, state.weights);
+        }
+
+        state.results.push({
+          ...res,
+          ...analysis,
+          decision: 'Pending', // Pending | Shortlisted | Hold | Rejected
+          notes: ''
+        });
+
+        iconEl.className = 'w-7 h-7 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center';
+        iconEl.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i>`;
+        statusEl.textContent = `Completed • ${analysis.matchedSkills.length} skills matched`;
+        scoreEl.textContent = `${analysis.overallScore}%`;
+        scoreEl.className = 'text-xs font-bold text-indigo-600';
+        lucide.createIcons();
+      }
+
+      updateProgress(100, 'Screening complete!', 'Ranking candidates and preparing Human Review Dashboard...');
+      state.lastEngineUsed = usedGemini ? 'Gemini AI API' : 'Fast Local NLP';
+
+      // Sort descending by Overall Score
+      state.results.sort((a, b) => b.overallScore - a.overallScore);
+      state.selectedId = state.results[0]?.id || null;
+      state.activeFilter = 'all';
+
+      await new Promise(r => setTimeout(r, 450));
+      renderDashboard();
+      goToStep(3);
+    }
+
+    function updateProgress(percent, stageText, subtitleText) {
+      document.getElementById('screening-progress-bar').style.width = `${percent}%`;
+      document.getElementById('screening-percent').textContent = `${percent}%`;
+      document.getElementById('screening-stage-label').textContent = stageText;
+      document.getElementById('screening-status-subtitle').textContent = subtitleText;
+    }
+
+    // -------------------------------------------------------------------------
+    // GEMINI API SEMANTIC SCREENING (with exponential backoff)
+    // -------------------------------------------------------------------------
+    async function analyzeWithGeminiAPI(resume, jdTitle, jdText, prioritySkills, weights) {
+      const apiKey = ""; // Automatically provided in Canvas runtime
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const systemPrompt = `You are an unbiased, expert technical recruiter and HR-Tech NLP engine.
+Evaluate the candidate's resume strictly against the provided Job Description and Priority Skills.
+Be fair, evidence-based, and concise. Return ONLY valid JSON matching the requested schema.`;
+
+      const userPrompt = `JOB TITLE: ${jdTitle}
+PRIORITY SKILLS: ${prioritySkills.join(', ') || 'Extract from JD'}
+SCORING WEIGHTS: Skills ${weights.skills}%, Experience & Role Fit ${weights.exp}%
+
+JOB DESCRIPTION:
+${jdText}
+
+CANDIDATE RESUME (${resume.candidateName}):
+${resume.text.slice(0, 8000)}
+
+Instructions:
+1. Compute integer scores (0-100) for skillsScore, experienceScore, roleAlignmentScore, and weighted overallScore.
+2. List matchedSkills (skills from JD/priority found in resume), missingSkills (required skills absent), and bonusSkills (valuable extra technical skills).
+3. Estimate yearsExperience (string, e.g., "3.5 yrs" or "1 yr").
+4. Write a concise 2-3 sentence executiveSummary for a human reviewer.
+5. List 2-3 keyExperiencePhrases (exact short phrases from the resume proving relevant impact) for visual highlighting.
+6. Provide 3 tailored interviewQuestions targeting the candidate's gaps or verifying key claims.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              overallScore: { type: 'INTEGER' },
+              skillsScore: { type: 'INTEGER' },
+              experienceScore: { type: 'INTEGER' },
+              roleAlignmentScore: { type: 'INTEGER' },
+              yearsExperience: { type: 'STRING' },
+              matchedSkills: { type: 'ARRAY', items: { type: 'STRING' } },
+              missingSkills: { type: 'ARRAY', items: { type: 'STRING' } },
+              bonusSkills: { type: 'ARRAY', items: { type: 'STRING' } },
+              executiveSummary: { type: 'STRING' },
+              keyExperiencePhrases: { type: 'ARRAY', items: { type: 'STRING' } },
+              interviewQuestions: { type: 'ARRAY', items: { type: 'STRING' } }
+            },
+            required: [
+              'overallScore', 'skillsScore', 'experienceScore', 'roleAlignmentScore',
+              'yearsExperience', 'matchedSkills', 'missingSkills', 'bonusSkills',
+              'executiveSummary', 'keyExperiencePhrases', 'interviewQuestions'
+            ]
+          }
+        }
+      };
+
+      const delays = [1000, 2000, 4000];
+      let lastError = null;
+
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          const data = await response.json();
+          const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawJson) throw new Error('Empty AI response');
+          const parsed = JSON.parse(rawJson);
+
+          // Clamp scores safely
+          parsed.overallScore = clamp(parsed.overallScore, 0, 100);
+          parsed.skillsScore = clamp(parsed.skillsScore, 0, 100);
+          parsed.experienceScore = clamp(parsed.experienceScore, 0, 100);
+          parsed.roleAlignmentScore = clamp(parsed.roleAlignmentScore, 0, 100);
+          return parsed;
+        } catch (err) {
+          lastError = err;
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          }
+        }
+      }
+      throw lastError;
+    }
+
+    // -------------------------------------------------------------------------
+    // DETERMINISTIC LOCAL NLP FALLBACK (TF-IDF Cosine + Skill Taxonomy + Regex)
+    // -------------------------------------------------------------------------
+    const KNOWN_TECH_SKILLS = [
+      'Python', 'JavaScript', 'TypeScript', 'React', 'Node.js', 'Next.js', 'Tailwind CSS',
+      'FastAPI', 'Django', 'Flask', 'PyTorch', 'TensorFlow', 'Scikit-learn', 'NLP', 'LLMs',
+      'RAG', 'HuggingFace', 'SQL', 'PostgreSQL', 'MongoDB', 'Redis', 'Docker', 'Kubernetes',
+      'AWS', 'GCP', 'Git', 'REST APIs', 'Power BI', 'Tableau', 'Pandas', 'NumPy', 'Excel',
+      'Statistics', 'Data Visualization', 'Figma', 'HTML', 'CSS', 'MLflow', 'Java', 'C++'
+    ];
+
+    function analyzeWithLocalNLP(resume, jdTitle, jdText, prioritySkills, weights) {
+      const resumeLower = resume.text.toLowerCase();
+      const jdLower = (jdTitle + ' ' + jdText).toLowerCase();
+
+      // Determine target skills
+      const targetSkills = prioritySkills.length > 0
+        ? prioritySkills
+        : KNOWN_TECH_SKILLS.filter(s => jdLower.includes(s.toLowerCase()));
+
+      const matchedSkills = [];
+      const missingSkills = [];
+
+      targetSkills.forEach(skill => {
+        const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i');
+        if (regex.test(resume.text)) {
+          matchedSkills.push(skill);
+        } else {
+          missingSkills.push(skill);
+        }
+      });
+
+      const bonusSkills = KNOWN_TECH_SKILLS.filter(skill => {
+        const inTarget = targetSkills.some(t => t.toLowerCase() === skill.toLowerCase());
+        if (inTarget) return false;
+        const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i').test(resume.text);
+      }).slice(0, 6);
+
+      // Skills Score
+      const skillsScore = targetSkills.length > 0
+        ? Math.round((matchedSkills.length / targetSkills.length) * 100)
+        : 65;
+
+      // Experience Extraction via Regex
+      const expMatch = resume.text.match(/(\d+(?:\.\d+)?)\+?\s*(?:years?|yrs?)/i);
+      const yrs = expMatch ? parseFloat(expMatch[1]) : 1.0;
+      const yearsExperience = `${yrs} yr${yrs === 1 ? '' : 's'}`;
+      const experienceScore = clamp(Math.round(50 + Math.min(yrs, 5) * 10), 40, 98);
+
+      // Role Alignment via Cosine Similarity of word frequencies
+      const roleAlignmentScore = clamp(Math.round(computeCosineSimilarity(jdText, resume.text) * 165), 35, 96);
+
+      // Weighted Overall Score
+      const expCombined = (experienceScore * 0.5) + (roleAlignmentScore * 0.5);
+      const overallScore = clamp(
+        Math.round((skillsScore * (weights.skills / 100)) + (expCombined * (weights.exp / 100))),
+        15,
+        99
+      );
+
+      // Extract impact phrases (sentences with numbers/percentages)
+      const lines = resume.text.split(/\n+/).map(l => l.trim()).filter(l => l.length > 25 && /\d+%|\d+k|\d+M|improved|built|architected|developed/i.test(l));
+      const keyExperiencePhrases = lines.slice(0, 3).map(l => l.replace(/^[-•*]\s*/, '').slice(0, 90));
+
+      const executiveSummary = `${resume.candidateName} demonstrates ${yearsExperience} of relevant experience and matches ${matchedSkills.length} of ${targetSkills.length} priority skills for ${jdTitle}. ${
+        missingSkills.length > 0
+          ? `Key areas to probe during human review include ${missingSkills.slice(0, 3).join(', ')}.`
+          : 'Strong technical alignment across all core requirements.'
+      }`;
+
+      const interviewQuestions = [
+        missingSkills[0]
+          ? `Your resume doesn't mention ${missingSkills[0]}. Have you worked with it or a similar tool in production?`
+          : `Walk us through the most complex ${matchedSkills[0] || 'technical'} system you've architected.`,
+        `Can you quantify the impact of your recent project work and how you measured success?`,
+        missingSkills[1]
+          ? `How would you approach ramping up on ${missingSkills[1]} within your first 30 days?`
+          : `How do you handle debugging, testing, and code reviews in fast-paced teams?`
+      ];
+
+      return {
+        overallScore,
+        skillsScore,
+        experienceScore,
+        roleAlignmentScore,
+        yearsExperience,
+        matchedSkills,
+        missingSkills,
+        bonusSkills,
+        executiveSummary,
+        keyExperiencePhrases,
+        interviewQuestions
+      };
+    }
+
+    function computeCosineSimilarity(textA, textB) {
+      const stopWords = new Set(['the','and','for','with','that','this','from','are','was','were','have','has','will','your','our','using','into','over','about']);
+      const tokenize = (txt) => txt.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !stopWords.has(w));
+      const freq = (tokens) => {
+        const map = {};
+        tokens.forEach(t => map[t] = (map[t] || 0) + 1);
+        return map;
+      };
+      const fA = freq(tokenize(textA));
+      const fB = freq(tokenize(textB));
+      const allKeys = new Set([...Object.keys(fA), ...Object.keys(fB)]);
+      let dot = 0, magA = 0, magB = 0;
+      allKeys.forEach(k => {
+        const a = fA[k] || 0;
+        const b = fB[k] || 0;
+        dot += a * b;
+        magA += a * a;
+        magB += b * b;
+      });
+      if (magA === 0 || magB === 0) return 0;
+      return dot / (Math.sqrt(magA) * Math.sqrt(magB));
+    }
+
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, Number(val) || 0));
+    }
+
+    // =========================================================================
+    // 5. STEP 3: HUMAN REVIEW DASHBOARD
+    // =========================================================================
+    function renderDashboard() {
+      document.getElementById('review-role-subtitle').textContent = `Target Role: ${state.jdTitle}`;
+      document.getElementById('review-engine-pill').textContent = state.lastEngineUsed;
+      updateKPIs();
+      renderLeaderboard();
+      renderInspector();
+    }
+
+    function updateKPIs() {
+      const total = state.results.length;
+      const topScore = total ? Math.max(...state.results.map(r => r.overallScore)) : 0;
+      const shortlisted = state.results.filter(r => r.decision === 'Shortlisted').length;
+      const avgSkills = total ? Math.round(state.results.reduce((acc, r) => acc + r.skillsScore, 0) / total) : 0;
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-top-score').textContent = `${topScore}%`;
+      document.getElementById('kpi-shortlisted').textContent = shortlisted;
+      document.getElementById('kpi-avg-skills').textContent = `${avgSkills}%`;
+    }
+
+    function setFilter(filterVal) {
+      state.activeFilter = filterVal;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === filterVal;
+        btn.className = active
+          ? 'filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white transition'
+          : 'filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+      });
+      renderLeaderboard();
+    }
+
+    function renderLeaderboard() {
+      const list = document.getElementById('leaderboard-list');
+      const filtered = state.activeFilter === 'all'
+        ? state.results
+        : state.results.filter(r => r.decision === state.activeFilter);
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">No candidates match this filter.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map((cand, idx) => {
+        const isSelected = cand.id === state.selectedId;
+        const scoreColor = cand.overallScore >= 80 ? 'text-emerald-600 bg-emerald-50 border-emerald-200'
+          : cand.overallScore >= 60 ? 'text-indigo-600 bg-indigo-50 border-indigo-200'
+          : 'text-amber-600 bg-amber-50 border-amber-200';
+
+        const decisionBadge = getDecisionBadge(cand.decision);
+
+        return `
+          <div onclick="selectCandidate('${cand.id}')" class="p-4 cursor-pointer transition ${isSelected ? 'bg-indigo-50/60 border-l-4 border-l-indigo-600' : 'hover:bg-slate-50 border-l-4 border-l-transparent'}">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-bold text-slate-400">#${idx + 1}</span>
+                  <h4 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(cand.candidateName)}</h4>
+                  ${decisionBadge}
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5 truncate">${escapeHtml(cand.yearsExperience)} exp &bull; ${cand.matchedSkills.length} matched skills</p>
+              </div>
+              <div class="px-2.5 py-1 rounded-xl border text-xs font-extrabold shrink-0 ${scoreColor}">
+                ${cand.overallScore}%
+              </div>
+            </div>
+
+            <!-- Mini Breakdown Bars -->
+            <div class="grid grid-cols-3 gap-2 mt-3">
+              ${miniBar('Skills', cand.skillsScore, 'bg-emerald-500')}
+              ${miniBar('Experience', cand.experienceScore, 'bg-indigo-500')}
+              ${miniBar('Alignment', cand.roleAlignmentScore, 'bg-violet-500')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function miniBar(label, score, colorClass) {
+      return `
+        <div>
+          <div class="flex justify-between text-[10px] font-medium text-slate-500 mb-0.5">
+            <span>${label}</span>
+            <span class="text-slate-700 font-semibold">${score}%</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full ${colorClass} rounded-full" style="width: ${score}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getDecisionBadge(decision) {
+      if (decision === 'Shortlisted') return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700">Shortlisted</span>`;
+      if (decision === 'Hold') return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-700">Hold</span>`;
+      if (decision === 'Rejected') return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700">Rejected</span>`;
+      return '';
+    }
+
+    function selectCandidate(id) {
+      state.selectedId = id;
+      renderLeaderboard();
+      renderInspector();
+    }
+
+    function setDecision(id, decision) {
+      const cand = state.results.find(r => r.id === id);
+      if (!cand) return;
+      cand.decision = decision;
+      updateKPIs();
+      renderLeaderboard();
+      renderInspector();
+      showToast(`Marked ${cand.candidateName} as ${decision}.`, decision === 'Shortlisted' ? 'success' : 'info');
+    }
+
+    function updateRecruiterNotes(id, value) {
+      const cand = state.results.find(r => r.id === id);
+      if (cand) cand.notes = value;
+    }
+
+    function toggleHighlights() {
+      state.showHighlights = !state.showHighlights;
+      renderInspector();
+    }
+
+    function renderInspector() {
+      const container = document.getElementById('candidate-inspector');
+      const cand = state.results.find(r => r.id === state.selectedId);
+
+      if (!cand) {
+        container.innerHTML = `<div class="py-16 text-center text-sm text-slate-400">Select a candidate from the leaderboard to inspect details.</div>`;
+        return;
+      }
+
+      const highlightedResumeHTML = buildHighlightedResume(cand.text, cand.matchedSkills, cand.keyExperiencePhrases, state.showHighlights);
+
+      container.innerHTML = `
+        <!-- Inspector Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h3 class="text-xl font-bold text-slate-900">${escapeHtml(cand.candidateName)}</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-600 text-white">${cand.overallScore}% Match</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">${escapeHtml(cand.fileName)} &bull; Estimated Experience: <span class="font-semibold text-slate-700">${escapeHtml(cand.yearsExperience)}</span></p>
+          </div>
+
+          <!-- Human-in-the-Loop Decision Buttons -->
+          <div class="flex items-center gap-1.5">
+            <button onclick="setDecision('${cand.id}', 'Shortlisted')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${cand.decision === 'Shortlisted' ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50'}">
+              Shortlist
+            </button>
+            <button onclick="setDecision('${cand.id}', 'Hold')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${cand.decision === 'Hold' ? 'bg-amber-500 text-white border-amber-500 shadow-sm' : 'bg-white text-amber-700 border-amber-200 hover:bg-amber-50'}">
+              Hold
+            </button>
+            <button onclick="setDecision('${cand.id}', 'Rejected')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${cand.decision === 'Rejected' ? 'bg-rose-600 text-white border-rose-600 shadow-sm' : 'bg-white text-rose-700 border-rose-200 hover:bg-rose-50'}">
+              Reject
+            </button>
+          </div>
+        </div>
+
+        <!-- AI Executive Summary -->
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
+          <div class="flex items-center gap-2 text-xs font-bold text-slate-800 mb-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600"></i>
+            <span>AI Executive Summary for Human Review</span>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(cand.executiveSummary)}</p>
+        </div>
+
+        <!-- Skills Matrix -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Skill Alignment Matrix</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <!-- Matched -->
+            <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
+              <p class="text-[11px] font-bold text-emerald-800 mb-2">Matched Skills (${cand.matchedSkills.length})</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${cand.matchedSkills.length ? cand.matchedSkills.map(s => `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-800">${escapeHtml(s)}</span>`).join('') : '<span class="text-xs text-slate-400">None</span>'}
+              </div>
+            </div>
+            <!-- Missing -->
+            <div class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-100">
+              <p class="text-[11px] font-bold text-amber-800 mb-2">Gaps / Missing (${cand.missingSkills.length})</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${cand.missingSkills.length ? cand.missingSkills.map(s => `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-100 text-amber-800">${escapeHtml(s)}</span>`).join('') : '<span class="text-xs text-emerald-700 font-medium">No major gaps!</span>'}
+              </div>
+            </div>
+            <!-- Bonus -->
+            <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-100">
+              <p class="text-[11px] font-bold text-indigo-800 mb-2">Bonus Skills (${cand.bonusSkills.length})</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${cand.bonusSkills.length ? cand.bonusSkills.map(s => `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-100 text-indigo-800">${escapeHtml(s)}</span>`).join('') : '<span class="text-xs text-slate-400">None detected</span>'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Highlighted Resume View -->
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Highlighted Resume View</h4>
+              <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Green = Skill</span>
+              <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">Blue = Impact</span>
+            </div>
+            <button type="button" onclick="toggleHighlights()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition">
+              ${state.showHighlights ? 'Hide Highlights' : 'Show Highlights'}
+            </button>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 max-h-[260px] overflow-y-auto text-xs text-slate-700 leading-relaxed whitespace-pre-wrap font-mono">${highlightedResumeHTML}</div>
+        </div>
+
+        <!-- Tailored Interview Questions -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Suggested Interview Questions</h4>
+          <ul class="space-y-2">
+            ${(cand.interviewQuestions || []).map((q, i) => `
+              <li class="flex items-start gap-2.5 text-xs text-slate-700 bg-white p-3 rounded-xl border border-slate-200">
+                <span class="w-5 h-5 rounded-full bg-indigo-50 text-indigo-700 font-bold flex items-center justify-center shrink-0 text-[10px]">Q${i + 1}</span>
+                <span class="leading-relaxed">${escapeHtml(q)}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+
+        <!-- Recruiter Notes -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">Recruiter Notes</label>
+          <textarea rows="2" oninput="updateRecruiterNotes('${cand.id}', this.value)" placeholder="Add human review notes before exporting..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">${escapeHtml(cand.notes)}</textarea>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function buildHighlightedResume(rawText, matchedSkills, keyPhrases, enabled) {
+      let html = escapeHtml(rawText);
+      if (!enabled) return html;
+
+      // Highlight key experience phrases first
+      (keyPhrases || []).forEach(phrase => {
+        const clean = phrase.trim();
+        if (clean.length < 12) return;
+        const escapedPhrase = escapeHtml(clean).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        try {
+          html = html.replace(new RegExp(escapedPhrase, 'gi'), match => `<span class="hl-exp">${match}</span>`);
+        } catch (e) {}
+      });
+
+      // Highlight matched skills
+      const sortedSkills = [...(matchedSkills || [])].sort((a, b) => b.length - a.length);
+      sortedSkills.forEach(skill => {
+        const escapedSkill = escapeHtml(skill).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        try {
+          // Avoid replacing inside HTML tags
+          const regex = new RegExp(`(?![^<]*>)\\b(${escapedSkill})\\b`, 'gi');
+          html = html.replace(regex, `<span class="hl-skill">$1</span>`);
+        } catch (e) {}
+      });
+
+      return html;
+    }
+
+    // =========================================================================
+    // 6. CSV EXPORT
+    // =========================================================================
+    function exportShortlistCSV() {
+      if (!state.results.length) {
+        showToast('No screening results to export.', 'warning');
+        return;
+      }
+
+      const headers = [
+        'Rank', 'Candidate Name', 'Decision', 'Overall Score (%)',
+        'Skills Score (%)', 'Experience Score (%)', 'Role Alignment (%)',
+        'Experience', 'Matched Skills', 'Missing Skills', 'Recruiter Notes'
+      ];
+
+      const rows = state.results.map((r, idx) => [
+        idx + 1,
+        r.candidateName,
+        r.decision,
+        r.overallScore,
+        r.skillsScore,
+        r.experienceScore,
+        r.roleAlignmentScore,
+        r.yearsExperience,
+        r.matchedSkills.join('; '),
+        r.missingSkills.join('; '),
+        (r.notes || '').replace(/\n/g, ' ')
+      ]);
+
+      const csvContent = [headers, ...rows]
+        .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `TalentLens_Screening_${state.jdTitle.replace(/[^a-z0-9]/gi, '_')}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast('Shortlist CSV report downloaded!', 'success');
+    }
+  </script>
+</body>
+</html>
