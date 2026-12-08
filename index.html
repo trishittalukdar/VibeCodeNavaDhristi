@@ -610,9 +610,13 @@
       </div>
 
       <div class="glass-subcard rounded-xl p-3.5 space-y-2 text-xs">
-        <div class="flex items-center justify-between">
-          <span style="color: var(--text-secondary)">Python Backend (`localhost:8000`)</span>
+        <div class="flex items-center justify-between gap-2">
+          <span style="color: var(--text-secondary)">Python Backend Endpoint</span>
           <span id="modal-backend-state" class="font-mono font-semibold text-amber-400">Checking...</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span style="color: var(--text-secondary)">Active URL</span>
+          <span id="modal-backend-url" class="font-mono text-[11px] truncate max-w-[230px]" style="color: var(--text-muted)">Auto-detect</span>
         </div>
         <div class="flex items-center justify-between">
           <span style="color: var(--text-secondary)">PDF Parser</span>
@@ -626,6 +630,13 @@
           <span style="color: var(--text-secondary)">Backend Gemini Key</span>
           <span id="modal-gemini-state" class="font-mono" style="color: var(--text-muted)">Offline / N/A</span>
         </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="custom-backend-url" class="block text-xs font-semibold" style="color: var(--text-secondary)">
+          Optional Custom FastAPI Backend URL (session-only)
+        </label>
+        <input id="custom-backend-url" type="url" placeholder="e.g., https://your-api.vercel.app or http://localhost:8000" class="w-full px-3.5 py-2 rounded-xl text-xs font-mono glass-input" />
       </div>
 
       <div class="space-y-1.5">
@@ -1024,7 +1035,20 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    const BACKEND_BASE_URL = 'http://localhost:8000';
+    const IS_LOCAL_HOST =
+      window.location.protocol === 'file:' ||
+      window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1';
+    const IS_STATIC_GITHUB_PAGES = window.location.hostname.endsWith('github.io');
+
+    function getBackendBaseUrl() {
+      const custom = (state?.customBackendUrl || sessionStorage.getItem('talentlens_backend_url') || '').trim();
+      if (custom) return custom.replace(/\/+$/, '');
+      if (IS_LOCAL_HOST) return 'http://localhost:8000';
+      if (IS_STATIC_GITHUB_PAGES) return '';
+      return window.location.origin;
+    }
+
     const REDUCED_MOTION_QUERY = window.matchMedia('(prefers-reduced-motion: reduce)');
     const COARSE_POINTER_QUERY = window.matchMedia('(pointer: coarse)');
 
@@ -1041,6 +1065,7 @@
       localNlpMode: false,
       backendAvailable: false,
       backendInfo: null,
+      customBackendUrl: sessionStorage.getItem('talentlens_backend_url') || '',
       sessionGeminiKey: '',
       resumes: [],       // { id, fileName, candidateName, text, sourceType, rawFile? }
       results: [],       // Screened candidate objects
@@ -1320,11 +1345,22 @@ B.Tech in Electronics & Communication`
     // 3. BACKEND AUTO-DETECTION BRIDGE
     // =========================================================================
     async function probeBackendHealth(showFeedback = false) {
+      const baseUrl = getBackendBaseUrl();
+      if (!baseUrl) {
+        state.backendAvailable = false;
+        state.backendInfo = null;
+        updateBackendStatusUI();
+        if (showFeedback) {
+          showToast('Static hosting detected — using In-Browser PDF.js + TF-IDF NLP.', 'info');
+        }
+        return;
+      }
+
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 1300);
+      const timeoutId = setTimeout(() => controller.abort(), 1400);
 
       try {
-        const res = await fetch(`${BACKEND_BASE_URL}/api/health`, {
+        const res = await fetch(`${baseUrl}/api/health`, {
           method: 'GET',
           signal: controller.signal
         });
@@ -1335,7 +1371,7 @@ B.Tech in Electronics & Communication`
         state.backendInfo = data;
         updateBackendStatusUI();
         if (showFeedback) {
-          showToast('Connected to Python FastAPI backend (PyMuPDF + Scikit-learn).', 'success');
+          showToast('Connected to Python FastAPI backend.', 'success');
         }
       } catch (err) {
         clearTimeout(timeoutId);
@@ -1343,7 +1379,7 @@ B.Tech in Electronics & Communication`
         state.backendInfo = null;
         updateBackendStatusUI();
         if (showFeedback) {
-          showToast('Python backend not detected on :8000 — using Browser Fallback.', 'info');
+          showToast('Python backend unavailable — using Browser Fallback (PDF.js + NLP).', 'info');
         }
       }
     }
@@ -1352,9 +1388,13 @@ B.Tech in Electronics & Communication`
       const dot = document.getElementById('backend-status-dot');
       const text = document.getElementById('backend-status-text');
       const modalState = document.getElementById('modal-backend-state');
+      const modalUrl = document.getElementById('modal-backend-url');
       const modalPdf = document.getElementById('modal-pdf-parser');
       const modalNlp = document.getElementById('modal-nlp-engine');
       const modalGemini = document.getElementById('modal-gemini-state');
+      const resolvedUrl = getBackendBaseUrl() || 'Static / Browser Only';
+
+      if (modalUrl) modalUrl.textContent = resolvedUrl;
 
       if (state.backendAvailable) {
         if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]';
@@ -1374,7 +1414,7 @@ B.Tech in Electronics & Communication`
         if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
         if (text) text.textContent = 'Engine: Browser Fallback';
         if (modalState) {
-          modalState.textContent = 'Offline (Browser Mode)';
+          modalState.textContent = 'Browser Mode (Active)';
           modalState.className = 'font-mono font-semibold text-amber-400';
         }
         if (modalPdf) modalPdf.textContent = 'PDF.js (In-Browser)';
@@ -1390,13 +1430,22 @@ B.Tech in Electronics & Communication`
       probeBackendHealth(false);
       const modal = document.getElementById('engine-modal');
       document.getElementById('session-gemini-key').value = state.sessionGeminiKey;
+      document.getElementById('custom-backend-url').value = state.customBackendUrl;
       modal.showModal();
       lucide.createIcons();
     }
 
     function saveSessionKey() {
       const val = document.getElementById('session-gemini-key').value.trim();
+      const customUrl = document.getElementById('custom-backend-url').value.trim().replace(/\/+$/, '');
       state.sessionGeminiKey = val;
+      state.customBackendUrl = customUrl;
+      if (customUrl) {
+        sessionStorage.setItem('talentlens_backend_url', customUrl);
+      } else {
+        sessionStorage.removeItem('talentlens_backend_url');
+      }
+      probeBackendHealth(Boolean(customUrl));
       updateBackendStatusUI();
       document.getElementById('engine-modal').close();
       if (val) showToast('Session Gemini API key updated in memory.', 'info');
@@ -1819,7 +1868,11 @@ B.Tech in Electronics & Communication`
       setPipelineStage(2);
       updateProgress(45, 'Running Python NLP TF-IDF & Skill Taxonomy...', 'Computing cosine similarity vectors with scikit-learn');
 
-      const response = await fetch(`${BACKEND_BASE_URL}/api/screen`, {
+      const baseUrl = getBackendBaseUrl();
+      if (!baseUrl) {
+        throw new Error('No backend URL configured');
+      }
+      const response = await fetch(`${baseUrl}/api/screen`, {
         method: 'POST',
         body: formData
       });
