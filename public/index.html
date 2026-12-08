@@ -1,0 +1,2693 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TalentLens AI — AI Resume Screening System (VIBE CODE 1.0)</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#07090F',
+            brand: {
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- PDF.js via CDN for real in-browser PDF text extraction fallback -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <style>
+    /* =====================================================================
+       1. DESIGN SYSTEM TOKENS — DARK AURORA (DEFAULT) & LIGHT MODE
+       ===================================================================== */
+    :root,
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #07090F;
+      --bg-surface: rgba(15, 20, 35, 0.64);
+      --bg-surface-strong: rgba(19, 25, 44, 0.82);
+      --bg-nav: rgba(7, 9, 15, 0.72);
+      --bg-input: rgba(10, 14, 26, 0.72);
+      --bg-subtle: rgba(255, 255, 255, 0.04);
+      --bg-subtle-hover: rgba(255, 255, 255, 0.075);
+      --bg-viewer: rgba(6, 9, 17, 0.78);
+
+      --border-glass: rgba(255, 255, 255, 0.095);
+      --border-glass-hover: rgba(129, 140, 248, 0.36);
+      --inner-highlight: rgba(255, 255, 255, 0.11);
+      --shadow-depth: rgba(0, 0, 0, 0.62);
+
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+
+      --accent-indigo: #818CF8;
+      --accent-violet: #A78BFA;
+      --accent-cyan: #22D3EE;
+      --accent-emerald: #34D399;
+      --accent-amber: #FBBF24;
+      --accent-rose: #FB7185;
+
+      --tone-indigo-fg: #C7D2FE;
+      --tone-emerald-fg: #6EE7B7;
+      --tone-amber-fg: #FDE68A;
+      --tone-rose-fg: #FDA4AF;
+      --tone-cyan-fg: #67E8F9;
+
+      --clay-shadow:
+        0 8px 20px -4px rgba(0, 0, 0, 0.58),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.20),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.40);
+      --clay-shadow-sm:
+        0 4px 12px -2px rgba(0, 0, 0, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.18),
+        inset 0 -1.5px 3px rgba(0, 0, 0, 0.35);
+
+      --hl-skill-bg: rgba(16, 185, 129, 0.20);
+      --hl-skill-fg: #6EE7B7;
+      --hl-skill-border: #10B981;
+      --hl-exp-bg: rgba(99, 102, 241, 0.22);
+      --hl-exp-fg: #C7D2FE;
+      --hl-exp-border: #818CF8;
+
+      --aurora-opacity: 0.48;
+      --scrollbar-track: rgba(255, 255, 255, 0.03);
+      --scrollbar-thumb: rgba(148, 163, 184, 0.25);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg-canvas: #F3F6FC;
+      --bg-surface: rgba(255, 255, 255, 0.76);
+      --bg-surface-strong: rgba(255, 255, 255, 0.92);
+      --bg-nav: rgba(248, 250, 255, 0.80);
+      --bg-input: rgba(255, 255, 255, 0.88);
+      --bg-subtle: rgba(15, 23, 42, 0.035);
+      --bg-subtle-hover: rgba(79, 70, 229, 0.06);
+      --bg-viewer: rgba(248, 250, 252, 0.88);
+
+      --border-glass: rgba(15, 23, 42, 0.09);
+      --border-glass-hover: rgba(79, 70, 229, 0.34);
+      --inner-highlight: rgba(255, 255, 255, 0.92);
+      --shadow-depth: rgba(30, 41, 59, 0.10);
+
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+
+      --accent-indigo: #4F46E5;
+      --accent-violet: #7C3AED;
+      --accent-cyan: #0891B2;
+      --accent-emerald: #059669;
+      --accent-amber: #D97706;
+      --accent-rose: #E11D48;
+
+      --tone-indigo-fg: #3730A3;
+      --tone-emerald-fg: #065F46;
+      --tone-amber-fg: #92400E;
+      --tone-rose-fg: #9F1239;
+      --tone-cyan-fg: #155E75;
+
+      --clay-shadow:
+        0 8px 18px -4px rgba(79, 70, 229, 0.14),
+        inset 0 2px 2px rgba(255, 255, 255, 0.88),
+        inset 0 -2px 4px rgba(15, 23, 42, 0.08);
+      --clay-shadow-sm:
+        0 4px 10px -2px rgba(15, 23, 42, 0.09),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.92),
+        inset 0 -1.5px 3px rgba(15, 23, 42, 0.07);
+
+      --hl-skill-bg: #D1FAE5;
+      --hl-skill-fg: #065F46;
+      --hl-skill-border: #10B981;
+      --hl-exp-bg: #E0E7FF;
+      --hl-exp-fg: #3730A3;
+      --hl-exp-border: #6366F1;
+
+      --aurora-opacity: 0.24;
+      --scrollbar-track: rgba(15, 23, 42, 0.04);
+      --scrollbar-thumb: rgba(100, 116, 139, 0.28);
+    }
+
+    /* =====================================================================
+       2. BASE TYPOGRAPHY, AURORA CANVAS & ACCESSIBLE FOCUS
+       ===================================================================== */
+    html, body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      transition: background-color 240ms ease, color 240ms ease;
+    }
+
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: 2px solid CanvasText;
+      outline-offset: 2px;
+    }
+
+    /* Subtle Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--scrollbar-track); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
+
+    /* Animated Aurora Mesh Background */
+    .aurora-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: var(--aurora-opacity);
+      transition: opacity 300ms ease;
+    }
+    .aurora-blob {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(90px);
+      will-change: transform;
+    }
+    .aurora-blob-1 {
+      width: 44rem; height: 44rem;
+      top: -14rem; left: -10rem;
+      background: radial-gradient(circle, rgba(79, 70, 229, 0.55) 0%, rgba(79, 70, 229, 0) 70%);
+    }
+    .aurora-blob-2 {
+      width: 38rem; height: 38rem;
+      top: 12%; right: -10rem;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.48) 0%, rgba(124, 58, 237, 0) 70%);
+    }
+    .aurora-blob-3 {
+      width: 36rem; height: 36rem;
+      bottom: -14rem; left: 28%;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.42) 0%, rgba(6, 182, 212, 0) 70%);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .aurora-blob-1 { animation: auroraDriftA 22s ease-in-out infinite alternate; }
+      .aurora-blob-2 { animation: auroraDriftB 26s ease-in-out infinite alternate; }
+      .aurora-blob-3 { animation: auroraDriftC 20s ease-in-out infinite alternate; }
+    }
+    @keyframes auroraDriftA {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(60px, 40px, 0) scale(1.08); }
+    }
+    @keyframes auroraDriftB {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-55px, 35px, 0) scale(1.06); }
+    }
+    @keyframes auroraDriftC {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(40px, -45px, 0) scale(1.1); }
+    }
+
+    /* Subtle grid overlay for technical precision */
+    .grid-noise {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, var(--border-glass) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--border-glass) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 10%, #000 30%, transparent 100%);
+      opacity: 0.35;
+    }
+
+    /* =====================================================================
+       3. GLASSMORPHISM & CLAYMORPHISM SURFACES
+       ===================================================================== */
+    .glass-nav {
+      background: var(--bg-nav);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: 1px solid var(--border-glass);
+      box-shadow: 0 8px 32px -12px var(--shadow-depth);
+    }
+
+    .glass-panel {
+      background: var(--bg-surface);
+      backdrop-filter: blur(18px) saturate(145%);
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
+      border: 1px solid var(--border-glass);
+      box-shadow:
+        0 20px 50px -18px var(--shadow-depth),
+        inset 0 1px 0 var(--inner-highlight);
+      transition: border-color 200ms ease, background-color 200ms ease;
+    }
+    .glass-panel:hover {
+      border-color: var(--border-glass-hover);
+    }
+
+    .glass-subcard {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-glass);
+      box-shadow: inset 0 1px 0 var(--inner-highlight);
+    }
+
+    .glass-input {
+      background: var(--bg-input);
+      border: 1px solid var(--border-glass);
+      color: var(--text-primary);
+      transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+    }
+    .glass-input::placeholder {
+      color: var(--text-muted);
+    }
+    .glass-input:focus {
+      border-color: var(--accent-indigo);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+      outline: none;
+    }
+
+    .glass-viewer {
+      background: var(--bg-viewer);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-glass);
+      box-shadow:
+        inset 0 1px 0 var(--inner-highlight),
+        inset 0 10px 28px -18px var(--shadow-depth);
+      scroll-behavior: smooth;
+    }
+
+    .tone-indigo { color: var(--tone-indigo-fg); }
+    .tone-emerald { color: var(--tone-emerald-fg); }
+    .tone-amber { color: var(--tone-amber-fg); }
+    .tone-rose { color: var(--tone-rose-fg); }
+    .tone-cyan { color: var(--tone-cyan-fg); }
+    .row-hover:hover { background-color: var(--bg-subtle-hover); }
+
+    /* Claymorphism tactile accents */
+    .clay-pill {
+      box-shadow: var(--clay-shadow-sm);
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease, background-color 160ms ease, color 160ms ease;
+    }
+    .clay-pill:active {
+      transform: scale(0.96);
+    }
+
+    .clay-chip {
+      box-shadow: var(--clay-shadow-sm);
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;
+    }
+    .clay-chip-interactive:hover {
+      transform: translateY(-1px);
+    }
+    .clay-chip-interactive:active {
+      transform: scale(0.96);
+    }
+
+    .clay-kpi-badge {
+      box-shadow: var(--clay-shadow);
+    }
+
+    .clay-cta {
+      box-shadow:
+        0 12px 28px -6px rgba(79, 70, 229, 0.45),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.34),
+        inset 0 -3px 6px rgba(15, 23, 42, 0.28);
+      transition: box-shadow 200ms ease, filter 200ms ease, transform 150ms ease;
+    }
+    .clay-cta:hover {
+      filter: brightness(1.06);
+      box-shadow:
+        0 16px 34px -6px rgba(99, 102, 241, 0.58),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+        inset 0 -3px 6px rgba(15, 23, 42, 0.25);
+    }
+    .clay-cta-emerald {
+      box-shadow:
+        0 12px 26px -6px rgba(16, 185, 129, 0.40),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.34),
+        inset 0 -3px 6px rgba(6, 78, 59, 0.28);
+    }
+
+    /* Claymorphic Range Sliders */
+    input[type="range"].clay-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-glass);
+      cursor: pointer;
+    }
+    input[type="range"].clay-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: linear-gradient(145deg, #818cf8, #4f46e5);
+      border: 2px solid rgba(255, 255, 255, 0.75);
+      box-shadow: var(--clay-shadow-sm);
+      cursor: grab;
+      transition: transform 150ms ease;
+    }
+    input[type="range"].clay-slider.slider-emerald::-webkit-slider-thumb {
+      background: linear-gradient(145deg, #34d399, #059669);
+    }
+    input[type="range"].clay-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    input[type="range"].clay-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: linear-gradient(145deg, #818cf8, #4f46e5);
+      border: 2px solid rgba(255, 255, 255, 0.75);
+      box-shadow: var(--clay-shadow-sm);
+      cursor: grab;
+    }
+    input[type="range"].clay-slider.slider-emerald::-moz-range-thumb {
+      background: linear-gradient(145deg, #34d399, #059669);
+    }
+
+    /* =====================================================================
+       4. MOTION CHOREOGRAPHY (GPU-ACCELERATED + REDUCED-MOTION SAFE)
+       ===================================================================== */
+    .reveal-item {
+      opacity: 1;
+      transform: none;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal-item {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+        filter: blur(4px);
+        transition:
+          opacity 520ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+          transform 520ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+          filter 520ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+      }
+      .reveal-item.is-visible {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        filter: blur(0);
+      }
+    }
+
+    /* Magnetic CTA wrapper */
+    .magnetic-btn {
+      will-change: transform;
+    }
+
+    /* Scanning Beam in Step 2 */
+    .scan-beam-track {
+      position: relative;
+      overflow: hidden;
+    }
+    .scan-beam {
+      position: absolute;
+      inset: 0;
+      width: 40%;
+      background: linear-gradient(90deg, transparent 0%, rgba(99, 102, 241, 0.24) 45%, rgba(34, 211, 238, 0.32) 55%, transparent 100%);
+      pointer-events: none;
+      transform: translate3d(-120%, 0, 0);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .scan-beam {
+        animation: scanSweep 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+    }
+    @keyframes scanSweep {
+      0% { transform: translate3d(-120%, 0, 0); }
+      100% { transform: translate3d(280%, 0, 0); }
+    }
+
+    /* Radial gauge stroke transition */
+    .radial-gauge-arc {
+      transition: stroke-dashoffset 850ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bar-fill-anim {
+      transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Highlighted resume text styles */
+    .hl-skill {
+      background-color: var(--hl-skill-bg);
+      color: var(--hl-skill-fg);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-weight: 600;
+      border-bottom: 1.5px solid var(--hl-skill-border);
+      transition: box-shadow 220ms ease, background-color 220ms ease;
+    }
+    .hl-exp {
+      background-color: var(--hl-exp-bg);
+      color: var(--hl-exp-fg);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-weight: 500;
+      border-bottom: 1.5px solid var(--hl-exp-border);
+    }
+    .hl-pulse {
+      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.45), 0 0 18px rgba(34, 211, 238, 0.38);
+      border-radius: 6px;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .hl-pulse {
+        animation: highlightPulse 1.3s cubic-bezier(0.22, 1, 0.36, 1) 1;
+      }
+    }
+    @keyframes highlightPulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+      40% { transform: scale(1.06); box-shadow: 0 0 0 7px rgba(52, 211, 153, 0.35); }
+      100% { transform: scale(1); box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.25); }
+    }
+
+    /* Drag & drop active state */
+    .dropzone-active {
+      border-color: var(--accent-indigo) !important;
+      background: rgba(99, 102, 241, 0.12) !important;
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.16);
+    }
+
+    /* Modal / Drawer native dialog styling */
+    dialog.glass-modal {
+      background: var(--bg-surface-strong);
+      color: var(--text-primary);
+      border: 1px solid var(--border-glass);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      box-shadow: 0 28px 70px -15px rgba(0, 0, 0, 0.65), inset 0 1px 0 var(--inner-highlight);
+    }
+    dialog.glass-modal::backdrop {
+      background: rgba(5, 8, 15, 0.65);
+      backdrop-filter: blur(6px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500/30 selection:text-indigo-200 relative">
+
+  <!-- ==================== AURORA BACKGROUND LAYER ==================== -->
+  <div class="aurora-backdrop" aria-hidden="true">
+    <div class="aurora-blob aurora-blob-1"></div>
+    <div class="aurora-blob aurora-blob-2"></div>
+    <div class="aurora-blob aurora-blob-3"></div>
+  </div>
+  <div class="grid-noise" aria-hidden="true"></div>
+
+  <!-- ==================== TOP NAVIGATION & STEPPER ==================== -->
+  <header class="sticky top-0 z-40 glass-nav">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3 gap-3">
+        <!-- Brand & Tech Stack -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-500 flex items-center justify-center text-white clay-kpi-badge">
+              <i data-lucide="scan-search" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-base sm:text-lg font-extrabold tracking-tight" style="color: var(--text-primary)">TalentLens AI</h1>
+                <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-500/15 tone-indigo border border-indigo-400/25 clay-pill">
+                  VIBE CODE 1.0
+                </span>
+              </div>
+              <p class="text-[11px] font-medium tracking-wide" style="color: var(--text-secondary)">
+                NLP &bull; Python &bull; PDF Parser &bull; AI API
+              </p>
+            </div>
+          </div>
+
+          <!-- Mobile Controls -->
+          <div class="flex lg:hidden items-center gap-2">
+            <button type="button" onclick="toggleTheme()" aria-label="Toggle Light or Dark Theme" class="p-2 rounded-xl glass-subcard clay-pill" style="color: var(--text-primary)">
+              <i data-lucide="sun-moon" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-reset-mobile" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold glass-subcard clay-pill" style="color: var(--text-secondary)">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- 3-Step Glassmorphic Stepper -->
+        <nav aria-label="Screening Progress" class="flex items-center justify-center gap-1.5 sm:gap-2">
+          <button onclick="goToStep(1)" id="step-pill-1" class="step-pill clay-pill flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-mono font-bold">01</span>
+            <span>Ingest</span>
+          </button>
+          <i data-lucide="chevron-right" class="w-4 h-4 opacity-40"></i>
+          <button onclick="goToStep(2)" id="step-pill-2" class="step-pill clay-pill flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold" disabled>
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-mono font-bold">02</span>
+            <span>Screen</span>
+          </button>
+          <i data-lucide="chevron-right" class="w-4 h-4 opacity-40"></i>
+          <button onclick="goToStep(3)" id="step-pill-3" class="step-pill clay-pill flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold" disabled>
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-mono font-bold">03</span>
+            <span>Human Review</span>
+          </button>
+        </nav>
+
+        <!-- Desktop Engine Bridge Status + Mode Badge + Theme Toggle -->
+        <div class="hidden lg:flex items-center gap-2">
+          <!-- Backend Bridge Auto-Detection Badge -->
+          <button type="button" id="backend-status-btn" onclick="openEngineModal()" title="Inspect Python FastAPI Bridge & AI Engine" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold glass-subcard clay-pill cursor-pointer">
+            <span id="backend-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="backend-status-text" class="font-mono text-[11px]">Engine: Browser Fallback</span>
+          </button>
+
+          <!-- Screening Engine Mode Badge -->
+          <div id="header-mode-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 tone-emerald border border-emerald-400/25 clay-pill">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span id="header-mode-text">Gemini AI + NLP</span>
+          </div>
+
+          <!-- Theme Toggle Button -->
+          <button type="button" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle Light or Dark Theme" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold glass-subcard clay-pill cursor-pointer" style="color: var(--text-primary)">
+            <i id="theme-toggle-icon" data-lucide="sun" class="w-4 h-4 text-amber-400"></i>
+            <span id="theme-toggle-label" class="hidden xl:inline">Light</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== ENGINE DIAGNOSTICS & BRIDGE MODAL ==================== -->
+  <dialog id="engine-modal" class="glass-modal rounded-2xl p-0 max-w-lg w-[92vw]">
+    <div class="p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-400 border border-indigo-400/25 flex items-center justify-center">
+            <i data-lucide="server" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold" style="color: var(--text-primary)">Engine &amp; Backend Bridge</h3>
+            <p class="text-[11px]" style="color: var(--text-secondary)">Auto-routes PDFs to Python FastAPI when running locally</p>
+          </div>
+        </div>
+        <button type="button" onclick="document.getElementById('engine-modal').close()" class="p-1.5 rounded-lg glass-subcard" style="color: var(--text-secondary)" aria-label="Close modal">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="glass-subcard rounded-xl p-3.5 space-y-2 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span style="color: var(--text-secondary)">Python Backend Endpoint</span>
+          <span id="modal-backend-state" class="font-mono font-semibold text-amber-400">Checking...</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span style="color: var(--text-secondary)">Active URL</span>
+          <span id="modal-backend-url" class="font-mono text-[11px] truncate max-w-[230px]" style="color: var(--text-muted)">Auto-detect</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span style="color: var(--text-secondary)">PDF Parser</span>
+          <span id="modal-pdf-parser" class="font-mono" style="color: var(--text-primary)">PDF.js (Browser)</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span style="color: var(--text-secondary)">NLP Similarity</span>
+          <span id="modal-nlp-engine" class="font-mono" style="color: var(--text-primary)">Local TF-IDF Cosine</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span style="color: var(--text-secondary)">Backend Gemini Key</span>
+          <span id="modal-gemini-state" class="font-mono" style="color: var(--text-muted)">Offline / N/A</span>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="custom-backend-url" class="block text-xs font-semibold" style="color: var(--text-secondary)">
+          Optional Custom FastAPI Backend URL (session-only)
+        </label>
+        <input id="custom-backend-url" type="url" placeholder="e.g., https://your-api.vercel.app or http://localhost:8000" class="w-full px-3.5 py-2 rounded-xl text-xs font-mono glass-input" />
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="session-gemini-key" class="block text-xs font-semibold" style="color: var(--text-secondary)">
+          Optional Browser Gemini API Key (session-only, never stored)
+        </label>
+        <input id="session-gemini-key" type="password" placeholder="Paste key for direct browser Gemini API calls (optional)..." class="w-full px-3.5 py-2 rounded-xl text-xs font-mono glass-input" />
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2">
+        <button type="button" onclick="probeBackendHealth(true)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold glass-subcard clay-pill" style="color: var(--text-primary)">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Re-check Python Backend
+        </button>
+        <button type="button" onclick="saveSessionKey()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white clay-pill">
+          Done
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- STEP 1: INGEST (BENTO GRID WORKSPACE)                                 -->
+    <!-- ===================================================================== -->
+    <section id="view-step-1" class="space-y-6">
+      <!-- Intro Header Bento Strip -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 reveal-item">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-400 border border-indigo-400/25 mb-2">
+            <span class="font-mono">STEP 01</span>
+            <span>&bull;</span>
+            <span>Ingestion &amp; Weight Calibration</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--text-primary)">
+            Read Resumes &amp; Job Description
+          </h2>
+          <p class="text-sm mt-1" style="color: var(--text-secondary)">
+            Configure target role requirements, tune scoring weights, and ingest PDF/TXT resumes for transparent AI screening.
+          </p>
+        </div>
+
+        <!-- Engine Mode Toggle -->
+        <div class="flex items-center gap-3.5 glass-panel px-4 py-2.5 rounded-2xl self-start sm:self-auto">
+          <div class="flex flex-col">
+            <span class="text-xs font-bold" style="color: var(--text-primary)">Fast Local NLP Mode</span>
+            <span class="text-[11px]" style="color: var(--text-secondary)">TF-IDF Cosine + Regex engine</span>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="toggle-local-nlp" class="sr-only peer" />
+            <div class="w-11 h-6 bg-slate-500/30 border border-slate-400/30 peer-focus-visible:outline peer-focus-visible:outline-2 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:rounded-full after:h-4 after:w-4 after:shadow-md after:transition-all peer-checked:bg-indigo-600"></div>
+          </label>
+        </div>
+      </div>
+
+      <!-- BENTO GRID: LEFT = JD + SKILLS + WEIGHTS, RIGHT = UPLOAD & LAUNCH -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+        <!-- LEFT BENTO COLUMN (7 cols) -->
+        <div class="lg:col-span-7 flex flex-col gap-5">
+
+          <!-- Bento Card 1: Job Description -->
+          <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4 reveal-item" style="--reveal-delay: 40ms;">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-400 border border-indigo-400/25 flex items-center justify-center clay-kpi-badge">
+                  <i data-lucide="briefcase" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h3 class="text-base font-bold" style="color: var(--text-primary)">Job Description (JD)</h3>
+                  <p class="text-[11px]" style="color: var(--text-muted)">Role benchmark for semantic &amp; TF-IDF comparison</p>
+                </div>
+              </div>
+              <!-- Sample JD Pills -->
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-medium mr-1" style="color: var(--text-muted)">Presets:</span>
+                <button type="button" onclick="loadSampleJD('aiml')" class="px-2.5 py-1 rounded-xl text-xs font-semibold glass-subcard clay-pill hover:border-indigo-400/40" style="color: var(--text-primary)">
+                  AI/ML Engineer
+                </button>
+                <button type="button" onclick="loadSampleJD('fullstack')" class="px-2.5 py-1 rounded-xl text-xs font-semibold glass-subcard clay-pill hover:border-indigo-400/40" style="color: var(--text-primary)">
+                  Full-Stack Dev
+                </button>
+                <button type="button" onclick="loadSampleJD('data')" class="px-2.5 py-1 rounded-xl text-xs font-semibold glass-subcard clay-pill hover:border-indigo-400/40" style="color: var(--text-primary)">
+                  Data Analyst
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label for="jd-title" class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary)">Target Role Title</label>
+              <input id="jd-title" type="text" placeholder="e.g., AI/ML Software Engineer" class="w-full px-3.5 py-2.5 rounded-xl text-sm glass-input" />
+            </div>
+
+            <div>
+              <label for="jd-text" class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary)">Role Requirements &amp; Responsibilities</label>
+              <textarea id="jd-text" rows="5" placeholder="Paste the full job description here..." class="w-full px-3.5 py-2.5 rounded-xl text-sm leading-relaxed glass-input resize-y"></textarea>
+            </div>
+          </div>
+
+          <!-- Bento Sub-Row: Priority Skills + Scoring Weights -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+
+            <!-- Bento Card 2: Priority Must-Have Skills -->
+            <div class="md:col-span-7 glass-panel rounded-3xl p-5 space-y-3.5 reveal-item" style="--reveal-delay: 100ms;">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <div class="w-7 h-7 rounded-lg bg-cyan-500/15 text-cyan-400 border border-cyan-400/25 flex items-center justify-center">
+                    <i data-lucide="tags" class="w-3.5 h-3.5"></i>
+                  </div>
+                  <label for="skill-input" class="text-sm font-bold" style="color: var(--text-primary)">Priority Must-Have Skills</label>
+                </div>
+                <span class="text-[11px] font-mono" style="color: var(--text-muted)">Enter ↵</span>
+              </div>
+
+              <div class="flex gap-2">
+                <input id="skill-input" type="text" placeholder="Add skill (e.g., PyTorch, NLP)..." class="flex-1 px-3 py-2 rounded-xl text-xs glass-input" />
+                <button type="button" onclick="addPrioritySkillFromInput()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold clay-pill">
+                  Add
+                </button>
+              </div>
+
+              <div id="priority-skills-container" class="flex flex-wrap gap-1.5 min-h-[38px]"></div>
+            </div>
+
+            <!-- Bento Card 3: Scoring Weights -->
+            <div class="md:col-span-5 glass-panel rounded-3xl p-5 flex flex-col justify-between gap-4 reveal-item" style="--reveal-delay: 150ms;">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-violet-500/15 text-violet-400 border border-violet-400/25 flex items-center justify-center">
+                  <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                </div>
+                <h3 class="text-sm font-bold" style="color: var(--text-primary)">Scoring Weights</h3>
+              </div>
+
+              <div class="space-y-3.5">
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1.5">
+                    <span style="color: var(--text-secondary)">Skills Weight</span>
+                    <span id="weight-skills-val" class="font-mono font-bold text-indigo-400">60%</span>
+                  </div>
+                  <input id="weight-skills" type="range" min="20" max="80" step="5" value="60" oninput="syncWeights('skills')" class="w-full clay-slider" />
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1.5">
+                    <span style="color: var(--text-secondary)">Experience &amp; Fit</span>
+                    <span id="weight-exp-val" class="font-mono font-bold text-emerald-400">40%</span>
+                  </div>
+                  <input id="weight-exp" type="range" min="20" max="80" step="5" value="40" oninput="syncWeights('exp')" class="w-full clay-slider slider-emerald" />
+                </div>
+              </div>
+
+              <!-- Visual Weight Balance Bar -->
+              <div class="space-y-1">
+                <div class="w-full h-2 rounded-full overflow-hidden flex glass-subcard">
+                  <div id="weight-bar-skills" class="h-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-200" style="width: 60%"></div>
+                  <div id="weight-bar-exp" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-500 transition-all duration-200" style="width: 40%"></div>
+                </div>
+                <p class="text-[10px] font-mono text-center" style="color: var(--text-muted)">Total Weight = 100%</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- RIGHT BENTO COLUMN (5 cols): RESUME UPLOADER & LAUNCH -->
+        <div class="lg:col-span-5 glass-panel rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-5 reveal-item" style="--reveal-delay: 80ms;">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-400/25 flex items-center justify-center clay-kpi-badge">
+                  <i data-lucide="file-text" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h3 class="text-base font-bold" style="color: var(--text-primary)">Candidate Resumes</h3>
+                  <p class="text-[11px]" style="color: var(--text-muted)">PyMuPDF or Browser PDF.js extraction</p>
+                </div>
+              </div>
+              <span id="resume-count-badge" class="px-3 py-1 rounded-full text-xs font-mono font-bold glass-subcard clay-pill" style="color: var(--text-primary)">
+                0 files
+              </span>
+            </div>
+
+            <!-- Drag & Drop Zone -->
+            <div id="dropzone" class="relative border-2 border-dashed rounded-2xl p-6 text-center transition cursor-pointer glass-subcard hover:border-indigo-400/60" style="border-color: var(--border-glass-hover);">
+              <input id="file-input" type="file" accept=".pdf,.txt" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+              <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 text-indigo-400 border border-indigo-400/25 flex items-center justify-center mx-auto mb-3 clay-kpi-badge">
+                <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+              </div>
+              <p class="text-sm font-bold" style="color: var(--text-primary)">Drop PDF or TXT resumes here</p>
+              <p class="text-xs mt-1" style="color: var(--text-secondary)">or click to browse &bull; Multi-file batch support</p>
+            </div>
+
+            <!-- Magnetic Sample Resumes CTA -->
+            <button type="button" onclick="loadSampleResumes()" class="magnetic-btn w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl border border-indigo-400/30 bg-indigo-500/15 hover:bg-indigo-500/25 tone-indigo text-xs font-bold clay-pill">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>Load Sample Resumes (4 Realistic Candidates)</span>
+            </button>
+
+            <!-- Uploaded Resumes List -->
+            <div class="space-y-2 max-h-[250px] overflow-y-auto pr-1" id="resume-list">
+              <div class="text-center py-8 text-xs" style="color: var(--text-muted)">
+                No resumes queued yet. Upload PDFs or load sample candidates above.
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Magnetic CTA -->
+          <div class="pt-4 border-t" style="border-color: var(--border-glass);">
+            <button id="btn-start-screening" type="button" onclick="startScreening()" class="magnetic-btn clay-cta w-full flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-600 text-white text-sm font-bold">
+              <i data-lucide="cpu" class="w-4 h-4"></i>
+              <span>Run AI &amp; NLP Screening</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STEP 2: SCREENING ENGINE (LIVE SCANNING BEAM & PIPELINE STAGES)       -->
+    <!-- ===================================================================== -->
+    <section id="view-step-2" class="hidden max-w-3xl mx-auto py-6 sm:py-10">
+      <div class="glass-panel rounded-3xl p-6 sm:p-8 space-y-6 scan-beam-track">
+        <!-- Animated Scanning Beam -->
+        <div class="scan-beam" aria-hidden="true"></div>
+
+        <div class="relative z-10 text-center space-y-2">
+          <div class="w-14 h-14 rounded-2xl bg-indigo-500/15 text-indigo-400 border border-indigo-400/30 flex items-center justify-center mx-auto clay-kpi-badge">
+            <i data-lucide="brain-circuit" class="w-7 h-7"></i>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold" style="color: var(--text-primary)">02. Screening Pipeline Active</h2>
+          <p id="screening-status-subtitle" class="text-sm" style="color: var(--text-secondary)">
+            Initializing NLP pipeline and semantic matching engine...
+          </p>
+        </div>
+
+        <!-- 4-Stage Pipeline Indicator -->
+        <div class="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div id="pipe-stage-1" class="glass-subcard rounded-2xl p-3 text-center transition">
+            <p class="text-[10px] font-mono uppercase tracking-wider" style="color: var(--text-muted)">Stage 01</p>
+            <p class="text-xs font-bold mt-0.5" style="color: var(--text-primary)">Parsing PDFs</p>
+          </div>
+          <div id="pipe-stage-2" class="glass-subcard rounded-2xl p-3 text-center transition">
+            <p class="text-[10px] font-mono uppercase tracking-wider" style="color: var(--text-muted)">Stage 02</p>
+            <p class="text-xs font-bold mt-0.5" style="color: var(--text-primary)">NLP TF-IDF</p>
+          </div>
+          <div id="pipe-stage-3" class="glass-subcard rounded-2xl p-3 text-center transition">
+            <p class="text-[10px] font-mono uppercase tracking-wider" style="color: var(--text-muted)">Stage 03</p>
+            <p class="text-xs font-bold mt-0.5" style="color: var(--text-primary)">Gemini Semantic</p>
+          </div>
+          <div id="pipe-stage-4" class="glass-subcard rounded-2xl p-3 text-center transition">
+            <p class="text-[10px] font-mono uppercase tracking-wider" style="color: var(--text-muted)">Stage 04</p>
+            <p class="text-xs font-bold mt-0.5" style="color: var(--text-primary)">Highlight Evidence</p>
+          </div>
+        </div>
+
+        <!-- Overall Progress Bar -->
+        <div class="relative z-10 space-y-2">
+          <div class="flex justify-between text-xs font-semibold">
+            <span id="screening-stage-label" class="text-indigo-400">Extracting text &amp; tokens</span>
+            <span id="screening-percent" class="font-mono font-bold" style="color: var(--text-primary)">0%</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full overflow-hidden glass-subcard">
+            <div id="screening-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Per-Candidate Live Status Cards -->
+        <div id="screening-live-list" class="relative z-10 space-y-2.5 pt-2"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STEP 3: HUMAN REVIEW DASHBOARD (BENTO SPLIT WORKSPACE)                -->
+    <!-- ===================================================================== -->
+    <section id="view-step-3" class="hidden space-y-6">
+
+      <!-- Dashboard Header & Actions -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 reveal-item">
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--text-primary)">03. Human Review Dashboard</h2>
+            <span id="review-engine-pill" class="px-3 py-1 rounded-full text-[11px] font-mono font-semibold bg-indigo-500/15 tone-indigo border border-indigo-400/25 clay-pill">
+              Gemini AI
+            </span>
+            <span id="review-latency-pill" class="px-2.5 py-1 rounded-full text-[11px] font-mono glass-subcard" style="color: var(--text-secondary)">
+              0 ms
+            </span>
+          </div>
+          <p id="review-role-subtitle" class="text-sm mt-1" style="color: var(--text-secondary)">
+            Target Role: AI/ML Software Engineer
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="goToStep(1)" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl glass-panel clay-pill text-xs font-semibold" style="color: var(--text-primary)">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Edit Inputs
+          </button>
+          <button type="button" onclick="exportShortlistCSV()" class="magnetic-btn clay-cta-emerald inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-xs font-bold">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Export Shortlist CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Bento Summary Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div class="glass-panel rounded-3xl p-4 sm:p-5 flex items-center justify-between reveal-item" style="--reveal-delay: 20ms;">
+          <div>
+            <p class="text-xs font-medium" style="color: var(--text-secondary)">Candidates Screened</p>
+            <p id="kpi-total" class="text-2xl sm:text-3xl font-extrabold font-mono mt-1" style="color: var(--text-primary)">0</p>
+          </div>
+          <div class="w-10 h-10 rounded-2xl bg-indigo-500/15 text-indigo-400 border border-indigo-400/25 flex items-center justify-center clay-kpi-badge">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-4 sm:p-5 flex items-center justify-between reveal-item" style="--reveal-delay: 60ms;">
+          <div>
+            <p class="text-xs font-medium" style="color: var(--text-secondary)">Top Match Score</p>
+            <p id="kpi-top-score" class="text-2xl sm:text-3xl font-extrabold font-mono mt-1 text-indigo-400">0%</p>
+          </div>
+          <div class="w-10 h-10 rounded-2xl bg-violet-500/15 text-violet-400 border border-violet-400/25 flex items-center justify-center clay-kpi-badge">
+            <i data-lucide="award" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-4 sm:p-5 flex items-center justify-between reveal-item" style="--reveal-delay: 100ms;">
+          <div>
+            <p class="text-xs font-medium" style="color: var(--text-secondary)">Shortlisted</p>
+            <p id="kpi-shortlisted" class="text-2xl sm:text-3xl font-extrabold font-mono mt-1 text-emerald-400">0</p>
+          </div>
+          <div class="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-400 border border-emerald-400/25 flex items-center justify-center clay-kpi-badge">
+            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-4 sm:p-5 flex items-center justify-between reveal-item" style="--reveal-delay: 140ms;">
+          <div>
+            <p class="text-xs font-medium" style="color: var(--text-secondary)">Avg. Skills Match</p>
+            <p id="kpi-avg-skills" class="text-2xl sm:text-3xl font-extrabold font-mono mt-1 text-cyan-400">0%</p>
+          </div>
+          <div class="w-10 h-10 rounded-2xl bg-cyan-500/15 text-cyan-400 border border-cyan-400/25 flex items-center justify-center clay-kpi-badge">
+            <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Master-Detail Bento Split View -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- LEFT BENTO: CANDIDATE RANKING LEADERBOARD -->
+        <div class="lg:col-span-5 glass-panel rounded-3xl overflow-hidden flex flex-col reveal-item" style="--reveal-delay: 80ms;">
+          <div class="p-4 sm:p-5 border-b space-y-3" style="border-color: var(--border-glass);">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold" style="color: var(--text-primary)">Ranked Leaderboard</h3>
+              <span class="text-[11px] font-mono" style="color: var(--text-muted)">Sorted by Match %</span>
+            </div>
+            <!-- Claymorphic Filter Pills -->
+            <div class="flex flex-wrap gap-1.5" id="filter-pills">
+              <button onclick="setFilter('all')" data-filter="all" class="filter-btn clay-pill px-3 py-1 rounded-xl text-xs font-semibold bg-indigo-600 text-white">All</button>
+              <button onclick="setFilter('Shortlisted')" data-filter="Shortlisted" class="filter-btn clay-pill px-3 py-1 rounded-xl text-xs font-medium glass-subcard" style="color: var(--text-secondary)">Shortlisted</button>
+              <button onclick="setFilter('Hold')" data-filter="Hold" class="filter-btn clay-pill px-3 py-1 rounded-xl text-xs font-medium glass-subcard" style="color: var(--text-secondary)">Hold</button>
+              <button onclick="setFilter('Rejected')" data-filter="Rejected" class="filter-btn clay-pill px-3 py-1 rounded-xl text-xs font-medium glass-subcard" style="color: var(--text-secondary)">Rejected</button>
+            </div>
+          </div>
+
+          <!-- Leaderboard List -->
+          <div id="leaderboard-list" class="divide-y max-h-[760px] overflow-y-auto" style="--tw-divide-opacity: 1; border-color: var(--border-glass);"></div>
+        </div>
+
+        <!-- RIGHT BENTO: DETAILED CANDIDATE INSPECTOR -->
+        <div class="lg:col-span-7 space-y-5" id="candidate-inspector">
+          <!-- Populated dynamically when a candidate is selected -->
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="relative z-10 border-t py-4 mt-8 glass-nav" style="border-color: var(--border-glass);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs" style="color: var(--text-secondary)">
+      <p>TalentLens AI &mdash; Human-in-the-Loop Resume Screening System</p>
+      <p>Built for <span class="font-bold" style="color: var(--text-primary)">VIBE CODE 1.0</span> &bull; Transparent AI Scoring</p>
+    </div>
+  </footer>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    // Configure PDF.js worker
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const IS_LOCAL_HOST =
+      window.location.protocol === 'file:' ||
+      window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1';
+    const IS_STATIC_GITHUB_PAGES = window.location.hostname.endsWith('github.io');
+
+    function getBackendBaseUrl() {
+      const custom = (state?.customBackendUrl || sessionStorage.getItem('talentlens_backend_url') || '').trim();
+      if (custom) return custom.replace(/\/+$/, '');
+      if (IS_LOCAL_HOST) return 'http://localhost:8000';
+      if (IS_STATIC_GITHUB_PAGES) return '';
+      return window.location.origin;
+    }
+
+    const REDUCED_MOTION_QUERY = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const COARSE_POINTER_QUERY = window.matchMedia('(pointer: coarse)');
+
+    // =========================================================================
+    // 1. APPLICATION STATE & SAMPLE DATA
+    // =========================================================================
+    const state = {
+      currentStep: 1,
+      theme: 'dark',
+      jdTitle: '',
+      jdText: '',
+      prioritySkills: [],
+      weights: { skills: 60, exp: 40 },
+      localNlpMode: false,
+      backendAvailable: false,
+      backendInfo: null,
+      customBackendUrl: sessionStorage.getItem('talentlens_backend_url') || '',
+      sessionGeminiKey: '',
+      resumes: [],       // { id, fileName, candidateName, text, sourceType, rawFile? }
+      results: [],       // Screened candidate objects
+      selectedId: null,
+      activeFilter: 'all',
+      showHighlights: true,
+      lastEngineUsed: 'Gemini AI',
+      totalLatencyMs: 0
+    };
+
+    const SAMPLE_JDS = {
+      aiml: {
+        title: 'AI/ML Software Engineer',
+        skills: ['Python', 'NLP', 'PyTorch', 'FastAPI', 'LLMs', 'Docker', 'SQL', 'Scikit-learn'],
+        text: `We are seeking an AI/ML Software Engineer to build production NLP pipelines and LLM-powered applications.
+Responsibilities:
+- Design, train, and deploy Natural Language Processing (NLP) models using Python, PyTorch, and Scikit-learn.
+- Build scalable inference APIs using FastAPI and Docker.
+- Integrate Large Language Models (LLMs), embeddings, and retrieval-augmented generation (RAG) workflows.
+- Work with SQL/NoSQL databases and collaborate with product teams to deliver measurable accuracy improvements.
+Requirements:
+- 2+ years of hands-on experience in Python and Machine Learning/NLP.
+- Strong software engineering fundamentals, Git workflows, and REST API design.`
+      },
+      fullstack: {
+        title: 'Full-Stack React & Python Developer',
+        skills: ['React', 'TypeScript', 'Python', 'FastAPI', 'PostgreSQL', 'Tailwind CSS', 'REST APIs', 'Git'],
+        text: `We are hiring a Full-Stack Developer to craft responsive web applications and robust Python backends.
+Responsibilities:
+- Build modern, accessible UIs using React, TypeScript, and Tailwind CSS.
+- Develop high-performance backend services and REST APIs using Python (FastAPI or Django).
+- Design relational schemas and optimize queries in PostgreSQL.
+- Collaborate in agile sprints with CI/CD pipelines and GitHub code reviews.
+Requirements:
+- 2+ years of full-stack web development experience.
+- Experience deploying cloud-native apps (AWS/GCP/Vercel).`
+      },
+      data: {
+        title: 'Data Analyst',
+        skills: ['SQL', 'Python', 'Pandas', 'Power BI', 'Tableau', 'Excel', 'Statistics', 'Data Visualization'],
+        text: `We are looking for a detail-oriented Data Analyst to turn raw business data into actionable insights.
+Responsibilities:
+- Write complex SQL queries and Python (Pandas/NumPy) scripts to clean and analyze large datasets.
+- Build executive dashboards and KPI trackers in Power BI or Tableau.
+- Conduct A/B testing, cohort analysis, and statistical modeling to guide product strategy.
+Requirements:
+- 1-3+ years of experience in data analytics or business intelligence.
+- Strong communication skills and ability to present insights to non-technical stakeholders.`
+      }
+    };
+
+    // Includes 4 realistic candidates with Priya Sen acting as a semantic near-miss for AI/ML Engineer
+    const SAMPLE_RESUMES = [
+      {
+        fileName: 'Aarav_Sharma_AIML.pdf',
+        candidateName: 'Aarav Sharma',
+        text: `AARAV SHARMA
+AI/ML Software Engineer | Bengaluru, India | aarav.sharma@example.com
+
+SUMMARY
+Machine Learning Engineer with 3.5 years of experience building production NLP pipelines, LLM agents, and scalable Python microservices.
+
+EXPERIENCE
+Senior ML Engineer — FinTech Pulse (2024 - Present)
+- Architected a resume and document parsing NLP pipeline using Python, PyTorch, and HuggingFace Transformers, improving entity extraction F1-score by 18%.
+- Built low-latency LLM inference microservices with FastAPI, Docker, and Redis handling 50k+ daily requests.
+- Implemented RAG search pipelines using vector databases and SQL analytics.
+
+Machine Learning Engineer — DataCraft Labs (2022 - 2024)
+- Developed text classification and sentiment analysis models with Scikit-learn and spaCy.
+- Automated model training and evaluation workflows with GitHub Actions and MLflow.
+
+SKILLS
+Python, PyTorch, NLP, LLMs, RAG, FastAPI, Docker, Scikit-learn, SQL, PostgreSQL, HuggingFace, Git, AWS
+
+EDUCATION
+B.Tech in Computer Science & Engineering`
+      },
+      {
+        fileName: 'Priya_Sen_FullStack_ML.pdf',
+        candidateName: 'Priya Sen',
+        text: `PRIYA SEN
+Full-Stack & Applied AI Developer | Kolkata, India | priya.sen@example.com
+
+SUMMARY
+Versatile Software Engineer with 2.5 years of experience in React, TypeScript, and Python backend development, with growing expertise in AI API integrations.
+
+EXPERIENCE
+Software Engineer — CloudNova Tech (2024 - Present)
+- Built responsive SaaS dashboards using React, TypeScript, and Tailwind CSS.
+- Developed REST APIs in Python and FastAPI connected to PostgreSQL databases.
+- Integrated Gemini and OpenAI APIs for automated document summarization and chat workflows.
+
+Junior Web Developer — PixelForge Studio (2023 - 2024)
+- Created reusable component libraries and improved Lighthouse performance by 35%.
+- Managed Git branching, Docker containers, and CI/CD deployments.
+
+SKILLS
+React, TypeScript, JavaScript, Tailwind CSS, Python, FastAPI, REST APIs, PostgreSQL, SQL, Docker, Git, LLMs
+
+EDUCATION
+B.Tech in Information Technology`
+      },
+      {
+        fileName: 'Rohan_Das_DataAnalyst.pdf',
+        candidateName: 'Rohan Das',
+        text: `ROHAN DAS
+Data Analyst & BI Specialist | Siliguri, India | rohan.das@example.com
+
+SUMMARY
+Analytical Data Analyst with 2 years of experience transforming operational datasets into executive dashboards and predictive insights.
+
+EXPERIENCE
+Data Analyst — RetailMetrics Corp (2024 - Present)
+- Authored complex SQL queries and Python (Pandas, NumPy) scripts to automate weekly revenue reporting, saving 12 hours/week.
+- Designed interactive Power BI and Tableau dashboards tracking customer churn and conversion funnels.
+- Performed statistical A/B testing and regression analysis using Scikit-learn.
+
+Data Analytics Intern — InsightWave (2023 - 2024)
+- Cleaned and validated 2M+ row e-commerce datasets using Excel and SQL.
+
+SKILLS
+SQL, Python, Pandas, NumPy, Power BI, Tableau, Excel, Statistics, Data Visualization, Scikit-learn, Git
+
+EDUCATION
+B.Sc. in Data Science & Statistics`
+      },
+      {
+        fileName: 'Meera_Nair_Frontend_Fresher.pdf',
+        candidateName: 'Meera Nair',
+        text: `MEERA NAIR
+Frontend Web Developer | Kochi, India | meera.nair@example.com
+
+SUMMARY
+Creative Frontend Developer with 1 year of internship and freelance experience building modern web interfaces.
+
+EXPERIENCE
+Frontend Intern — WebSpark Digital (2025 - 2026)
+- Developed landing pages and interactive UI components using HTML, CSS, JavaScript, and React.
+- Collaborated with UI/UX designers in Figma to implement pixel-perfect mobile layouts using Tailwind CSS.
+- Integrated third-party REST APIs for weather and e-commerce demo applications.
+
+PROJECTS
+- Portfolio Builder: Drag-and-drop React app with dark mode and local storage persistence.
+
+SKILLS
+HTML, CSS, JavaScript, React, Tailwind CSS, Figma, Git, REST APIs
+
+EDUCATION
+B.Tech in Electronics & Communication`
+      }
+    ];
+
+    // =========================================================================
+    // 2. THEME, MOTION & INITIALIZATION
+    // =========================================================================
+    let revealObserver = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      lucide.createIcons();
+      loadSampleJD('aiml', true);
+      updateStepperUI();
+      setupEventListeners();
+      initMagneticButtons();
+      observeRevealElements();
+      probeBackendHealth(false);
+    });
+
+    function initTheme() {
+      const saved = localStorage.getItem('talentlens_theme');
+      const theme = saved === 'light' ? 'light' : 'dark';
+      applyTheme(theme);
+    }
+
+    function toggleTheme() {
+      const next = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      localStorage.setItem('talentlens_theme', next);
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      const icon = document.getElementById('theme-toggle-icon');
+      const label = document.getElementById('theme-toggle-label');
+      if (icon && label) {
+        if (theme === 'light') {
+          icon.setAttribute('data-lucide', 'moon');
+          icon.className = 'w-4 h-4 text-indigo-600';
+          label.textContent = 'Dark';
+        } else {
+          icon.setAttribute('data-lucide', 'sun');
+          icon.className = 'w-4 h-4 text-amber-400';
+          label.textContent = 'Light';
+        }
+        lucide.createIcons();
+      }
+    }
+
+    function initMagneticButtons() {
+      if (REDUCED_MOTION_QUERY.matches || COARSE_POINTER_QUERY.matches) return;
+      document.querySelectorAll('.magnetic-btn').forEach(btn => {
+        if (btn.dataset.magneticBound) return;
+        btn.dataset.magneticBound = 'true';
+        let rafId = null;
+        let targetX = 0;
+        let targetY = 0;
+
+        const updateTransform = () => {
+          btn.style.transform = `translate3d(${targetX.toFixed(2)}px, ${targetY.toFixed(2)}px, 0)`;
+          rafId = null;
+        };
+
+        btn.addEventListener('pointermove', (e) => {
+          if (REDUCED_MOTION_QUERY.matches) return;
+          const rect = btn.getBoundingClientRect();
+          const relX = (e.clientX - rect.left) / rect.width - 0.5;
+          const relY = (e.clientY - rect.top) / rect.height - 0.5;
+          const maxPull = 8; // Capped at 8px displacement
+          targetX = Math.max(-maxPull, Math.min(maxPull, relX * 16));
+          targetY = Math.max(-maxPull, Math.min(maxPull, relY * 16));
+          if (!rafId) {
+            rafId = requestAnimationFrame(updateTransform);
+          }
+        });
+
+        btn.addEventListener('pointerleave', () => {
+          targetX = 0;
+          targetY = 0;
+          if (rafId) cancelAnimationFrame(rafId);
+          btn.style.transition = 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)';
+          btn.style.transform = 'translate3d(0, 0, 0)';
+          setTimeout(() => {
+            btn.style.transition = '';
+          }, 290);
+        });
+      });
+    }
+
+    function observeRevealElements(root = document) {
+      const items = root.querySelectorAll('.reveal-item');
+      if (REDUCED_MOTION_QUERY.matches || !('IntersectionObserver' in window)) {
+        items.forEach(el => el.classList.add('is-visible'));
+        return;
+      }
+
+      if (!revealObserver) {
+        revealObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.06, rootMargin: '0px 0px -20px 0px' });
+      }
+
+      items.forEach(el => {
+        if (!el.classList.contains('is-visible')) {
+          revealObserver.observe(el);
+        }
+      });
+
+      // Failsafe: ensure currently visible step items never stay hidden
+      requestAnimationFrame(() => {
+        items.forEach(el => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight && rect.bottom > 0) {
+            el.classList.add('is-visible');
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // 3. BACKEND AUTO-DETECTION BRIDGE
+    // =========================================================================
+    async function probeBackendHealth(showFeedback = false) {
+      const baseUrl = getBackendBaseUrl();
+      if (!baseUrl) {
+        state.backendAvailable = false;
+        state.backendInfo = null;
+        updateBackendStatusUI();
+        if (showFeedback) {
+          showToast('Static hosting detected — using In-Browser PDF.js + TF-IDF NLP.', 'info');
+        }
+        return;
+      }
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 1400);
+
+      try {
+        const res = await fetch(`${baseUrl}/api/health`, {
+          method: 'GET',
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        state.backendAvailable = data.status === 'ok';
+        state.backendInfo = data;
+        updateBackendStatusUI();
+        if (showFeedback) {
+          showToast('Connected to Python FastAPI backend.', 'success');
+        }
+      } catch (err) {
+        clearTimeout(timeoutId);
+        state.backendAvailable = false;
+        state.backendInfo = null;
+        updateBackendStatusUI();
+        if (showFeedback) {
+          showToast('Python backend unavailable — using Browser Fallback (PDF.js + NLP).', 'info');
+        }
+      }
+    }
+
+    function updateBackendStatusUI() {
+      const dot = document.getElementById('backend-status-dot');
+      const text = document.getElementById('backend-status-text');
+      const modalState = document.getElementById('modal-backend-state');
+      const modalUrl = document.getElementById('modal-backend-url');
+      const modalPdf = document.getElementById('modal-pdf-parser');
+      const modalNlp = document.getElementById('modal-nlp-engine');
+      const modalGemini = document.getElementById('modal-gemini-state');
+      const resolvedUrl = getBackendBaseUrl() || 'Static / Browser Only';
+
+      if (modalUrl) modalUrl.textContent = resolvedUrl;
+
+      if (state.backendAvailable) {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]';
+        if (text) text.textContent = 'Engine: Python FastAPI';
+        if (modalState) {
+          modalState.textContent = 'Connected (Online)';
+          modalState.className = 'font-mono font-semibold text-emerald-400';
+        }
+        if (modalPdf) modalPdf.textContent = state.backendInfo?.pdfParser || 'PyMuPDF (fitz)';
+        if (modalNlp) modalNlp.textContent = state.backendInfo?.nlpEngine || 'scikit-learn TF-IDF';
+        if (modalGemini) {
+          const ready = Boolean(state.backendInfo?.geminiConfigured);
+          modalGemini.textContent = ready ? `Configured (${state.backendInfo.geminiModel})` : 'Not set (NLP Fallback)';
+          modalGemini.className = ready ? 'font-mono text-emerald-400' : 'font-mono text-amber-400';
+        }
+      } else {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        if (text) text.textContent = 'Engine: Browser Fallback';
+        if (modalState) {
+          modalState.textContent = 'Browser Mode (Active)';
+          modalState.className = 'font-mono font-semibold text-amber-400';
+        }
+        if (modalPdf) modalPdf.textContent = 'PDF.js (In-Browser)';
+        if (modalNlp) modalNlp.textContent = 'Local TF-IDF Cosine';
+        if (modalGemini) {
+          modalGemini.textContent = state.sessionGeminiKey ? 'Session Key Active' : 'Offline Fallback';
+          modalGemini.className = state.sessionGeminiKey ? 'font-mono text-indigo-400' : 'font-mono text-slate-400';
+        }
+      }
+    }
+
+    function openEngineModal() {
+      probeBackendHealth(false);
+      const modal = document.getElementById('engine-modal');
+      document.getElementById('session-gemini-key').value = state.sessionGeminiKey;
+      document.getElementById('custom-backend-url').value = state.customBackendUrl;
+      modal.showModal();
+      lucide.createIcons();
+    }
+
+    function saveSessionKey() {
+      const val = document.getElementById('session-gemini-key').value.trim();
+      const customUrl = document.getElementById('custom-backend-url').value.trim().replace(/\/+$/, '');
+      state.sessionGeminiKey = val;
+      state.customBackendUrl = customUrl;
+      if (customUrl) {
+        sessionStorage.setItem('talentlens_backend_url', customUrl);
+      } else {
+        sessionStorage.removeItem('talentlens_backend_url');
+      }
+      probeBackendHealth(Boolean(customUrl));
+      updateBackendStatusUI();
+      document.getElementById('engine-modal').close();
+      if (val) showToast('Session Gemini API key updated in memory.', 'info');
+    }
+
+    // =========================================================================
+    // 4. EVENT LISTENERS & NAVIGATION
+    // =========================================================================
+    function setupEventListeners() {
+      document.getElementById('skill-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addPrioritySkillFromInput();
+        }
+      });
+
+      document.getElementById('toggle-local-nlp').addEventListener('change', (e) => {
+        state.localNlpMode = e.target.checked;
+        const badge = document.getElementById('header-mode-badge');
+        const text = document.getElementById('header-mode-text');
+        const dot = badge.querySelector('span');
+        if (state.localNlpMode) {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/15 tone-amber border border-amber-400/25 clay-pill';
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+          text.textContent = 'Fast Local NLP';
+        } else {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 tone-emerald border border-emerald-400/25 clay-pill';
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+          text.textContent = 'Gemini AI + NLP';
+        }
+      });
+
+      document.getElementById('btn-reset-mobile').addEventListener('click', () => {
+        state.resumes = [];
+        state.results = [];
+        renderResumeList();
+        goToStep(1);
+        showToast('Workspace reset.', 'info');
+      });
+
+      const dropzone = document.getElementById('dropzone');
+      const fileInput = document.getElementById('file-input');
+
+      ['dragenter', 'dragover'].forEach(evt => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.add('dropzone-active');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove('dropzone-active');
+        });
+      });
+      dropzone.addEventListener('drop', (e) => {
+        const files = Array.from(e.dataTransfer.files || []);
+        handleUploadedFiles(files);
+      });
+      fileInput.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        handleUploadedFiles(files);
+        e.target.value = '';
+      });
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-slate-900/90 text-slate-100 border-white/15',
+        success: 'bg-emerald-600/95 text-white border-emerald-400/40',
+        warning: 'bg-amber-600/95 text-white border-amber-400/40',
+        error: 'bg-rose-600/95 text-white border-rose-400/40'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border backdrop-blur-md shadow-xl text-xs font-semibold clay-pill ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 240ms ease';
+        setTimeout(() => el.remove(), 250);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function goToStep(stepNum) {
+      state.currentStep = stepNum;
+      document.getElementById('view-step-1').classList.toggle('hidden', stepNum !== 1);
+      document.getElementById('view-step-2').classList.toggle('hidden', stepNum !== 2);
+      document.getElementById('view-step-3').classList.toggle('hidden', stepNum !== 3);
+      updateStepperUI();
+      window.scrollTo({ top: 0, behavior: REDUCED_MOTION_QUERY.matches ? 'auto' : 'smooth' });
+      lucide.createIcons();
+      const activeSection = document.getElementById(`view-step-${stepNum}`);
+      if (activeSection) observeRevealElements(activeSection);
+      initMagneticButtons();
+    }
+
+    function updateStepperUI() {
+      [1, 2, 3].forEach(num => {
+        const pill = document.getElementById(`step-pill-${num}`);
+        const badge = pill.querySelector('span');
+        const isActive = state.currentStep === num;
+        const isCompleted = state.currentStep > num || (num === 3 && state.results.length > 0);
+
+        pill.disabled = (num === 2) || (num === 3 && state.results.length === 0);
+
+        if (isActive) {
+          pill.className = 'step-pill clay-pill flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white border border-indigo-400/40';
+          badge.className = 'w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-mono font-bold bg-white/20 text-white';
+        } else if (isCompleted) {
+          pill.className = 'step-pill clay-pill flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-400/30 cursor-pointer';
+          badge.className = 'w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-mono font-bold bg-emerald-500 text-white';
+        } else {
+          pill.className = 'step-pill clay-pill flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold glass-subcard opacity-50';
+          badge.className = 'w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-mono font-bold bg-slate-500/25 text-slate-400';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. STEP 1: JD & RESUME INGESTION (PDF.js + TXT + RAW FILE FOR FASTAPI)
+    // =========================================================================
+    function loadSampleJD(key, silent = false) {
+      const sample = SAMPLE_JDS[key];
+      if (!sample) return;
+      document.getElementById('jd-title').value = sample.title;
+      document.getElementById('jd-text').value = sample.text;
+      state.prioritySkills = [...sample.skills];
+      renderPrioritySkills();
+      if (!silent) showToast(`Loaded "${sample.title}" Job Description.`, 'info');
+    }
+
+    function renderPrioritySkills() {
+      const container = document.getElementById('priority-skills-container');
+      if (state.prioritySkills.length === 0) {
+        container.innerHTML = `<span class="text-xs italic" style="color: var(--text-muted)">No priority skills added yet.</span>`;
+        return;
+      }
+      container.innerHTML = state.prioritySkills.map((skill, idx) => `
+        <span class="clay-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-indigo-500/15 tone-indigo border border-indigo-400/25">
+          ${escapeHtml(skill)}
+          <button type="button" onclick="removePrioritySkill(${idx})" class="hover:text-rose-400 transition font-bold ml-0.5" aria-label="Remove ${escapeHtml(skill)}">&times;</button>
+        </span>
+      `).join('');
+    }
+
+    function addPrioritySkillFromInput() {
+      const input = document.getElementById('skill-input');
+      const val = input.value.trim();
+      if (!val) return;
+      if (!state.prioritySkills.some(s => s.toLowerCase() === val.toLowerCase())) {
+        state.prioritySkills.push(val);
+        renderPrioritySkills();
+      }
+      input.value = '';
+    }
+
+    function removePrioritySkill(index) {
+      state.prioritySkills.splice(index, 1);
+      renderPrioritySkills();
+    }
+
+    function syncWeights(changed) {
+      const sInput = document.getElementById('weight-skills');
+      const eInput = document.getElementById('weight-exp');
+      if (changed === 'skills') {
+        eInput.value = 100 - parseInt(sInput.value, 10);
+      } else {
+        sInput.value = 100 - parseInt(eInput.value, 10);
+      }
+      state.weights.skills = parseInt(sInput.value, 10);
+      state.weights.exp = parseInt(eInput.value, 10);
+      document.getElementById('weight-skills-val').textContent = `${state.weights.skills}%`;
+      document.getElementById('weight-exp-val').textContent = `${state.weights.exp}%`;
+      document.getElementById('weight-bar-skills').style.width = `${state.weights.skills}%`;
+      document.getElementById('weight-bar-exp').style.width = `${state.weights.exp}%`;
+    }
+
+    async function handleUploadedFiles(files) {
+      if (!files.length) return;
+      let addedCount = 0;
+
+      for (const file of files) {
+        const ext = file.name.split('.').pop().toLowerCase();
+        if (ext !== 'pdf' && ext !== 'txt') {
+          showToast(`Skipped "${file.name}" — only PDF and TXT supported.`, 'warning');
+          continue;
+        }
+
+        try {
+          let extractedText = '';
+          if (ext === 'pdf') {
+            extractedText = await extractTextFromPDF(file);
+          } else {
+            extractedText = await file.text();
+          }
+
+          if (!extractedText || extractedText.trim().length < 20) {
+            if (!state.backendAvailable) {
+              showToast(`Could not extract enough text from "${file.name}".`, 'warning');
+              continue;
+            }
+            extractedText = '[Pending server-side PyMuPDF extraction]';
+          }
+
+          const candidateName = inferCandidateName(extractedText, file.name);
+          state.resumes.push({
+            id: 'res_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            fileName: file.name,
+            candidateName,
+            text: extractedText.trim(),
+            sourceType: ext.toUpperCase(),
+            rawFile: file
+          });
+          addedCount++;
+        } catch (err) {
+          console.error('File parse error:', err);
+          showToast(`Failed to parse "${file.name}".`, 'error');
+        }
+      }
+
+      if (addedCount > 0) {
+        renderResumeList();
+        showToast(`Parsed ${addedCount} resume${addedCount > 1 ? 's' : ''} successfully.`, 'success');
+      }
+    }
+
+    async function extractTextFromPDF(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = '';
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const strings = content.items.map(item => item.str);
+        fullText += strings.join(' ') + '\n\n';
+      }
+      return fullText;
+    }
+
+    function inferCandidateName(text, fileName) {
+      const firstLine = (text.split('\n').find(l => l.trim().length > 2) || '').trim();
+      if (firstLine && firstLine.length <= 40 && /^[A-Za-z\s.'-]+$/.test(firstLine)) {
+        return firstLine
+          .toLowerCase()
+          .replace(/\b\w/g, c => c.toUpperCase());
+      }
+      return fileName.replace(/\.(pdf|txt)$/i, '').replace(/[_-]+/g, ' ').trim();
+    }
+
+    function loadSampleResumes() {
+      let added = 0;
+      SAMPLE_RESUMES.forEach(sample => {
+        if (!state.resumes.some(r => r.fileName === sample.fileName)) {
+          state.resumes.push({
+            id: 'res_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            fileName: sample.fileName,
+            candidateName: sample.candidateName,
+            text: sample.text,
+            sourceType: 'SAMPLE PDF',
+            rawFile: null
+          });
+          added++;
+        }
+      });
+      renderResumeList();
+      if (added > 0) {
+        showToast(`Loaded ${added} sample candidate resumes.`, 'success');
+      } else {
+        showToast('Sample resumes are already loaded.', 'info');
+      }
+    }
+
+    function removeResume(id) {
+      state.resumes = state.resumes.filter(r => r.id !== id);
+      renderResumeList();
+    }
+
+    function renderResumeList() {
+      const list = document.getElementById('resume-list');
+      const badge = document.getElementById('resume-count-badge');
+      badge.textContent = `${state.resumes.length} file${state.resumes.length === 1 ? '' : 's'}`;
+
+      if (state.resumes.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-8 text-xs" style="color: var(--text-muted)">
+            No resumes queued yet. Upload PDFs or load sample candidates above.
+          </div>`;
+        return;
+      }
+
+      list.innerHTML = state.resumes.map(res => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-2xl glass-subcard transition hover:border-indigo-400/35">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-400 border border-indigo-400/25 flex items-center justify-center shrink-0">
+              <i data-lucide="file-check-2" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <p class="text-xs font-bold truncate" style="color: var(--text-primary)">${escapeHtml(res.candidateName)}</p>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold bg-cyan-500/15 text-cyan-400">${escapeHtml(res.sourceType)}</span>
+              </div>
+              <p class="text-[11px] font-mono truncate" style="color: var(--text-muted)">${escapeHtml(res.fileName)} &bull; ${res.text.split(/\s+/).length} words</p>
+            </div>
+          </div>
+          <button type="button" onclick="removeResume('${res.id}')" class="p-1.5 rounded-xl hover:bg-rose-500/15 hover:text-rose-400 transition" style="color: var(--text-muted)" aria-label="Remove resume">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 6. STEP 2: SCREENING ORCHESTRATION (PYTHON BRIDGE + BROWSER FALLBACK)
+    // =========================================================================
+    function setPipelineStage(activeStage) {
+      [1, 2, 3, 4].forEach(num => {
+        const el = document.getElementById(`pipe-stage-${num}`);
+        if (!el) return;
+        if (num < activeStage) {
+          el.className = 'rounded-2xl p-3 text-center transition border border-emerald-400/35 bg-emerald-500/15';
+        } else if (num === activeStage) {
+          el.className = 'rounded-2xl p-3 text-center transition border border-indigo-400/50 bg-indigo-500/20 clay-pill';
+        } else {
+          el.className = 'glass-subcard rounded-2xl p-3 text-center transition opacity-60';
+        }
+      });
+    }
+
+    async function startScreening() {
+      state.jdTitle = document.getElementById('jd-title').value.trim() || 'Target Role';
+      state.jdText = document.getElementById('jd-text').value.trim();
+
+      if (!state.jdText) {
+        showToast('Please enter or load a Job Description first.', 'warning');
+        return;
+      }
+      if (state.resumes.length === 0) {
+        showToast('Please upload at least one resume or load sample resumes.', 'warning');
+        return;
+      }
+
+      goToStep(2);
+      state.results = [];
+      const pipelineStart = performance.now();
+
+      const liveList = document.getElementById('screening-live-list');
+      liveList.innerHTML = state.resumes.map(r => `
+        <div id="live-card-${r.id}" class="flex items-center justify-between p-3.5 rounded-2xl glass-subcard">
+          <div class="flex items-center gap-3">
+            <div class="w-7 h-7 rounded-full bg-slate-500/20 text-slate-400 flex items-center justify-center text-xs font-bold" id="live-icon-${r.id}">
+              <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+            </div>
+            <div>
+              <p class="text-xs font-bold" style="color: var(--text-primary)">${escapeHtml(r.candidateName)}</p>
+              <p class="text-[11px]" style="color: var(--text-secondary)" id="live-status-${r.id}">Queued for analysis...</p>
+            </div>
+          </div>
+          <span class="text-xs font-mono font-bold" style="color: var(--text-muted)" id="live-score-${r.id}">--</span>
+        </div>
+      `).join('');
+      lucide.createIcons();
+
+      // Re-check backend availability just before screening
+      await probeBackendHealth(false);
+
+      if (state.backendAvailable) {
+        try {
+          await runPythonBackendPipeline(pipelineStart);
+          return;
+        } catch (err) {
+          console.warn('Python backend screening failed, falling back to browser engine:', err);
+          showToast('Python backend error — switching seamlessly to Browser Fallback.', 'warning');
+          state.backendAvailable = false;
+          updateBackendStatusUI();
+        }
+      }
+
+      await runBrowserPipeline(pipelineStart);
+    }
+
+    async function runPythonBackendPipeline(pipelineStart) {
+      setPipelineStage(1);
+      updateProgress(15, 'Uploading & Parsing PDFs via PyMuPDF...', 'Routing resumes to FastAPI /api/screen endpoint');
+
+      const formData = new FormData();
+      formData.append('jd_title', state.jdTitle);
+      formData.append('jd_text', state.jdText);
+      formData.append('priority_skills', JSON.stringify(state.prioritySkills));
+      formData.append('weights', JSON.stringify(state.weights));
+      formData.append('use_local_nlp', String(state.localNlpMode));
+
+      const inlineResumes = [];
+      state.resumes.forEach(res => {
+        if (res.rawFile) {
+          formData.append('files', res.rawFile, res.fileName);
+        } else {
+          inlineResumes.push({
+            id: res.id,
+            fileName: res.fileName,
+            candidateName: res.candidateName,
+            text: res.text,
+            sourceType: res.sourceType
+          });
+        }
+      });
+      formData.append('text_resumes', JSON.stringify(inlineResumes));
+
+      setPipelineStage(2);
+      updateProgress(45, 'Running Python NLP TF-IDF & Skill Taxonomy...', 'Computing cosine similarity vectors with scikit-learn');
+
+      const baseUrl = getBackendBaseUrl();
+      if (!baseUrl) {
+        throw new Error('No backend URL configured');
+      }
+      const response = await fetch(`${baseUrl}/api/screen`, {
+        method: 'POST',
+        body: formData
+      });
+      if (!response.ok) {
+        throw new Error(`Backend HTTP ${response.status}`);
+      }
+
+      setPipelineStage(3);
+      updateProgress(78, 'Finalizing Semantic & Evidence Extraction...', 'Aggregating Python scores and highlights');
+      const payload = await response.json();
+
+      const backendResults = payload.results || [];
+      state.results = backendResults.map((item, idx) => {
+        const matchedOrigin = state.resumes.find(r => (item.id && r.id === item.id) || r.fileName === item.fileName);
+        const resolvedId = item.id || matchedOrigin?.id || `res_py_${Date.now()}_${idx}`;
+        return {
+          ...item,
+          id: resolvedId,
+          decision: 'Pending',
+          notes: ''
+        };
+      });
+
+      // Animate live status completion
+      state.resumes.forEach(r => {
+        const matched = state.results.find(res => res.id === r.id || res.fileName === r.fileName);
+        const iconEl = document.getElementById(`live-icon-${r.id}`);
+        const statusEl = document.getElementById(`live-status-${r.id}`);
+        const scoreEl = document.getElementById(`live-score-${r.id}`);
+        if (matched && iconEl && statusEl && scoreEl) {
+          iconEl.className = 'w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center';
+          iconEl.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i>`;
+          statusEl.textContent = `Completed • ${matched.matchedSkills.length} skills • ${matched.latencyMs || 0} ms`;
+          scoreEl.textContent = `${matched.overallScore}%`;
+          scoreEl.className = 'text-xs font-mono font-bold text-indigo-400';
+        }
+      });
+      lucide.createIcons();
+
+      setPipelineStage(4);
+      updateProgress(100, 'Screening complete!', 'Preparing Human Review Bento Dashboard...');
+      state.lastEngineUsed = payload.engineUsed || 'Python FastAPI + Scikit-learn NLP';
+      state.totalLatencyMs = Math.round(payload.totalLatencyMs || (performance.now() - pipelineStart));
+
+      state.results.sort((a, b) => b.overallScore - a.overallScore);
+      state.selectedId = state.results[0]?.id || null;
+      state.activeFilter = 'all';
+
+      await new Promise(r => setTimeout(r, 420));
+      renderDashboard();
+      goToStep(3);
+    }
+
+    async function runBrowserPipeline(pipelineStart) {
+      const total = state.resumes.length;
+      let usedGemini = false;
+
+      setPipelineStage(1);
+
+      for (let i = 0; i < total; i++) {
+        const res = state.resumes[i];
+        const statusEl = document.getElementById(`live-status-${res.id}`);
+        const iconEl = document.getElementById(`live-icon-${res.id}`);
+        const scoreEl = document.getElementById(`live-score-${res.id}`);
+
+        setPipelineStage(state.localNlpMode ? 2 : 3);
+        updateProgress(
+          Math.round(((i + 0.35) / total) * 90),
+          state.localNlpMode ? `Running Local NLP TF-IDF on ${res.candidateName}...` : `Analyzing ${res.candidateName} with Gemini AI...`,
+          `Comparing skills, experience, and role alignment (${i + 1}/${total})`
+        );
+
+        statusEl.textContent = state.localNlpMode ? 'Computing TF-IDF & skill matches...' : 'Running semantic AI evaluation...';
+        iconEl.className = 'w-7 h-7 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center';
+        iconEl.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i>`;
+        lucide.createIcons();
+
+        const t0 = performance.now();
+        let analysis = null;
+        if (!state.localNlpMode) {
+          try {
+            analysis = await analyzeWithGeminiAPI(res, state.jdTitle, state.jdText, state.prioritySkills, state.weights);
+            // Attach local TF-IDF similarity metric as supplementary signal
+            analysis.tfidfSimilarity = Number(computeCosineSimilarity(state.jdText, res.text).toFixed(4));
+            usedGemini = true;
+          } catch (err) {
+            console.warn('Gemini API unavailable, falling back to Local NLP:', err);
+            statusEl.textContent = 'AI API unavailable — using Local NLP fallback...';
+            analysis = analyzeWithLocalNLP(res, state.jdTitle, state.jdText, state.prioritySkills, state.weights);
+          }
+        } else {
+          await new Promise(r => setTimeout(r, 240));
+          analysis = analyzeWithLocalNLP(res, state.jdTitle, state.jdText, state.prioritySkills, state.weights);
+        }
+
+        const candLatency = Math.round(performance.now() - t0);
+        analysis.latencyMs = analysis.latencyMs || candLatency;
+
+        state.results.push({
+          ...res,
+          ...analysis,
+          decision: 'Pending',
+          notes: ''
+        });
+
+        iconEl.className = 'w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center';
+        iconEl.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i>`;
+        statusEl.textContent = `Completed • ${analysis.matchedSkills.length} skills matched • ${analysis.latencyMs} ms`;
+        scoreEl.textContent = `${analysis.overallScore}%`;
+        scoreEl.className = 'text-xs font-mono font-bold text-indigo-400';
+        lucide.createIcons();
+      }
+
+      setPipelineStage(4);
+      updateProgress(100, 'Screening complete!', 'Ranking candidates and highlighting evidence...');
+      state.lastEngineUsed = usedGemini ? 'Gemini AI API' : 'Fast Local NLP';
+      state.totalLatencyMs = Math.round(performance.now() - pipelineStart);
+
+      state.results.sort((a, b) => b.overallScore - a.overallScore);
+      state.selectedId = state.results[0]?.id || null;
+      state.activeFilter = 'all';
+
+      await new Promise(r => setTimeout(r, 420));
+      renderDashboard();
+      goToStep(3);
+    }
+
+    function updateProgress(percent, stageText, subtitleText) {
+      document.getElementById('screening-progress-bar').style.width = `${percent}%`;
+      document.getElementById('screening-percent').textContent = `${percent}%`;
+      document.getElementById('screening-stage-label').textContent = stageText;
+      document.getElementById('screening-status-subtitle').textContent = subtitleText;
+    }
+
+    // -------------------------------------------------------------------------
+    // GEMINI API SEMANTIC SCREENING (with exponential backoff)
+    // -------------------------------------------------------------------------
+    async function analyzeWithGeminiAPI(resume, jdTitle, jdText, prioritySkills, weights) {
+      const apiKey = state.sessionGeminiKey || "";
+      if (!apiKey) {
+        throw new Error('No browser Gemini API key provided');
+      }
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const systemPrompt = `You are an unbiased, expert technical recruiter and HR-Tech NLP engine.
+Evaluate the candidate's resume strictly against the provided Job Description and Priority Skills.
+Be fair, evidence-based, and concise. Return ONLY valid JSON matching the requested schema.`;
+
+      const userPrompt = `JOB TITLE: ${jdTitle}
+PRIORITY SKILLS: ${prioritySkills.join(', ') || 'Extract from JD'}
+SCORING WEIGHTS: Skills ${weights.skills}%, Experience & Role Fit ${weights.exp}%
+
+JOB DESCRIPTION:
+${jdText}
+
+CANDIDATE RESUME (${resume.candidateName}):
+${resume.text.slice(0, 8000)}
+
+Instructions:
+1. Compute integer scores (0-100) for skillsScore, experienceScore, roleAlignmentScore, and weighted overallScore.
+2. List matchedSkills (skills from JD/priority found in resume), missingSkills (required skills absent), and bonusSkills (valuable extra technical skills).
+3. Estimate yearsExperience (string, e.g., "3.5 yrs" or "1 yr").
+4. Write a concise 2-3 sentence executiveSummary for a human reviewer.
+5. List 2-3 keyExperiencePhrases (exact short phrases from the resume proving relevant impact) for visual highlighting.
+6. Provide 3 tailored interviewQuestions targeting the candidate's gaps or verifying key claims.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              overallScore: { type: 'INTEGER' },
+              skillsScore: { type: 'INTEGER' },
+              experienceScore: { type: 'INTEGER' },
+              roleAlignmentScore: { type: 'INTEGER' },
+              yearsExperience: { type: 'STRING' },
+              matchedSkills: { type: 'ARRAY', items: { type: 'STRING' } },
+              missingSkills: { type: 'ARRAY', items: { type: 'STRING' } },
+              bonusSkills: { type: 'ARRAY', items: { type: 'STRING' } },
+              executiveSummary: { type: 'STRING' },
+              keyExperiencePhrases: { type: 'ARRAY', items: { type: 'STRING' } },
+              interviewQuestions: { type: 'ARRAY', items: { type: 'STRING' } }
+            },
+            required: [
+              'overallScore', 'skillsScore', 'experienceScore', 'roleAlignmentScore',
+              'yearsExperience', 'matchedSkills', 'missingSkills', 'bonusSkills',
+              'executiveSummary', 'keyExperiencePhrases', 'interviewQuestions'
+            ]
+          }
+        }
+      };
+
+      const delays = [800, 1600];
+      let lastError = null;
+
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = await response.json();
+          const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawJson) throw new Error('Empty AI response');
+          const parsed = JSON.parse(rawJson);
+
+          parsed.overallScore = clamp(parsed.overallScore, 0, 100);
+          parsed.skillsScore = clamp(parsed.skillsScore, 0, 100);
+          parsed.experienceScore = clamp(parsed.experienceScore, 0, 100);
+          parsed.roleAlignmentScore = clamp(parsed.roleAlignmentScore, 0, 100);
+          return parsed;
+        } catch (err) {
+          lastError = err;
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          }
+        }
+      }
+      throw lastError;
+    }
+
+    // -------------------------------------------------------------------------
+    // DETERMINISTIC LOCAL NLP FALLBACK (TF-IDF Cosine + Skill Taxonomy + Regex)
+    // -------------------------------------------------------------------------
+    const KNOWN_TECH_SKILLS = [
+      'Python', 'JavaScript', 'TypeScript', 'React', 'Node.js', 'Next.js', 'Tailwind CSS',
+      'FastAPI', 'Django', 'Flask', 'PyTorch', 'TensorFlow', 'Scikit-learn', 'NLP', 'LLMs',
+      'RAG', 'HuggingFace', 'SQL', 'PostgreSQL', 'MongoDB', 'Redis', 'Docker', 'Kubernetes',
+      'AWS', 'GCP', 'Git', 'REST APIs', 'Power BI', 'Tableau', 'Pandas', 'NumPy', 'Excel',
+      'Statistics', 'Data Visualization', 'Figma', 'HTML', 'CSS', 'MLflow', 'Java', 'C++'
+    ];
+
+    function analyzeWithLocalNLP(resume, jdTitle, jdText, prioritySkills, weights) {
+      const t0 = performance.now();
+      const jdLower = (jdTitle + ' ' + jdText).toLowerCase();
+
+      const targetSkills = prioritySkills.length > 0
+        ? prioritySkills
+        : KNOWN_TECH_SKILLS.filter(s => jdLower.includes(s.toLowerCase()));
+
+      const matchedSkills = [];
+      const missingSkills = [];
+
+      targetSkills.forEach(skill => {
+        const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i');
+        if (regex.test(resume.text)) {
+          matchedSkills.push(skill);
+        } else {
+          missingSkills.push(skill);
+        }
+      });
+
+      const bonusSkills = KNOWN_TECH_SKILLS.filter(skill => {
+        const inTarget = targetSkills.some(t => t.toLowerCase() === skill.toLowerCase());
+        if (inTarget) return false;
+        const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i').test(resume.text);
+      }).slice(0, 6);
+
+      const skillsScore = targetSkills.length > 0
+        ? Math.round((matchedSkills.length / targetSkills.length) * 100)
+        : 65;
+
+      const expMatch = resume.text.match(/(\d+(?:\.\d+)?)\+?\s*(?:years?|yrs?)/i);
+      const yrs = expMatch ? parseFloat(expMatch[1]) : 1.0;
+      const yearsExperience = `${yrs} yr${yrs === 1 ? '' : 's'}`;
+      const experienceScore = clamp(Math.round(50 + Math.min(yrs, 5) * 10), 40, 98);
+
+      const sim = computeCosineSimilarity(jdText, resume.text);
+      const roleAlignmentScore = clamp(Math.round(sim * 165), 35, 96);
+
+      const expCombined = (experienceScore * 0.5) + (roleAlignmentScore * 0.5);
+      const overallScore = clamp(
+        Math.round((skillsScore * (weights.skills / 100)) + (expCombined * (weights.exp / 100))),
+        15,
+        99
+      );
+
+      const lines = resume.text.split(/\n+/).map(l => l.trim()).filter(l => l.length > 25 && /\d+%|\d+k|\d+M|improved|built|architected|developed/i.test(l));
+      const keyExperiencePhrases = lines.slice(0, 3).map(l => l.replace(/^[-•*]\s*/, '').slice(0, 90));
+
+      const executiveSummary = `${resume.candidateName} demonstrates ${yearsExperience} of relevant experience and matches ${matchedSkills.length} of ${targetSkills.length} priority skills for ${jdTitle}. ${
+        missingSkills.length > 0
+          ? `Key areas to probe during human review include ${missingSkills.slice(0, 3).join(', ')}.`
+          : 'Strong technical alignment across all core requirements.'
+      }`;
+
+      const interviewQuestions = [
+        missingSkills[0]
+          ? `Your resume doesn't mention ${missingSkills[0]}. Have you worked with it or a similar tool in production?`
+          : `Walk us through the most complex ${matchedSkills[0] || 'technical'} system you've architected.`,
+        `Can you quantify the impact of your recent project work and how you measured success?`,
+        missingSkills[1]
+          ? `How would you approach ramping up on ${missingSkills[1]} within your first 30 days?`
+          : `How do you handle debugging, testing, and code reviews in fast-paced teams?`
+      ];
+
+      return {
+        overallScore,
+        skillsScore,
+        experienceScore,
+        roleAlignmentScore,
+        yearsExperience,
+        matchedSkills,
+        missingSkills,
+        bonusSkills,
+        executiveSummary,
+        keyExperiencePhrases,
+        interviewQuestions,
+        tfidfSimilarity: Number(sim.toFixed(4)),
+        latencyMs: Math.max(1, Math.round(performance.now() - t0))
+      };
+    }
+
+    function computeCosineSimilarity(textA, textB) {
+      const stopWords = new Set(['the','and','for','with','that','this','from','are','was','were','have','has','will','your','our','using','into','over','about']);
+      const tokenize = (txt) => txt.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !stopWords.has(w));
+      const freq = (tokens) => {
+        const map = {};
+        tokens.forEach(t => map[t] = (map[t] || 0) + 1);
+        return map;
+      };
+      const fA = freq(tokenize(textA));
+      const fB = freq(tokenize(textB));
+      const allKeys = new Set([...Object.keys(fA), ...Object.keys(fB)]);
+      let dot = 0, magA = 0, magB = 0;
+      allKeys.forEach(k => {
+        const a = fA[k] || 0;
+        const b = fB[k] || 0;
+        dot += a * b;
+        magA += a * a;
+        magB += b * b;
+      });
+      if (magA === 0 || magB === 0) return 0;
+      return dot / (Math.sqrt(magA) * Math.sqrt(magB));
+    }
+
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, Number(val) || 0));
+    }
+
+    // =========================================================================
+    // 7. STEP 3: HUMAN REVIEW DASHBOARD & INTERACTIVE DATA VIZ
+    // =========================================================================
+    function renderDashboard() {
+      document.getElementById('review-role-subtitle').textContent = `Target Role: ${state.jdTitle}`;
+      document.getElementById('review-engine-pill').textContent = state.lastEngineUsed;
+      document.getElementById('review-latency-pill').textContent = `${state.totalLatencyMs} ms total`;
+      updateKPIs();
+      renderLeaderboard();
+      renderInspector();
+    }
+
+    function updateKPIs() {
+      const total = state.results.length;
+      const topScore = total ? Math.max(...state.results.map(r => r.overallScore)) : 0;
+      const shortlisted = state.results.filter(r => r.decision === 'Shortlisted').length;
+      const avgSkills = total ? Math.round(state.results.reduce((acc, r) => acc + r.skillsScore, 0) / total) : 0;
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-top-score').textContent = `${topScore}%`;
+      document.getElementById('kpi-shortlisted').textContent = shortlisted;
+      document.getElementById('kpi-avg-skills').textContent = `${avgSkills}%`;
+    }
+
+    function setFilter(filterVal) {
+      state.activeFilter = filterVal;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === filterVal;
+        btn.className = active
+          ? 'filter-btn clay-pill px-3 py-1 rounded-xl text-xs font-semibold bg-indigo-600 text-white'
+          : 'filter-btn clay-pill px-3 py-1 rounded-xl text-xs font-medium glass-subcard';
+        btn.style.color = active ? '#ffffff' : 'var(--text-secondary)';
+      });
+      renderLeaderboard();
+    }
+
+    function renderLeaderboard() {
+      const list = document.getElementById('leaderboard-list');
+      const filtered = state.activeFilter === 'all'
+        ? state.results
+        : state.results.filter(r => r.decision === state.activeFilter);
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="p-8 text-center text-xs" style="color: var(--text-muted)">No candidates match this filter.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map((cand, idx) => {
+        const isSelected = cand.id === state.selectedId;
+        const scoreColor = cand.overallScore >= 80
+          ? 'tone-emerald bg-emerald-500/15 border-emerald-400/30'
+          : cand.overallScore >= 60
+          ? 'tone-indigo bg-indigo-500/15 border-indigo-400/30'
+          : 'tone-amber bg-amber-500/15 border-amber-400/30';
+
+        const decisionBadge = getDecisionBadge(cand.decision);
+
+        return `
+          <div role="button" tabindex="0" onclick="selectCandidate('${cand.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCandidate('${cand.id}');}"
+               class="p-4 cursor-pointer transition border-l-4 reveal-item ${isSelected ? 'bg-indigo-500/12 border-l-indigo-500' : 'row-hover border-l-transparent'}"
+               style="--reveal-delay: ${idx * 45}ms; border-bottom-color: var(--border-glass);">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[11px] font-mono font-bold" style="color: var(--text-muted)">#${idx + 1}</span>
+                  <h4 class="text-sm font-bold truncate" style="color: var(--text-primary)">${escapeHtml(cand.candidateName)}</h4>
+                  ${decisionBadge}
+                </div>
+                <p class="text-[11px] font-mono mt-1 truncate" style="color: var(--text-secondary)">
+                  ${escapeHtml(cand.yearsExperience)} exp &bull; ${cand.matchedSkills.length} matched skills
+                </p>
+              </div>
+              <div class="px-2.5 py-1 rounded-xl border text-xs font-mono font-extrabold shrink-0 clay-kpi-badge ${scoreColor}">
+                ${cand.overallScore}%
+              </div>
+            </div>
+
+            <!-- Mini Breakdown Bars -->
+            <div class="grid grid-cols-3 gap-2.5 mt-3">
+              ${miniBar('Skills', cand.skillsScore, 'from-emerald-500 to-teal-400')}
+              ${miniBar('Experience', cand.experienceScore, 'from-indigo-500 to-blue-400')}
+              ${miniBar('Alignment', cand.roleAlignmentScore, 'from-violet-500 to-fuchsia-400')}
+            </div>
+          </div>
+        `;
+      }).join('');
+      observeRevealElements(list);
+    }
+
+    function miniBar(label, score, gradientClass) {
+      return `
+        <div>
+          <div class="flex justify-between text-[10px] font-medium mb-1">
+            <span style="color: var(--text-muted)">${label}</span>
+            <span class="font-mono font-semibold" style="color: var(--text-primary)">${score}%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full overflow-hidden glass-subcard">
+            <div class="h-full bg-gradient-to-r ${gradientClass} rounded-full" style="width: ${score}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getDecisionBadge(decision) {
+      if (decision === 'Shortlisted') return `<span class="clay-pill px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 tone-emerald border border-emerald-400/30">Shortlisted</span>`;
+      if (decision === 'Hold') return `<span class="clay-pill px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 tone-amber border border-amber-400/30">Hold</span>`;
+      if (decision === 'Rejected') return `<span class="clay-pill px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 tone-rose border border-rose-400/30">Rejected</span>`;
+      return '';
+    }
+
+    function selectCandidate(id) {
+      state.selectedId = id;
+      renderLeaderboard();
+      renderInspector();
+    }
+
+    function setDecision(id, decision) {
+      const cand = state.results.find(r => r.id === id);
+      if (!cand) return;
+      cand.decision = decision;
+      updateKPIs();
+      renderLeaderboard();
+      renderInspector();
+      showToast(`Marked ${cand.candidateName} as ${decision}.`, decision === 'Shortlisted' ? 'success' : 'info');
+    }
+
+    function updateRecruiterNotes(id, value) {
+      const cand = state.results.find(r => r.id === id);
+      if (cand) cand.notes = value;
+    }
+
+    function toggleHighlights() {
+      state.showHighlights = !state.showHighlights;
+      renderInspector();
+    }
+
+    function scrollToSkillHighlight(skill) {
+      if (!state.showHighlights) {
+        state.showHighlights = true;
+        renderInspector();
+      }
+      const viewer = document.getElementById('resume-highlight-viewer');
+      if (!viewer) return;
+
+      const targets = Array.from(viewer.querySelectorAll('.hl-skill'));
+      const lower = skill.toLowerCase();
+      const matchEl = targets.find(el => el.dataset.skill === lower || el.textContent.trim().toLowerCase() === lower);
+
+      if (!matchEl) {
+        showToast(`"${skill}" was matched semantically in the candidate's profile.`, 'info');
+        return;
+      }
+
+      // Clear previous pulse
+      viewer.querySelectorAll('.hl-pulse').forEach(el => el.classList.remove('hl-pulse'));
+
+      // Smoothly scroll inside the glassmorphic viewer container
+      const viewerRect = viewer.getBoundingClientRect();
+      const targetRect = matchEl.getBoundingClientRect();
+      const offsetTop = targetRect.top - viewerRect.top + viewer.scrollTop - (viewer.clientHeight / 2) + (targetRect.height / 2);
+
+      viewer.scrollTo({
+        top: Math.max(0, offsetTop),
+        behavior: REDUCED_MOTION_QUERY.matches ? 'auto' : 'smooth'
+      });
+
+      requestAnimationFrame(() => {
+        matchEl.classList.add('hl-pulse');
+      });
+    }
+
+    function animateGaugeAndCountUp(targetScore) {
+      const arc = document.getElementById('radial-gauge-arc');
+      const numEl = document.getElementById('radial-gauge-number');
+      const bars = document.querySelectorAll('.inspector-bar-fill');
+      if (!arc || !numEl) return;
+
+      const radius = 42;
+      const circumference = 2 * Math.PI * radius;
+      const targetOffset = circumference * (1 - targetScore / 100);
+
+      if (REDUCED_MOTION_QUERY.matches) {
+        arc.style.strokeDashoffset = String(targetOffset);
+        numEl.textContent = `${targetScore}%`;
+        bars.forEach(b => b.style.width = `${b.dataset.target}%`);
+        return;
+      }
+
+      arc.style.strokeDashoffset = String(circumference);
+      bars.forEach(b => b.style.width = '0%');
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          arc.style.strokeDashoffset = String(targetOffset);
+          bars.forEach(b => b.style.width = `${b.dataset.target}%`);
+        });
+      });
+
+      const duration = 680;
+      const startTime = performance.now();
+      const tick = (now) => {
+        const progress = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        numEl.textContent = `${Math.round(eased * targetScore)}%`;
+        if (progress < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    function renderInspector() {
+      const container = document.getElementById('candidate-inspector');
+      const cand = state.results.find(r => r.id === state.selectedId);
+
+      if (!cand) {
+        container.innerHTML = `<div class="glass-panel rounded-3xl py-16 text-center text-sm" style="color: var(--text-muted)">Select a candidate from the leaderboard to inspect details.</div>`;
+        return;
+      }
+
+      const highlightedResumeHTML = buildHighlightedResume(cand.text, cand.matchedSkills, cand.keyExperiencePhrases, state.showHighlights);
+      const radius = 42;
+      const circumference = (2 * Math.PI * radius).toFixed(2);
+      const strokeColor = cand.overallScore >= 80 ? '#34D399' : cand.overallScore >= 60 ? '#818CF8' : '#FBBF24';
+
+      container.innerHTML = `
+        <!-- Bento Card A: Candidate Header, Radial Gauge & Decision Pills -->
+        <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight" style="color: var(--text-primary)">${escapeHtml(cand.candidateName)}</h3>
+                ${getDecisionBadge(cand.decision)}
+              </div>
+              <p class="text-xs font-mono" style="color: var(--text-secondary)">
+                ${escapeHtml(cand.fileName)} &bull; Exp: <span class="font-bold" style="color: var(--text-primary)">${escapeHtml(cand.yearsExperience)}</span>
+                ${cand.latencyMs ? ` &bull; ${cand.latencyMs} ms` : ''}
+              </p>
+            </div>
+
+            <!-- Claymorphic Human-in-the-Loop Decision Pills -->
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="setDecision('${cand.id}', 'Shortlisted')" class="clay-pill px-3.5 py-1.5 rounded-2xl text-xs font-bold border transition ${cand.decision === 'Shortlisted' ? 'bg-emerald-600 text-white border-emerald-400/50' : 'glass-subcard tone-emerald border-emerald-400/25 hover:bg-emerald-500/15'}">
+                Shortlist
+              </button>
+              <button type="button" onclick="setDecision('${cand.id}', 'Hold')" class="clay-pill px-3.5 py-1.5 rounded-2xl text-xs font-bold border transition ${cand.decision === 'Hold' ? 'bg-amber-500 text-slate-950 border-amber-300/60' : 'glass-subcard tone-amber border-amber-400/25 hover:bg-amber-500/15'}">
+                Hold
+              </button>
+              <button type="button" onclick="setDecision('${cand.id}', 'Rejected')" class="clay-pill px-3.5 py-1.5 rounded-2xl text-xs font-bold border transition ${cand.decision === 'Rejected' ? 'bg-rose-600 text-white border-rose-400/50' : 'glass-subcard tone-rose border-rose-400/25 hover:bg-rose-500/15'}">
+                Reject
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Data Viz: Radial Gauge + Horizontal Breakdown Bars -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center glass-subcard rounded-2xl p-4">
+            <div class="sm:col-span-4 flex items-center justify-center">
+              <div class="relative w-28 h-28 flex items-center justify-center">
+                <svg class="w-28 h-28 -rotate-90" viewBox="0 0 100 100" aria-label="Overall match score gauge">
+                  <circle cx="50" cy="50" r="${radius}" fill="none" stroke="currentColor" stroke-width="8" class="opacity-15" style="color: var(--text-secondary)" />
+                  <circle id="radial-gauge-arc" cx="50" cy="50" r="${radius}" fill="none" stroke="${strokeColor}" stroke-width="8" stroke-linecap="round"
+                    stroke-dasharray="${circumference}" stroke-dashoffset="${circumference}" class="radial-gauge-arc" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="radial-gauge-number" class="text-xl font-extrabold font-mono" style="color: var(--text-primary)">0%</span>
+                  <span class="text-[10px] font-semibold uppercase tracking-wider" style="color: var(--text-muted)">Match</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sm:col-span-8 space-y-3">
+              ${inspectorBar('Skills Match', cand.skillsScore, 'from-emerald-500 to-cyan-400')}
+              ${inspectorBar('Experience Depth', cand.experienceScore, 'from-indigo-500 to-blue-400')}
+              ${inspectorBar('Role Alignment', cand.roleAlignmentScore, 'from-violet-500 to-fuchsia-400')}
+              ${cand.tfidfSimilarity !== undefined ? `
+                <div class="flex items-center justify-between pt-1 text-[11px] font-mono" style="color: var(--text-muted)">
+                  <span>TF-IDF Cosine Similarity</span>
+                  <span style="color: var(--accent-cyan)">${cand.tfidfSimilarity}</span>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- AI Executive Summary -->
+          <div class="glass-subcard rounded-2xl p-4">
+            <div class="flex items-center gap-2 text-xs font-bold mb-1.5" style="color: var(--accent-indigo)">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>AI Executive Summary for Human Review</span>
+            </div>
+            <p class="text-sm leading-relaxed" style="color: var(--text-primary)">${escapeHtml(cand.executiveSummary)}</p>
+          </div>
+        </div>
+
+        <!-- Bento Card B: Skill Alignment Matrix (Interactive Claymorphic Chips) -->
+        <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Skill Alignment Matrix</h4>
+            <span class="text-[11px] font-mono" style="color: var(--accent-cyan)">Click any matched skill to jump to resume evidence ↓</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <!-- Matched -->
+            <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-400/25">
+              <p class="text-[11px] font-bold text-emerald-400 mb-2">Matched Skills (${cand.matchedSkills.length})</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${cand.matchedSkills.length
+                  ? cand.matchedSkills.map(s => `
+                    <button type="button" onclick="scrollToSkillHighlight('${escapeAttr(s)}')"
+                      class="clay-chip clay-chip-interactive px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-emerald-500/20 tone-emerald border border-emerald-400/35 cursor-pointer"
+                      title="Jump to '${escapeHtml(s)}' in resume">
+                      ${escapeHtml(s)}
+                    </button>
+                  `).join('')
+                  : '<span class="text-xs" style="color: var(--text-muted)">None</span>'}
+              </div>
+            </div>
+
+            <!-- Missing -->
+            <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/25">
+              <p class="text-[11px] font-bold text-amber-400 mb-2">Gaps / Missing (${cand.missingSkills.length})</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${cand.missingSkills.length
+                  ? cand.missingSkills.map(s => `<span class="clay-chip px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-amber-500/20 tone-amber border border-amber-400/30">${escapeHtml(s)}</span>`).join('')
+                  : '<span class="text-xs text-emerald-400 font-semibold">No major gaps!</span>'}
+              </div>
+            </div>
+
+            <!-- Bonus -->
+            <div class="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-400/25">
+              <p class="text-[11px] font-bold text-indigo-400 mb-2">Bonus Skills (${cand.bonusSkills.length})</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${cand.bonusSkills.length
+                  ? cand.bonusSkills.map(s => `<span class="clay-chip px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-indigo-500/20 tone-indigo border border-indigo-400/30">${escapeHtml(s)}</span>`).join('')
+                  : '<span class="text-xs" style="color: var(--text-muted)">None detected</span>'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bento Card C: Glassmorphic Resume Highlight Viewer -->
+        <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <h4 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Highlighted Resume Viewer</h4>
+              <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400 bg-emerald-500/15 border border-emerald-400/25 px-2 py-0.5 rounded-lg">Green = Skill</span>
+              <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-indigo-400 bg-indigo-500/15 border border-indigo-400/25 px-2 py-0.5 rounded-lg">Blue = Impact</span>
+            </div>
+            <button type="button" onclick="toggleHighlights()" class="text-xs font-semibold px-3 py-1 rounded-xl glass-subcard clay-pill" style="color: var(--accent-indigo)">
+              ${state.showHighlights ? 'Hide Highlights' : 'Show Highlights'}
+            </button>
+          </div>
+          <div id="resume-highlight-viewer" tabindex="0" aria-label="Highlighted candidate resume text"
+               class="glass-viewer p-4 sm:p-5 rounded-2xl max-h-[290px] overflow-y-auto text-xs leading-relaxed whitespace-pre-wrap font-mono" style="color: var(--text-primary)">${highlightedResumeHTML}</div>
+        </div>
+
+        <!-- Bento Card D: Tailored Interview Questions & Recruiter Notes -->
+        <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-5">
+          <div class="space-y-2.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Suggested Interview Questions</h4>
+            <ul class="space-y-2">
+              ${(cand.interviewQuestions || []).map((q, i) => `
+                <li class="flex items-start gap-3 text-xs glass-subcard p-3.5 rounded-2xl">
+                  <span class="w-6 h-6 rounded-xl bg-indigo-500/20 text-indigo-400 border border-indigo-400/25 font-mono font-bold flex items-center justify-center shrink-0 text-[10px] clay-pill">Q${i + 1}</span>
+                  <span class="leading-relaxed" style="color: var(--text-primary)">${escapeHtml(q)}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="recruiter-notes-input" class="block text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Recruiter Notes</label>
+            <textarea id="recruiter-notes-input" rows="2" oninput="updateRecruiterNotes('${cand.id}', this.value)" placeholder="Add human review notes before exporting..." class="w-full px-3.5 py-2.5 rounded-2xl text-xs glass-input">${escapeHtml(cand.notes)}</textarea>
+          </div>
+        </div>
+      `;
+
+      lucide.createIcons();
+      animateGaugeAndCountUp(cand.overallScore);
+    }
+
+    function inspectorBar(label, score, gradientClass) {
+      return `
+        <div>
+          <div class="flex justify-between text-xs font-semibold mb-1">
+            <span style="color: var(--text-secondary)">${label}</span>
+            <span class="font-mono font-bold" style="color: var(--text-primary)">${score}%</span>
+          </div>
+          <div class="w-full h-2 rounded-full overflow-hidden glass-subcard">
+            <div class="inspector-bar-fill bar-fill-anim h-full bg-gradient-to-r ${gradientClass} rounded-full" data-target="${score}" style="width: 0%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    function buildHighlightedResume(rawText, matchedSkills, keyPhrases, enabled) {
+      let html = escapeHtml(rawText);
+      if (!enabled) return html;
+
+      (keyPhrases || []).forEach(phrase => {
+        const clean = phrase.trim();
+        if (clean.length < 12) return;
+        const escapedPhrase = escapeHtml(clean).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        try {
+          html = html.replace(new RegExp(escapedPhrase, 'gi'), match => `<span class="hl-exp">${match}</span>`);
+        } catch (e) {}
+      });
+
+      const sortedSkills = [...(matchedSkills || [])].sort((a, b) => b.length - a.length);
+      sortedSkills.forEach(skill => {
+        const escapedSkill = escapeHtml(skill).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        try {
+          const regex = new RegExp(`(?![^<]*>)(^|[^a-zA-Z0-9])(${escapedSkill})(?=[^a-zA-Z0-9]|$)`, 'gi');
+          html = html.replace(regex, (full, prefix, matchedWord) => {
+            return `${prefix}<span class="hl-skill" data-skill="${escapeHtml(skill.toLowerCase())}">${matchedWord}</span>`;
+          });
+        } catch (e) {}
+      });
+
+      return html;
+    }
+
+    // =========================================================================
+    // 8. CSV EXPORT
+    // =========================================================================
+    function exportShortlistCSV() {
+      if (!state.results.length) {
+        showToast('No screening results to export.', 'warning');
+        return;
+      }
+
+      const headers = [
+        'Rank', 'Candidate Name', 'Decision', 'Overall Score (%)',
+        'Skills Score (%)', 'Experience Score (%)', 'Role Alignment (%)',
+        'Experience', 'Matched Skills', 'Missing Skills', 'Recruiter Notes'
+      ];
+
+      const rows = state.results.map((r, idx) => [
+        idx + 1,
+        r.candidateName,
+        r.decision,
+        r.overallScore,
+        r.skillsScore,
+        r.experienceScore,
+        r.roleAlignmentScore,
+        r.yearsExperience,
+        r.matchedSkills.join('; '),
+        r.missingSkills.join('; '),
+        (r.notes || '').replace(/\n/g, ' ')
+      ]);
+
+      const csvContent = [headers, ...rows]
+        .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `TalentLens_Screening_${state.jdTitle.replace(/[^a-z0-9]/gi, '_')}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast('Shortlist CSV report downloaded!', 'success');
+    }
+  </script>
+</body>
+</html>
