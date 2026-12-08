@@ -215,6 +215,90 @@
       --pill-sec-fg: #F9A8D4;
     }
 
+    /* Palette 5: Solar Amber */
+    :root[data-palette="amber"] {
+      --accent-primary: #D97706;
+      --accent-secondary: #4338CA;
+      --accent-rgb: 217, 119, 6;
+      --accent-sec-rgb: 67, 56, 202;
+      --pill-primary-bg: rgba(217, 119, 6, 0.12);
+      --pill-primary-fg: #92400E;
+      --pill-primary-bd: rgba(217, 119, 6, 0.30);
+      --pill-sec-bg: rgba(67, 56, 202, 0.10);
+      --pill-sec-fg: #3730A3;
+      --pill-sec-bd: rgba(67, 56, 202, 0.26);
+    }
+    :root[data-theme="dark"][data-palette="amber"] {
+      --accent-primary: #F59E0B;
+      --accent-secondary: #818CF8;
+      --pill-primary-fg: #FCD34D;
+      --pill-sec-fg: #A5B4FC;
+    }
+
+    /* Palette 6: Crimson Rose */
+    :root[data-palette="rose"] {
+      --accent-primary: #E11D48;
+      --accent-secondary: #9333EA;
+      --accent-rgb: 225, 29, 72;
+      --accent-sec-rgb: 147, 51, 234;
+      --pill-primary-bg: rgba(225, 29, 72, 0.11);
+      --pill-primary-fg: #9F1239;
+      --pill-primary-bd: rgba(225, 29, 72, 0.28);
+      --pill-sec-bg: rgba(147, 51, 234, 0.10);
+      --pill-sec-fg: #6B21A8;
+      --pill-sec-bd: rgba(147, 51, 234, 0.26);
+    }
+    :root[data-theme="dark"][data-palette="rose"] {
+      --accent-primary: #FB7185;
+      --accent-secondary: #C084FC;
+      --pill-primary-fg: #FDA4AF;
+      --pill-sec-fg: #D8B4FE;
+    }
+
+    /* Palette 7: Nordic Ocean */
+    :root[data-palette="ocean"] {
+      --accent-primary: #0D9488;
+      --accent-secondary: #0369A1;
+      --accent-rgb: 13, 148, 136;
+      --accent-sec-rgb: 3, 105, 161;
+      --pill-primary-bg: rgba(13, 148, 136, 0.12);
+      --pill-primary-fg: #115E59;
+      --pill-primary-bd: rgba(13, 148, 136, 0.28);
+      --pill-sec-bg: rgba(3, 105, 161, 0.10);
+      --pill-sec-fg: #075985;
+      --pill-sec-bd: rgba(3, 105, 161, 0.26);
+    }
+    :root[data-theme="dark"][data-palette="ocean"] {
+      --accent-primary: #2DD4BF;
+      --accent-secondary: #38BDF8;
+      --pill-primary-fg: #5EEAD4;
+      --pill-sec-fg: #7DD3FC;
+    }
+
+    /* Palette 8: Monochrome Obsidian */
+    :root[data-palette="obsidian"] {
+      --accent-primary: #1F2937;
+      --accent-secondary: #4B5563;
+      --accent-rgb: 31, 41, 55;
+      --accent-sec-rgb: 75, 85, 99;
+      --pill-primary-bg: rgba(31, 41, 55, 0.10);
+      --pill-primary-fg: #111827;
+      --pill-primary-bd: rgba(31, 41, 55, 0.25);
+      --pill-sec-bg: rgba(75, 85, 99, 0.10);
+      --pill-sec-fg: #374151;
+      --pill-sec-bd: rgba(75, 85, 99, 0.24);
+    }
+    :root[data-theme="dark"][data-palette="obsidian"] {
+      --accent-primary: #E5E7EB;
+      --accent-secondary: #9CA3AF;
+      --accent-rgb: 229, 231, 235;
+      --accent-sec-rgb: 156, 163, 175;
+      --pill-primary-bg: rgba(229, 231, 235, 0.14);
+      --pill-primary-fg: #F9FAFB;
+      --pill-primary-bd: rgba(229, 231, 235, 0.30);
+      --pill-sec-fg: #D1D5DB;
+    }
+
     /* =====================================================================
        2. BASE TYPOGRAPHY & SCROLLBARS
        ===================================================================== */
@@ -698,24 +782,34 @@
       <!-- 2. Interactive Background Theme -->
       <div class="space-y-2">
         <span class="block text-[11px] font-mono font-semibold uppercase tracking-wider" style="color: var(--text-secondary)">Interactive Background Theme</span>
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
           <button type="button" data-bg-opt="parallax" onclick="setBgTheme('parallax')"
-                  class="bg-opt-btn text-left p-3 rounded-xl border transition cursor-pointer space-y-0.5">
-            <p class="text-xs font-bold" style="color: var(--text-primary)">Kinetic Parallax + Wiggle</p>
-            <p class="text-[10px]" style="color: var(--text-muted)">3-layer cursor depth &amp; card sway</p>
+                  class="bg-opt-btn text-left p-2.5 rounded-xl border transition cursor-pointer space-y-0.5">
+            <p class="text-xs font-bold" style="color: var(--text-primary)">Kinetic Parallax</p>
+            <p class="text-[10px]" style="color: var(--text-muted)">3-layer depth &amp; card sway</p>
           </button>
           <button type="button" data-bg-opt="ripple" onclick="setBgTheme('ripple')"
-                  class="bg-opt-btn text-left p-3 rounded-xl border transition cursor-pointer space-y-0.5">
+                  class="bg-opt-btn text-left p-2.5 rounded-xl border transition cursor-pointer space-y-0.5">
             <p class="text-xs font-bold" style="color: var(--text-primary)">Ripple Dot-Matrix</p>
-            <p class="text-[10px]" style="color: var(--text-muted)">Spring dot field &amp; click waves</p>
+            <p class="text-[10px]" style="color: var(--text-muted)">Spring dots &amp; click waves</p>
+          </button>
+          <button type="button" data-bg-opt="constellation" onclick="setBgTheme('constellation')"
+                  class="bg-opt-btn text-left p-2.5 rounded-xl border transition cursor-pointer space-y-0.5">
+            <p class="text-xs font-bold" style="color: var(--text-primary)">Neural Constellation</p>
+            <p class="text-[10px]" style="color: var(--text-muted)">Cursor-linked network mesh</p>
+          </button>
+          <button type="button" data-bg-opt="topo" onclick="setBgTheme('topo')"
+                  class="bg-opt-btn text-left p-2.5 rounded-xl border transition cursor-pointer space-y-0.5">
+            <p class="text-xs font-bold" style="color: var(--text-primary)">Topographic Wave</p>
+            <p class="text-[10px]" style="color: var(--text-muted)">Flowing contour ribbons</p>
           </button>
           <button type="button" data-bg-opt="aurora" onclick="setBgTheme('aurora')"
-                  class="bg-opt-btn text-left p-3 rounded-xl border transition cursor-pointer space-y-0.5">
+                  class="bg-opt-btn text-left p-2.5 rounded-xl border transition cursor-pointer space-y-0.5">
             <p class="text-xs font-bold" style="color: var(--text-primary)">Liquid Mesh Orbs</p>
-            <p class="text-[10px]" style="color: var(--text-muted)">Soft mouse-following gradient blobs</p>
+            <p class="text-[10px]" style="color: var(--text-muted)">Soft mouse-following blobs</p>
           </button>
           <button type="button" data-bg-opt="static" onclick="setBgTheme('static')"
-                  class="bg-opt-btn text-left p-3 rounded-xl border transition cursor-pointer space-y-0.5">
+                  class="bg-opt-btn text-left p-2.5 rounded-xl border transition cursor-pointer space-y-0.5">
             <p class="text-xs font-bold" style="color: var(--text-primary)">Minimal Static</p>
             <p class="text-[10px]" style="color: var(--text-muted)">Zero background motion</p>
           </button>
@@ -724,7 +818,7 @@
 
       <!-- 3. Accent Palette -->
       <div class="space-y-2">
-        <span class="block text-[11px] font-mono font-semibold uppercase tracking-wider" style="color: var(--text-secondary)">Accent Palette</span>
+        <span class="block text-[11px] font-mono font-semibold uppercase tracking-wider" style="color: var(--text-secondary)">Accent Palette (8 Themes)</span>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <button type="button" data-pal-opt="vermilion" onclick="setPalette('vermilion')" class="pal-opt-btn flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer">
             <span class="w-3 h-3 rounded-full shrink-0" style="background: #FF4D1C;"></span>
@@ -741,6 +835,22 @@
           <button type="button" data-pal-opt="violet" onclick="setPalette('violet')" class="pal-opt-btn flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer">
             <span class="w-3 h-3 rounded-full shrink-0" style="background: #7C3AED;"></span>
             <span>Violet</span>
+          </button>
+          <button type="button" data-pal-opt="amber" onclick="setPalette('amber')" class="pal-opt-btn flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background: #D97706;"></span>
+            <span>Amber</span>
+          </button>
+          <button type="button" data-pal-opt="rose" onclick="setPalette('rose')" class="pal-opt-btn flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background: #E11D48;"></span>
+            <span>Rose</span>
+          </button>
+          <button type="button" data-pal-opt="ocean" onclick="setPalette('ocean')" class="pal-opt-btn flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background: #0D9488;"></span>
+            <span>Ocean</span>
+          </button>
+          <button type="button" data-pal-opt="obsidian" onclick="setPalette('obsidian')" class="pal-opt-btn flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background: #374151;"></span>
+            <span>Monochrome</span>
           </button>
         </div>
       </div>
@@ -803,6 +913,52 @@
             <input type="checkbox" id="setting-show-gaps" checked onchange="setShowGaps(this.checked)" class="sr-only peer" />
             <div class="w-10 h-5 bg-slate-400/30 border border-slate-400/40 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[var(--accent-primary)]"></div>
           </label>
+        </div>
+
+        <!-- 5. Modular Feature Controls (Turn Extra Features On / Off) -->
+        <div class="space-y-2.5 pt-2 border-t" style="border-color: var(--border-hairline);">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-mono font-semibold uppercase tracking-wider" style="color: var(--text-secondary)">Studio Modules &amp; Extra Features</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="applyFeaturePreset('minimal')" class="px-2.5 py-1 rounded-lg text-[10px] font-mono font-semibold studio-subcard hover:border-[var(--accent-primary)] transition cursor-pointer" style="color: var(--text-secondary)">
+                Core Only
+              </button>
+              <button type="button" onclick="applyFeaturePreset('full')" class="px-2.5 py-1 rounded-lg text-[10px] font-mono font-semibold pill-primary transition cursor-pointer">
+                Full Studio
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <label class="flex items-center justify-between gap-2 studio-subcard rounded-xl p-2.5 cursor-pointer">
+              <span class="font-medium" style="color: var(--text-primary)">Live Weight Simulator</span>
+              <input type="checkbox" id="setting-feat-weights" checked onchange="setFeatureToggle('showWeightSimulator', this.checked)" class="accent-[var(--accent-primary)] w-4 h-4 cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between gap-2 studio-subcard rounded-xl p-2.5 cursor-pointer">
+              <span class="font-medium" style="color: var(--text-primary)">Experience Meter</span>
+              <input type="checkbox" id="setting-feat-exp" checked onchange="setFeatureToggle('showExpMeter', this.checked)" class="accent-[var(--accent-primary)] w-4 h-4 cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between gap-2 studio-subcard rounded-xl p-2.5 cursor-pointer">
+              <span class="font-medium" style="color: var(--text-primary)">Auto-Extract JD Skills</span>
+              <input type="checkbox" id="setting-feat-autodetect" checked onchange="setFeatureToggle('autoDetectJdSkills', this.checked)" class="accent-[var(--accent-primary)] w-4 h-4 cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between gap-2 studio-subcard rounded-xl p-2.5 cursor-pointer">
+              <span class="font-medium" style="color: var(--text-primary)">Smart Scoring Boosters</span>
+              <input type="checkbox" id="setting-feat-boosters" checked onchange="setFeatureToggle('showSmartBoosters', this.checked)" class="accent-[var(--accent-primary)] w-4 h-4 cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between gap-2 studio-subcard rounded-xl p-2.5 cursor-pointer">
+              <span class="font-medium" style="color: var(--text-primary)">3-Step Workflow Banner</span>
+              <input type="checkbox" id="setting-feat-banner" checked onchange="setFeatureToggle('showJudgeBanner', this.checked)" class="accent-[var(--accent-primary)] w-4 h-4 cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between gap-2 studio-subcard rounded-xl p-2.5 cursor-pointer">
+              <span class="font-medium" style="color: var(--text-primary)">Inline Card Proof</span>
+              <input type="checkbox" id="setting-feat-proof" checked onchange="setFeatureToggle('showInlineProof', this.checked)" class="accent-[var(--accent-primary)] w-4 h-4 cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between gap-2 studio-subcard rounded-xl p-2.5 cursor-pointer sm:col-span-2">
+              <span class="font-medium" style="color: var(--text-primary)">XAI Telemetry &amp; Skill Graph Drawer Tab</span>
+              <input type="checkbox" id="setting-feat-xai" checked onchange="setFeatureToggle('enableXaiDrawerTab', this.checked)" class="accent-[var(--accent-primary)] w-4 h-4 cursor-pointer" />
+            </label>
+          </div>
         </div>
       </div>
 
@@ -987,8 +1143,55 @@
       <!-- =================================================================== -->
       <aside class="min-w-0 space-y-5 lg:sticky lg:top-[5.25rem]">
 
-        <!-- 1. JOB DESCRIPTION STUDIO + DYNAMIC AI SEARCH + AUTO-FILL -->
+        <!-- 1. DUAL-PATH MULTI-RESUME DROPZONE & QUEUE (AT TOP) -->
         <section class="spotlight-card wiggle-card rounded-2xl p-5 space-y-4 stagger-in" data-wiggle-depth="0.55" style="--stagger-delay: 60ms;">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg pill-secondary flex items-center justify-center">
+                <i data-lucide="files" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h2 class="font-editorial text-xl leading-tight" style="color: var(--text-primary)">Upload Candidate Resumes</h2>
+                <p class="text-[11px]" style="color: var(--text-muted)">Drop PDF / DOCX / TXT &bull; Toggle switches to pause or include files</p>
+              </div>
+            </div>
+            <span id="resume-count-badge" class="px-2.5 py-1 rounded text-[11px] font-mono font-semibold tabular-nums studio-subcard" style="color: var(--text-primary)">
+              0 files
+            </span>
+          </div>
+
+          <div id="dropzone" class="relative border border-dashed rounded-xl p-4 text-center transition cursor-pointer studio-subcard hover:border-[var(--accent-primary)]" style="border-color: var(--border-strong);">
+            <input id="file-input" type="file" accept=".pdf,.docx,.txt" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+            <div class="flex items-center justify-center gap-3">
+              <div class="w-9 h-9 rounded-xl pill-primary flex items-center justify-center shrink-0">
+                <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+              </div>
+              <div class="text-left">
+                <p class="text-xs font-semibold" style="color: var(--text-primary)">Drop Digital or Scanned PDF, DOCX, or TXT resumes</p>
+                <p class="text-[11px]" style="color: var(--text-muted)">Dual-Path PDF + Vision OCR normalization</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="upload-progress-wrap" class="hidden space-y-1.5">
+            <div class="flex justify-between text-[11px] font-mono">
+              <span id="upload-progress-label" style="color: var(--text-secondary)">Parsing files...</span>
+              <span id="upload-progress-pct" class="tabular-nums" style="color: var(--accent-primary)">0%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full overflow-hidden studio-subcard">
+              <div id="upload-progress-bar" class="h-full transition-all duration-200" style="width: 0%; background: var(--accent-primary);"></div>
+            </div>
+          </div>
+
+          <div id="resume-list" class="space-y-2 max-h-[210px] overflow-y-auto pr-1">
+            <div class="text-center py-4 text-xs" style="color: var(--text-muted)">
+              No resumes queued yet. Drop files above or try the demo.
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. JOB DESCRIPTION STUDIO + EXPERIENCE METER + WEIGHT SIMULATOR -->
+        <section class="spotlight-card wiggle-card rounded-2xl p-5 space-y-4 stagger-in" data-wiggle-depth="0.55" style="--stagger-delay: 120ms;">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
               <div class="w-8 h-8 rounded-lg pill-primary flex items-center justify-center">
@@ -996,7 +1199,7 @@
               </div>
               <div>
                 <h2 class="font-editorial text-xl leading-tight" style="color: var(--text-primary)">Job Description Studio</h2>
-                <p class="text-[11px]" style="color: var(--text-muted)">Type any role for live AI suggestions &amp; auto-fill</p>
+                <p class="text-[11px]" style="color: var(--text-muted)">Type any role &amp; description — skills sync automatically</p>
               </div>
             </div>
 
@@ -1041,20 +1244,47 @@
             </div>
           </div>
 
-          <!-- JD Textarea (Starts blank) -->
+          <!-- JD Textarea (Starts blank, auto-extracts skills on input) -->
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <label for="jd-text" class="text-[11px] font-mono font-semibold uppercase tracking-wider" style="color: var(--text-secondary)">Job Description</label>
               <span id="jd-metrics-counter" class="text-[11px] font-mono tabular-nums" style="color: var(--text-muted)">0 chars &bull; 0 keywords</span>
             </div>
-            <textarea id="jd-text" rows="4" oninput="updateJDCounter()" placeholder="Describe the role responsibilities, required skills, minimum years of experience, and education qualifications..."
+            <textarea id="jd-text" rows="4" oninput="onJDTextChange()" placeholder="Describe the role responsibilities, required skills, minimum years of experience, and education qualifications..."
                       class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm leading-relaxed studio-input resize-y"></textarea>
           </div>
 
-          <!-- Priority Skills Editor -->
+          <!-- Required Work Experience Meter (Slider + Direct Type Input) -->
+          <div id="module-exp-meter" class="pt-2.5 border-t space-y-2.5" style="border-color: var(--border-hairline);">
+            <div class="flex items-center justify-between gap-2">
+              <label for="jd-exp-years" class="text-[11px] font-mono font-semibold uppercase tracking-wider" style="color: var(--text-secondary)">Required Work Experience</label>
+              <div class="flex items-center gap-1.5">
+                <input id="jd-exp-years" type="number" min="0" max="20" step="0.5" value="0"
+                       oninput="setRequiredExperienceYears(this.value, true)"
+                       class="w-16 px-2 py-1 rounded-lg text-xs font-mono font-bold text-right tabular-nums studio-input"
+                       aria-label="Required work experience years" />
+                <span id="jd-exp-unit" class="text-[11px] font-mono" style="color: var(--text-muted)">yrs (Any)</span>
+              </div>
+            </div>
+            <div class="spring-slider-wrap" data-slider="reqexp">
+              <div id="badge-weight-reqexp" class="spring-floating-badge" style="left: 0%">0 yrs</div>
+              <div class="spring-track">
+                <div id="fill-weight-reqexp" class="spring-fill" style="width: 0%; background: var(--accent-secondary);"></div>
+                <div id="thumb-weight-reqexp" class="spring-thumb-visual spring-thumb-cobalt" style="left: 0%;"></div>
+              </div>
+              <input id="jd-exp-slider" type="range" min="0" max="15" step="0.5" value="0"
+                     oninput="setRequiredExperienceYears(this.value, true)"
+                     class="spring-native-input" aria-label="Required work experience meter" />
+            </div>
+          </div>
+
+          <!-- Priority Skills Editor (Auto-Synced from JD + Manual Edit) -->
           <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <label for="skill-input" class="text-[11px] font-mono font-semibold uppercase tracking-wider" style="color: var(--text-secondary)">Priority Must-Have Skills</label>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <label for="skill-input" class="text-[11px] font-mono font-semibold uppercase tracking-wider" style="color: var(--text-secondary)">Priority Must-Have Skills</label>
+                <span id="auto-skills-badge" class="hidden px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold pill-emerald">Auto-Synced</span>
+              </div>
               <span class="text-[10px] font-mono" style="color: var(--text-muted)">Enter ↵</span>
             </div>
             <div class="flex gap-2">
@@ -1064,15 +1294,19 @@
               </button>
             </div>
             <div id="priority-skills-container" class="flex flex-wrap gap-1.5 min-h-[26px]">
-              <span class="text-xs italic" style="color: var(--text-muted)">Optional — leave blank to auto-detect skills or click AI Auto-Fill JD.</span>
+              <span class="text-xs italic" style="color: var(--text-muted)">Skills mentioned in description auto-appear here — or add manually.</span>
             </div>
           </div>
 
           <!-- Custom Spring Track Sliders (Skills %, Experience %, Education % = 100%) -->
-          <div class="pt-3 border-t space-y-3.5" style="border-color: var(--border-hairline);">
-            <div class="flex items-center justify-between">
+          <div id="module-weight-simulator" class="pt-3 border-t space-y-3.5" style="border-color: var(--border-hairline);">
+            <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-mono font-semibold uppercase tracking-wider" style="color: var(--text-secondary)">Live Weight Simulator</span>
-              <span class="text-[10px] font-mono tabular-nums font-semibold pill-emerald px-2 py-0.5 rounded">Sum: 100%</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-mono tabular-nums font-semibold pill-emerald px-2 py-0.5 rounded">Sum: 100%</span>
+                <button type="button" onclick="setFeatureToggle('showWeightSimulator', false)" title="Hide extra weight simulator (turn back on in Settings)"
+                        class="text-[10px] font-mono px-1.5 py-0.5 rounded studio-subcard hover:text-rose-500 transition cursor-pointer" style="color: var(--text-muted)">Hide</button>
+              </div>
             </div>
 
             <!-- Skills Slider -->
@@ -1129,47 +1363,27 @@
               <div id="weight-bar-edu" class="h-full transition-all duration-200" style="width: 15%; background: var(--accent-emerald);"></div>
             </div>
           </div>
-        </section>
 
-        <!-- 2. DUAL-PATH MULTI-RESUME DROPZONE & PRIMARY MAGNETIC CTA -->
-        <section class="spotlight-card wiggle-card rounded-2xl p-5 space-y-4 stagger-in" data-wiggle-depth="0.55" style="--stagger-delay: 120ms;">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-lg pill-secondary flex items-center justify-center">
-                <i data-lucide="files" class="w-4 h-4"></i>
-              </div>
-              <div>
-                <h2 class="font-editorial text-xl leading-tight" style="color: var(--text-primary)">Candidate Resumes</h2>
-                <p class="text-[11px]" style="color: var(--text-muted)">Digital + Scanned/Canva PDF (Vision OCR), DOCX, TXT</p>
-              </div>
+          <!-- Extra Smart Scoring Modifiers (Toggleable & Hideable) -->
+          <div id="module-smart-boosters" class="pt-3 border-t space-y-2.5" style="border-color: var(--border-hairline);">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider" style="color: var(--text-secondary)">Smart Scoring Modifiers</span>
+              <button type="button" onclick="setFeatureToggle('showSmartBoosters', false)" title="Hide extra modifiers (turn back on in Settings)"
+                      class="text-[10px] font-mono px-1.5 py-0.5 rounded studio-subcard hover:text-rose-500 transition cursor-pointer" style="color: var(--text-muted)">Hide</button>
             </div>
-            <span id="resume-count-badge" class="px-2.5 py-1 rounded text-[11px] font-mono font-semibold tabular-nums studio-subcard" style="color: var(--text-primary)">
-              0 files
-            </span>
-          </div>
-
-          <div id="dropzone" class="relative border border-dashed rounded-xl p-5 text-center transition cursor-pointer studio-subcard hover:border-[var(--accent-primary)]" style="border-color: var(--border-strong);">
-            <input id="file-input" type="file" accept=".pdf,.docx,.txt" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-            <div class="w-10 h-10 rounded-xl pill-primary flex items-center justify-center mx-auto mb-2.5">
-              <i data-lucide="upload-cloud" class="w-5 h-5"></i>
-            </div>
-            <p class="text-xs font-semibold" style="color: var(--text-primary)">Drop Digital or Scanned PDF, DOCX, or TXT resumes</p>
-            <p class="text-[11px] mt-0.5" style="color: var(--text-muted)">Equal-value Dual-Path PDF + Vision OCR normalization</p>
-          </div>
-
-          <div id="upload-progress-wrap" class="hidden space-y-1.5">
-            <div class="flex justify-between text-[11px] font-mono">
-              <span id="upload-progress-label" style="color: var(--text-secondary)">Parsing files...</span>
-              <span id="upload-progress-pct" class="tabular-nums" style="color: var(--accent-primary)">0%</span>
-            </div>
-            <div class="w-full h-1.5 rounded-full overflow-hidden studio-subcard">
-              <div id="upload-progress-bar" class="h-full transition-all duration-200" style="width: 0%; background: var(--accent-primary);"></div>
-            </div>
-          </div>
-
-          <div id="resume-list" class="space-y-2 max-h-[210px] overflow-y-auto pr-1">
-            <div class="text-center py-5 text-xs" style="color: var(--text-muted)">
-              No resumes queued yet. Drop files above or try the demo.
+            <div class="grid grid-cols-1 gap-1.5 text-[11px]">
+              <label class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg studio-subcard cursor-pointer">
+                <span style="color: var(--text-primary)"><strong>Skill Depth Boost</strong> <span style="color: var(--text-muted)">&mdash; multi-project usage bonus</span></span>
+                <input id="boost-depth" type="checkbox" checked onchange="setFeatureToggle('depthScoring', this.checked)" class="accent-[var(--accent-primary)] cursor-pointer" />
+              </label>
+              <label class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg studio-subcard cursor-pointer">
+                <span style="color: var(--text-primary)"><strong>Impact Metrics Bonus</strong> <span style="color: var(--text-muted)">&mdash; reward %, $, scale results</span></span>
+                <input id="boost-impact" type="checkbox" checked onchange="setFeatureToggle('impactBoost', this.checked)" class="accent-[var(--accent-primary)] cursor-pointer" />
+              </label>
+              <label class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg studio-subcard cursor-pointer">
+                <span style="color: var(--text-primary)"><strong>Strict Must-Have Filter</strong> <span style="color: var(--text-muted)">&mdash; penalize &lt;50% skill match</span></span>
+                <input id="boost-strict" type="checkbox" onchange="setFeatureToggle('strictSkills', this.checked)" class="accent-[var(--accent-primary)] cursor-pointer" />
+              </label>
             </div>
           </div>
 
@@ -1421,7 +1635,17 @@
       shortlistThreshold: 75,
       density: 'comfortable',
       blindMode: false,
-      showGaps: true
+      showGaps: true,
+      showWeightSimulator: true,
+      showExpMeter: true,
+      autoDetectJdSkills: true,
+      showSmartBoosters: true,
+      showJudgeBanner: true,
+      showInlineProof: true,
+      enableXaiDrawerTab: true,
+      depthScoring: true,
+      impactBoost: true,
+      strictSkills: false
     };
 
     const state = {
@@ -1430,6 +1654,9 @@
       jdTitle: '',
       jdText: '',
       prioritySkills: [],
+      manuallyRemovedSkills: [],
+      requiredExpYears: 0,
+      manualExpOverride: false,
       weights: { skills: 50, experience: 35, education: 15, exp: 50 },
       localNlpMode: false,
       backendAvailable: false,
@@ -1652,12 +1879,14 @@ B.Tech in Electronics & Communication`
         }
 
         particles.length = 0;
-        const count = Math.min(48, Math.max(24, Math.floor((width * height) / 34000)));
+        const count = Math.min(52, Math.max(26, Math.floor((width * height) / 30000)));
         for (let i = 0; i < count; i++) {
           const depth = 0.35 + (i % 4) * 0.32;
           particles.push({
             bx: Math.random() * width,
             by: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.45,
+            vy: (Math.random() - 0.5) * 0.45,
             depth,
             size: 2.2 + (i % 3) * 1.6,
             shape: i % 3,
@@ -1759,6 +1988,68 @@ B.Tech in Electronics & Communication`
             } else {
               ctx.beginPath(); ctx.arc(px, py, p.size * 0.75, 0, Math.PI * 2); ctx.fill();
             }
+          }
+        } else if (bgTheme === 'constellation') {
+          const maxDist = 155;
+          const pts = [];
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.bx = (p.bx + p.vx * intensityScale + width) % width;
+            p.by = (p.by + p.vy * intensityScale + height) % height;
+            let px = p.bx - smooth.normX * 32 * p.depth * intensityScale;
+            let py = p.by - smooth.normY * 26 * p.depth * intensityScale;
+            if (pointer.active) {
+              const dx = px - pointer.x, dy = py - pointer.y;
+              const d = Math.hypot(dx, dy);
+              if (d < 160 && d > 1) {
+                const push = (1 - d / 160) * 18 * intensityScale;
+                px += (dx / d) * push; py += (dy / d) * push;
+              }
+            }
+            pts.push({ x: px, y: py, primary: p.isPrimary, r: 1.8 + p.depth * 1.3 });
+          }
+          ctx.lineWidth = 0.85;
+          for (let i = 0; i < pts.length; i++) {
+            for (let j = i + 1; j < pts.length; j++) {
+              const dist = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+              if (dist < maxDist) {
+                const a = ((1 - dist / maxDist) * 0.24).toFixed(3);
+                ctx.strokeStyle = pts[i].primary ? `rgba(${rgb1}, ${a})` : `rgba(${rgb2}, ${a})`;
+                ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
+              }
+            }
+            if (pointer.active) {
+              const pDist = Math.hypot(pts[i].x - pointer.x, pts[i].y - pointer.y);
+              if (pDist < 190) {
+                ctx.strokeStyle = `rgba(${rgb1}, ${((1 - pDist / 190) * 0.42).toFixed(3)})`;
+                ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pointer.x, pointer.y); ctx.stroke();
+              }
+            }
+          }
+          for (let i = 0; i < pts.length; i++) {
+            ctx.fillStyle = pts[i].primary ? `rgba(${rgb1}, 0.55)` : `rgba(${rgb2}, 0.50)`;
+            ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, pts[i].r, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (bgTheme === 'topo') {
+          const t = now * 0.0008;
+          const lines = 9;
+          ctx.lineWidth = 1.25;
+          for (let l = 0; l < lines; l++) {
+            const baseY = (height / (lines + 1)) * (l + 1);
+            const alpha = (0.10 + (l % 3) * 0.05).toFixed(2);
+            ctx.strokeStyle = l % 2 === 0 ? `rgba(${rgb1}, ${alpha})` : `rgba(${rgb2}, ${alpha})`;
+            ctx.beginPath();
+            for (let x = 0; x <= width; x += 28) {
+              const wave = Math.sin(x * 0.006 + t + l * 0.7) * 18 * intensityScale + Math.cos(x * 0.011 - t * 0.8 + l) * 9 * intensityScale;
+              let cursorWarp = 0;
+              if (pointer.active) {
+                const dist = Math.hypot(x - pointer.x, baseY - pointer.y);
+                if (dist < 220) cursorWarp = (1 - dist / 220) * (pointer.y > baseY ? -24 : 24) * intensityScale;
+              }
+              const y = baseY + wave + cursorWarp - smooth.normY * 14 * intensityScale;
+              if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
           }
         } else if (bgTheme === 'ripple') {
           for (let w = clickWaves.length - 1; w >= 0; w--) {
@@ -1945,6 +2236,7 @@ B.Tech in Electronics & Communication`
       initKineticField();
       bindInteractiveMotion();
       syncWeights('skills');
+      setRequiredExperienceYears(0, false);
       updateJDCounter();
       setupEventListeners();
       setupDialogFallbacks();
@@ -2040,7 +2332,67 @@ B.Tech in Electronics & Communication`
 
       const gapsChk = document.getElementById('setting-show-gaps');
       if (gapsChk) gapsChk.checked = s.showGaps;
+
+      const featMap = [
+        ['setting-feat-weights', s.showWeightSimulator, 'module-weight-simulator'],
+        ['setting-feat-exp', s.showExpMeter, 'module-exp-meter'],
+        ['setting-feat-autodetect', s.autoDetectJdSkills, null],
+        ['setting-feat-boosters', s.showSmartBoosters, 'module-smart-boosters'],
+        ['setting-feat-banner', s.showJudgeBanner, 'judge-flow-banner'],
+        ['setting-feat-proof', s.showInlineProof, null],
+        ['setting-feat-xai', s.enableXaiDrawerTab, null]
+      ];
+      featMap.forEach(([chkId, enabled, wrapId]) => {
+        const chk = document.getElementById(chkId);
+        if (chk) chk.checked = Boolean(enabled);
+        if (wrapId) {
+          const el = document.getElementById(wrapId);
+          if (el) el.classList.toggle('hidden', !enabled);
+        }
+      });
+
+      const bDepth = document.getElementById('boost-depth');
+      const bImpact = document.getElementById('boost-impact');
+      const bStrict = document.getElementById('boost-strict');
+      if (bDepth) bDepth.checked = Boolean(s.depthScoring);
+      if (bImpact) bImpact.checked = Boolean(s.impactBoost);
+      if (bStrict) bStrict.checked = Boolean(s.strictSkills);
+
       if (kineticController) kineticController.ensureRunning();
+    }
+
+    function setFeatureToggle(key, enabled) {
+      state.settings[key] = Boolean(enabled);
+      persistSettings();
+      applyAllSettings();
+      if (key === 'autoDetectJdSkills' && enabled) autoSyncSkillsFromJD(false);
+      if (['showWeightSimulator', 'showExpMeter', 'depthScoring', 'impactBoost', 'strictSkills'].includes(key) && state.results.length) {
+        recalculateLiveRankings();
+      }
+      if ((key === 'showInlineProof' || key === 'showGaps') && state.results.length) renderLeaderboard();
+      if (key === 'enableXaiDrawerTab' && document.getElementById('candidate-drawer').open) {
+        if (!enabled) state.drawerTab = 'evidence';
+        renderDrawer();
+      }
+    }
+
+    function applyFeaturePreset(mode) {
+      const full = mode === 'full';
+      state.settings.showWeightSimulator = full;
+      state.settings.showExpMeter = full;
+      state.settings.autoDetectJdSkills = true;
+      state.settings.showSmartBoosters = full;
+      state.settings.showJudgeBanner = full;
+      state.settings.showInlineProof = full;
+      state.settings.enableXaiDrawerTab = full;
+      persistSettings();
+      applyAllSettings();
+      if (state.results.length) { recalculateLiveRankings(); renderLeaderboard(); }
+      if (document.getElementById('candidate-drawer').open) {
+        if (!full) state.drawerTab = 'evidence';
+        renderDrawer();
+      }
+      showToast(full ? 'Full Pro Studio features enabled.' : 'Core Minimal Mode active — extra tools hidden.', 'info');
     }
 
     function openSettingsModal() {
@@ -2635,9 +2987,11 @@ Requirements:
       document.getElementById('jd-title').value = item.title;
       document.getElementById('jd-suggestions-popover').classList.add('hidden');
       if (Array.isArray(item.inferredSkills) && item.inferredSkills.length) {
+        state.manuallyRemovedSkills = [];
         state.prioritySkills = [...item.inferredSkills];
         renderPrioritySkills();
       }
+      updatePipelineBanner();
       showToast(`Selected "${item.title}" with ${item.inferredSkills?.length || 0} inferred skills. Click "AI Auto-Fill JD" to draft full requirements!`, 'info');
     }
 
@@ -2695,6 +3049,8 @@ Requirements:
 
         document.getElementById('jd-title').value = data.jdTitle || role;
         document.getElementById('jd-text').value = data.jdText || '';
+        state.manuallyRemovedSkills = [];
+        state.manualExpOverride = false;
         if (Array.isArray(data.prioritySkills)) {
           state.prioritySkills = [...data.prioritySkills];
           renderPrioritySkills();
@@ -2708,7 +3064,10 @@ Requirements:
           document.getElementById('weight-edu').value = ed;
           syncWeights('skills');
         }
+        const infExp = inferRequiredExpFromText(data.jdText || '');
+        if (infExp > 0) setRequiredExperienceYears(infExp, false);
         updateJDCounter();
+        if (state.settings.autoDetectJdSkills) autoSyncSkillsFromJD(false);
         if (document.getElementById('candidate-drawer').open) renderDrawer();
         showToast(`AI Auto-Filled JD & skills via ${data.engine || 'Web AI'}!`, 'success');
       } finally {
@@ -2724,7 +3083,10 @@ Requirements:
     // 8. EVENT LISTENERS & TOASTS
     // =========================================================================
     function setupEventListeners() {
-      document.getElementById('jd-title').addEventListener('input', updatePipelineBanner);
+      document.getElementById('jd-title').addEventListener('input', () => {
+        autoSyncSkillsFromJD(false);
+        updatePipelineBanner();
+      });
       document.getElementById('skill-input').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') { e.preventDefault(); addPrioritySkillFromInput(); }
       });
@@ -2765,16 +3127,21 @@ Requirements:
         document.getElementById('jd-text').value = '';
         document.getElementById('jd-preset-select').value = '';
         state.prioritySkills = [];
+        state.manuallyRemovedSkills = [];
+        state.manualExpOverride = false;
         state.resumes = [];
         state.results = [];
         state.selectedId = null;
         state.searchQuery = '';
         document.getElementById('candidate-search').value = '';
+        setRequiredExperienceYears(0, false);
         renderPrioritySkills();
         updateJDCounter();
         renderResumeList();
         updateKPIs();
         renderLeaderboardEmpty();
+        const autoB = document.getElementById('auto-skills-badge');
+        if (autoB) autoB.classList.add('hidden');
         document.getElementById('review-engine-pill').textContent = 'Ready';
         document.getElementById('review-latency-pill').classList.add('hidden');
         document.getElementById('review-role-subtitle').textContent = 'Enter a job listing & upload resumes on the left, then review highlighted skills & proof to decide.';
@@ -2819,10 +3186,91 @@ Requirements:
       document.getElementById('jd-text').value = sample.text;
       const select = document.getElementById('jd-preset-select');
       if (select) select.value = key;
+      state.manuallyRemovedSkills = [];
+      state.manualExpOverride = false;
       state.prioritySkills = [...sample.skills];
+      const infExp = inferRequiredExpFromText(sample.text);
+      setRequiredExperienceYears(infExp, false);
       renderPrioritySkills();
       updateJDCounter();
       if (!silent) showToast(`Loaded "${sample.title}" Job Description.`, 'info');
+    }
+
+    function inferRequiredExpFromText(text) {
+      const m = String(text || '').match(/(\d+(?:\.\d+)?)\s*(?:\+|to\s*\d+)?\s*(?:years?|yrs?)/i);
+      if (!m) return 0;
+      return Math.min(20, Math.max(0, Math.round(parseFloat(m[1]) * 2) / 2));
+    }
+
+    function setRequiredExperienceYears(val, isManual = false) {
+      let num = parseFloat(val);
+      if (Number.isNaN(num) || num < 0) num = 0;
+      if (num > 20) num = 20;
+      num = Math.round(num * 2) / 2;
+      state.requiredExpYears = num;
+      if (isManual) state.manualExpOverride = true;
+
+      const numInput = document.getElementById('jd-exp-years');
+      const sliderInput = document.getElementById('jd-exp-slider');
+      const unitLbl = document.getElementById('jd-exp-unit');
+      if (numInput && document.activeElement !== numInput) numInput.value = num;
+      if (sliderInput) {
+        const sliderVal = Math.min(15, num);
+        sliderInput.value = sliderVal;
+        updateSpringSliderVisual('reqexp', sliderInput, sliderVal, `${num} yrs`);
+      }
+      if (unitLbl) unitLbl.textContent = num === 0 ? 'yrs (Any)' : '+ yrs min';
+
+      if (isManual && state.results.length > 0 && !state.isScreening) {
+        recalculateLiveRankings();
+      }
+    }
+
+    function buildSkillRegex(skill) {
+      const esc = String(skill || '').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`(^|[^a-zA-Z0-9.#+])${esc}(?=[^a-zA-Z0-9+#]|$)`, 'gi');
+    }
+
+    function autoSyncSkillsFromJD(showToastNote = false) {
+      if (!state.settings.autoDetectJdSkills) return;
+      const jdTitle = document.getElementById('jd-title')?.value || '';
+      const jdText = document.getElementById('jd-text')?.value || '';
+      const combined = `${jdTitle}\n${jdText}`;
+      if (!combined.trim()) return;
+
+      let added = 0;
+      const removedSet = new Set((state.manuallyRemovedSkills || []).map(s => s.toLowerCase()));
+      KNOWN_TECH_SKILLS.forEach(skill => {
+        if (removedSet.has(skill.toLowerCase())) return;
+        if (state.prioritySkills.some(s => s.toLowerCase() === skill.toLowerCase())) return;
+        const rx = buildSkillRegex(skill);
+        if (rx.test(combined)) {
+          state.prioritySkills.push(skill);
+          added++;
+        }
+      });
+
+      const autoBadge = document.getElementById('auto-skills-badge');
+      if (added > 0) {
+        renderPrioritySkills();
+        if (autoBadge) {
+          autoBadge.textContent = `Auto-Synced (${state.prioritySkills.length})`;
+          autoBadge.classList.remove('hidden');
+        }
+        if (showToastNote) showToast(`Added ${added} skill${added > 1 ? 's' : ''} detected from description.`, 'info');
+      } else if (autoBadge && state.prioritySkills.length > 0) {
+        autoBadge.textContent = `${state.prioritySkills.length} active`;
+        autoBadge.classList.remove('hidden');
+      }
+    }
+
+    function onJDTextChange() {
+      updateJDCounter();
+      autoSyncSkillsFromJD(false);
+      if (!state.manualExpOverride) {
+        const inf = inferRequiredExpFromText(document.getElementById('jd-text')?.value || '');
+        if (inf > 0) setRequiredExperienceYears(inf, false);
+      }
     }
 
     async function loadDemoResumesAndJD() {
@@ -2866,11 +3314,14 @@ Requirements:
     }
 
     function removePrioritySkill(index) {
-      state.prioritySkills.splice(index, 1);
+      const removed = state.prioritySkills.splice(index, 1)[0];
+      if (removed && !state.manuallyRemovedSkills.includes(removed.toLowerCase())) {
+        state.manuallyRemovedSkills.push(removed.toLowerCase());
+      }
       renderPrioritySkills();
     }
 
-    function updateSpringSliderVisual(key, inputEl, val) {
+    function updateSpringSliderVisual(key, inputEl, val, badgeLabel = null) {
       const min = parseFloat(inputEl.min);
       const max = parseFloat(inputEl.max);
       const pct = (((val - min) / (max - min)) * 100).toFixed(2);
@@ -2879,7 +3330,7 @@ Requirements:
       const badge = document.getElementById(`badge-weight-${key}`);
       if (fill) fill.style.width = `${pct}%`;
       if (thumb) thumb.style.left = `${pct}%`;
-      if (badge) { badge.style.left = `${pct}%`; badge.textContent = `${val}%`; }
+      if (badge) { badge.style.left = `${pct}%`; badge.textContent = badgeLabel !== null ? badgeLabel : `${val}%`; }
     }
 
     function syncWeights(changed) {
@@ -2923,10 +3374,29 @@ Requirements:
     }
 
     function recalculateLiveRankings() {
-      const wSkills = state.weights.skills / 100, wExp = state.weights.experience / 100, wEdu = state.weights.education / 100;
+      const useCustomW = state.settings.showWeightSimulator;
+      const wSkills = (useCustomW ? state.weights.skills : 50) / 100;
+      const wExp = (useCustomW ? state.weights.experience : 35) / 100;
+      const wEdu = (useCustomW ? state.weights.education : 15) / 100;
+      const reqExp = state.settings.showExpMeter ? state.requiredExpYears : 0;
+
       state.results.forEach(cand => {
-        const expCombined = (cand.experienceScore * 0.5) + (cand.roleAlignmentScore * 0.5);
-        cand.overallScore = clamp(Math.round((cand.skillsScore * wSkills) + (expCombined * wExp) + ((cand.educationScore ?? 78) * wEdu)), 15, 99);
+        if (cand.baseSkillsScore !== undefined) {
+          cand.skillsScore = clamp(Math.round(cand.baseSkillsScore + (state.settings.depthScoring ? (cand.depthBonusPts || 0) : 0)), 10, 100);
+        }
+        const yrs = cand.yearsNum ?? parseYearsNum(cand.yearsExperience);
+        cand.experienceScore = calculateExperienceScoreJS(yrs, reqExp);
+        const expCombined = (cand.experienceScore * 0.52) + (cand.roleAlignmentScore * 0.48);
+        let raw = (cand.skillsScore * wSkills) + (expCombined * wExp) + ((cand.educationScore ?? 78) * wEdu);
+        if (state.settings.impactBoost) {
+          raw += Math.min(5, (cand.metricLinesCount ?? (cand.keyExperiencePhrases || []).length) * 1.5);
+        }
+        const totalReq = Math.max(1, (cand.matchedSkills?.length || 0) + (cand.missingSkills?.length || 0));
+        if (state.settings.strictSkills && (cand.matchedSkills?.length || 0) / totalReq < 0.5) {
+          raw -= Math.min(10, (0.5 - ((cand.matchedSkills?.length || 0) / totalReq)) * 20);
+        }
+        cand.overallScore = clamp(Math.round(raw), 10, 99);
+        Object.assign(cand, computeXAITelemetryJS(cand, state.prioritySkills));
       });
       sortAndRenderLeaderboard();
       updateKPIs();
@@ -2986,7 +3456,8 @@ Requirements:
             sourceType,
             fileSizeBytes: file.size || extractedText.length,
             pagesBase64,
-            rawFile: (ext === 'docx' || pagesBase64?.length) ? null : file
+            rawFile: (ext === 'docx' || pagesBase64?.length) ? null : file,
+            enabled: true
           });
           addedCount++;
         } catch (err) {
@@ -3125,7 +3596,8 @@ Requirements:
             sourceType: 'PDF (Digital Text)',
             fileSizeBytes: sample.fileSizeBytes,
             pagesBase64: null,
-            rawFile: null
+            rawFile: null,
+            enabled: true
           });
           added++;
         }
@@ -3136,34 +3608,57 @@ Requirements:
 
     function removeResume(id) { state.resumes = state.resumes.filter(r => r.id !== id); renderResumeList(); }
 
+    function toggleResumeEnabled(id) {
+      const res = state.resumes.find(r => r.id === id);
+      if (!res) return;
+      res.enabled = res.enabled === false;
+      renderResumeList();
+      showToast(res.enabled ? `Included "${res.candidateName}" in screening.` : `Excluded "${res.candidateName}" for now.`, 'info');
+    }
+
     function renderResumeList() {
       const list = document.getElementById('resume-list');
       const badge = document.getElementById('resume-count-badge');
-      badge.textContent = `${state.resumes.length} file${state.resumes.length === 1 ? '' : 's'}`;
-      if (state.resumes.length === 0) {
-        list.innerHTML = `<div class="text-center py-5 text-xs" style="color: var(--text-muted)">No resumes queued yet. Drop files above or try the demo.</div>`;
+      const total = state.resumes.length;
+      const activeCount = state.resumes.filter(r => r.enabled !== false).length;
+      badge.textContent = total === activeCount
+        ? `${total} file${total === 1 ? '' : 's'}`
+        : `${activeCount}/${total} active`;
+      if (total === 0) {
+        list.innerHTML = `<div class="text-center py-4 text-xs" style="color: var(--text-muted)">No resumes queued yet. Drop files above or try the demo.</div>`;
         updatePipelineBanner();
         return;
       }
-      list.innerHTML = state.resumes.map(res => `
-        <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl studio-subcard transition hover:border-[var(--accent-primary)]">
+      list.innerHTML = state.resumes.map(res => {
+        const isActive = res.enabled !== false;
+        return `
+        <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl studio-subcard transition ${isActive ? 'hover:border-[var(--accent-primary)]' : 'opacity-55'}">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-lg pill-secondary flex items-center justify-center shrink-0">
-              <i data-lucide="file-check-2" class="w-4 h-4"></i>
+            <div class="w-8 h-8 rounded-lg ${isActive ? 'pill-secondary' : 'studio-subcard'} flex items-center justify-center shrink-0">
+              <i data-lucide="${isActive ? 'file-check-2' : 'file-minus'}" class="w-4 h-4"></i>
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
-                <p class="text-xs font-semibold truncate" style="color: var(--text-primary)">${escapeHtml(res.candidateName)}</p>
-                <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold ${res.sourceType.includes('Vision') ? 'pill-primary' : 'pill-emerald'}">${escapeHtml(res.sourceType)}</span>
+                <p class="text-xs font-semibold truncate ${isActive ? '' : 'line-through'}" style="color: var(--text-primary)">${escapeHtml(res.candidateName)}</p>
+                ${isActive
+                  ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold ${res.sourceType.includes('Vision') ? 'pill-primary' : 'pill-emerald'}">${escapeHtml(res.sourceType)}</span>`
+                  : `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold pill-amber">Excluded</span>`
+                }
               </div>
               <p class="text-[11px] font-mono tabular-nums truncate" style="color: var(--text-muted)">${escapeHtml(res.fileName)} &bull; ${formatBytes(res.fileSizeBytes)}</p>
             </div>
           </div>
-          <button type="button" onclick="removeResume('${res.id}')" class="p-1.5 rounded-lg hover:bg-rose-500/15 hover:text-rose-500 transition cursor-pointer" style="color: var(--text-muted)" aria-label="Remove ${escapeHtml(res.fileName)}">
-            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-          </button>
-        </div>
-      `).join('');
+          <div class="flex items-center gap-1.5 shrink-0">
+            <label class="relative inline-flex items-center cursor-pointer" title="${isActive ? 'Exclude this resume for now' : 'Re-include resume in screening'}">
+              <input type="checkbox" ${isActive ? 'checked' : ''} onchange="toggleResumeEnabled('${res.id}')" class="sr-only peer" aria-label="Include ${escapeHtml(res.fileName)}" />
+              <div class="w-8 h-4 bg-slate-400/35 border border-slate-400/40 rounded-full peer peer-checked:after:translate-x-4 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-500"></div>
+            </label>
+            <button type="button" onclick="removeResume('${res.id}')" class="p-1.5 rounded-lg hover:bg-rose-500/15 hover:text-rose-500 transition cursor-pointer" style="color: var(--text-muted)" aria-label="Remove ${escapeHtml(res.fileName)}">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>`;
+      }).join('');
       lucide.createIcons();
       updatePipelineBanner();
     }
@@ -3220,6 +3715,8 @@ Requirements:
       state.jdText = document.getElementById('jd-text').value.trim();
       if (!state.jdText) { showToast('Please enter a Job Description or click "AI Auto-Fill JD" first.', 'warning'); return; }
       if (state.resumes.length === 0) { showToast('Please upload at least one resume or click "Try Live Demo".', 'warning'); return; }
+      const activeResumes = state.resumes.filter(r => r.enabled !== false);
+      if (activeResumes.length === 0) { showToast('All uploaded resumes are excluded. Turn at least one switch ON to screen.', 'warning'); return; }
 
       setScreeningLoading(true);
       state.results = [];
@@ -3228,7 +3725,7 @@ Requirements:
       try {
         await probeBackendHealth(false);
         if (state.backendAvailable) {
-          try { await runPythonBackendPipeline(pipelineStart); return; }
+          try { await runPythonBackendPipeline(pipelineStart, activeResumes); return; }
           catch (err) {
             console.warn('FastAPI backend fallback to browser Web AI:', err);
             showToast('Backend unavailable — seamlessly switched to Browser Web AI.', 'warning');
@@ -3236,21 +3733,30 @@ Requirements:
             updateBackendStatusUI();
           }
         }
-        await runBrowserPipeline(pipelineStart);
+        await runBrowserPipeline(pipelineStart, activeResumes);
       } finally {
         setScreeningLoading(false);
       }
     }
 
-    async function runPythonBackendPipeline(pipelineStart) {
+    async function runPythonBackendPipeline(pipelineStart, activeResumes) {
       const baseUrl = getBackendBaseUrl();
       if (!baseUrl) throw new Error('No backend URL');
+      const useCustomW = state.settings.showWeightSimulator;
+      const effectiveWeights = useCustomW ? state.weights : { skills: 50, experience: 35, education: 15, exp: 50 };
+      const reqExp = state.settings.showExpMeter ? state.requiredExpYears : 0;
 
       const formData = new FormData();
       formData.append('jd_title', state.jdTitle);
       formData.append('jd_text', state.jdText);
       formData.append('priority_skills', JSON.stringify(state.prioritySkills));
-      formData.append('weights', JSON.stringify(state.weights));
+      formData.append('weights', JSON.stringify(effectiveWeights));
+      formData.append('required_exp_years', String(reqExp));
+      formData.append('scoring_options', JSON.stringify({
+        depthScoring: state.settings.depthScoring,
+        impactBoost: state.settings.impactBoost,
+        strictSkills: state.settings.strictSkills
+      }));
       formData.append('use_local_nlp', String(state.localNlpMode));
       formData.append('ai_provider', state.aiProvider);
       formData.append('ai_api_key', state.sessionGeminiKey || '');
@@ -3259,7 +3765,7 @@ Requirements:
 
       const inlineResumes = [];
       const visionResumes = [];
-      state.resumes.forEach(res => {
+      activeResumes.forEach(res => {
         if (res.rawFile) {
           formData.append('files', res.rawFile, res.fileName);
         } else if (res.pagesBase64?.length) {
@@ -3305,7 +3811,7 @@ Requirements:
       finalizeResults();
     }
 
-    async function runBrowserPipeline(pipelineStart) {
+    async function runBrowserPipeline(pipelineStart, activeResumes) {
       let aiEngineLabel = null;
       const delayStep = REDUCED_MOTION_QUERY.matches ? 20 : 220;
 
@@ -3315,16 +3821,20 @@ Requirements:
 
       const { provider, key } = getActiveBrowserProvider();
       const canUseLLM = !state.localNlpMode && ((provider && key) || state.browserNativeAiAvailable);
+      const useCustomW = state.settings.showWeightSimulator;
+      const effectiveWeights = useCustomW ? state.weights : { skills: 50, experience: 35, education: 15, exp: 50 };
+      const reqExp = state.settings.showExpMeter ? state.requiredExpYears : 0;
 
-      for (let i = 0; i < state.resumes.length; i++) {
-        const res = state.resumes[i];
+      for (let i = 0; i < activeResumes.length; i++) {
+        const res = activeResumes[i];
         const t0 = performance.now();
         let analysis = null;
 
         if (canUseLLM) {
           try {
             const sysP = 'Unbiased technical recruiter. Evaluate resume strictly against JD & Priority Skills. Return ONLY valid JSON.';
-            const usrP = `JOB TITLE: ${state.jdTitle}\nPRIORITY SKILLS: ${state.prioritySkills.join(', ')}\nWEIGHTS: Skills ${state.weights.skills}%, Exp ${state.weights.experience}%, Edu ${state.weights.education}%\n\nJD:\n${state.jdText}\n\nRESUME (${res.candidateName}):\n${res.text.slice(0, 8000)}\n\nJSON keys: overallScore, skillsScore, experienceScore, roleAlignmentScore, yearsExperience, matchedSkills, missingSkills, bonusSkills, executiveSummary, keyExperiencePhrases, interviewQuestions.`;
+            const expReqStr = reqExp > 0 ? `${reqExp}+ years` : 'Infer from JD';
+            const usrP = `JOB TITLE: ${state.jdTitle}\nPRIORITY SKILLS: ${state.prioritySkills.join(', ')}\nREQUIRED EXPERIENCE: ${expReqStr}\nWEIGHTS: Skills ${effectiveWeights.skills}%, Exp ${effectiveWeights.experience}%, Edu ${effectiveWeights.education}%\n\nJD:\n${state.jdText}\n\nRESUME (${res.candidateName}):\n${res.text.slice(0, 8000)}\n\nJSON keys: overallScore, skillsScore, experienceScore, roleAlignmentScore, yearsExperience, matchedSkills, missingSkills, bonusSkills, executiveSummary, keyExperiencePhrases, interviewQuestions.`;
             const out = await callBrowserAIJson(sysP, usrP);
             const p = out.data;
             p.overallScore = clamp(p.overallScore, 0, 100);
@@ -3335,10 +3845,10 @@ Requirements:
             aiEngineLabel = out.engine;
             analysis = p;
           } catch (err) {
-            analysis = analyzeWithLocalNLP(res, state.jdTitle, state.jdText, state.prioritySkills, state.weights);
+            analysis = analyzeWithLocalNLP(res, state.jdTitle, state.jdText, state.prioritySkills, effectiveWeights, reqExp);
           }
         } else {
-          analysis = analyzeWithLocalNLP(res, state.jdTitle, state.jdText, state.prioritySkills, state.weights);
+          analysis = analyzeWithLocalNLP(res, state.jdTitle, state.jdText, state.prioritySkills, effectiveWeights, reqExp);
         }
 
         const eduInfo = extractEducationScore(res.text);
@@ -3380,12 +3890,25 @@ Requirements:
     const KNOWN_TECH_SKILLS = [
       'Python', 'JavaScript', 'TypeScript', 'React', 'Node.js', 'Next.js', 'Tailwind CSS',
       'FastAPI', 'Django', 'Flask', 'PyTorch', 'TensorFlow', 'Scikit-learn', 'NLP', 'LLMs',
-      'RAG', 'HuggingFace', 'SQL', 'PostgreSQL', 'MongoDB', 'Redis', 'Docker', 'Kubernetes',
-      'AWS', 'GCP', 'Azure', 'Terraform', 'Git', 'REST APIs', 'GraphQL', 'Power BI', 'Tableau',
-      'Pandas', 'NumPy', 'Excel', 'Statistics', 'Data Visualization', 'Figma', 'HTML', 'CSS',
-      'MLflow', 'Java', 'C++', 'C', 'Rust', 'Go', 'RTOS', 'Embedded Rust', 'Unreal Engine',
-      'Unity', 'Behavior Trees', 'FHIR', 'HL7', 'BioBERT', 'dbt', 'Snowflake', 'Apache Spark'
+      'RAG', 'HuggingFace', 'LangChain', 'OpenAI', 'Gemini', 'Claude', 'Embeddings',
+      'SQL', 'PostgreSQL', 'MySQL', 'MongoDB', 'Redis', 'Docker', 'Kubernetes',
+      'AWS', 'GCP', 'Azure', 'Terraform', 'Git', 'GitHub Actions', 'CI/CD', 'Linux',
+      'REST APIs', 'GraphQL', 'Power BI', 'Tableau', 'Pandas', 'NumPy', 'Excel',
+      'Statistics', 'Data Visualization', 'A/B Testing', 'Cohort Analysis', 'Figma', 'HTML', 'CSS',
+      'MLflow', 'Java', 'Spring Boot', 'C++', 'C#', 'Rust', 'Go', 'RTOS',
+      'Embedded Rust', 'Unreal Engine', 'Unity', 'Behavior Trees', 'FHIR', 'HL7',
+      'BioBERT', 'dbt', 'Snowflake', 'BigQuery', 'Airflow', 'Apache Spark', 'Pytest', 'Jest',
+      'Angular', 'Vue', 'Svelte', 'Express', 'Machine Learning', 'Deep Learning', 'Computer Vision'
     ];
+
+    function calculateExperienceScoreJS(yrs, reqExp = 0) {
+      const target = Math.max(0, Number(reqExp) || 0);
+      if (target > 0) {
+        if (yrs >= target) return clamp(Math.round(84 + Math.min(15, (yrs - target) * 4.5)), 84, 99);
+        return clamp(Math.round(28 + (yrs / target) * 55), 20, 83);
+      }
+      return clamp(Math.round(52 + Math.min(yrs, 8) * 5.8), 42, 98);
+    }
 
     function extractEducationScore(text) {
       const lower = (text || '').toLowerCase();
@@ -3449,42 +3972,72 @@ Requirements:
       };
     }
 
-    function analyzeWithLocalNLP(resume, jdTitle, jdText, prioritySkills, weights) {
+    function analyzeWithLocalNLP(resume, jdTitle, jdText, prioritySkills, weights, requiredExpYears = 0) {
       const t0 = performance.now();
-      const jdLower = (jdTitle + ' ' + jdText).toLowerCase();
-      const targetSkills = prioritySkills.length > 0 ? prioritySkills : KNOWN_TECH_SKILLS.filter(s => jdLower.includes(s.toLowerCase()));
+      const jdCombined = `${jdTitle} ${jdText}`;
+      const targetSkills = prioritySkills.length > 0
+        ? prioritySkills
+        : KNOWN_TECH_SKILLS.filter(s => buildSkillRegex(s).test(jdCombined));
+
       const matchedSkills = [], missingSkills = [];
+      let depthHits = 0;
 
       targetSkills.forEach(skill => {
-        const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        if (new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i').test(resume.text)) matchedSkills.push(skill);
-        else missingSkills.push(skill);
+        const matches = resume.text.match(buildSkillRegex(skill));
+        const hits = matches ? matches.length : 0;
+        if (hits > 0) {
+          matchedSkills.push(skill);
+          if (hits >= 2) depthHits++;
+        } else {
+          missingSkills.push(skill);
+        }
       });
 
       const bonusSkills = KNOWN_TECH_SKILLS.filter(skill => {
         if (targetSkills.some(t => t.toLowerCase() === skill.toLowerCase())) return false;
-        const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i').test(resume.text);
+        return buildSkillRegex(skill).test(resume.text);
       }).slice(0, 6);
 
-      const skillsScore = targetSkills.length > 0 ? Math.round((matchedSkills.length / targetSkills.length) * 100) : 65;
+      let skillsScore = 65, baseSkillsScore = 65, depthBonusPts = 0;
+      if (targetSkills.length > 0) {
+        const baseCov = (matchedSkills.length / targetSkills.length) * 92;
+        depthBonusPts = Math.min(8, (depthHits / targetSkills.length) * 10);
+        const bonusCredit = matchedSkills.length > 0 ? Math.min(5, bonusSkills.length * 1.2) : 0;
+        baseSkillsScore = baseCov + bonusCredit;
+        skillsScore = clamp(Math.round(baseSkillsScore + (state.settings.depthScoring ? depthBonusPts : 0)), 10, 100);
+      } else {
+        baseSkillsScore = 45 + bonusSkills.length * 7;
+        skillsScore = clamp(Math.round(baseSkillsScore), 35, 92);
+      }
+
       const expMatch = resume.text.match(/(\d+(?:\.\d+)?)\+?\s*(?:years?|yrs?)/i);
       const yrs = expMatch ? parseFloat(expMatch[1]) : 1.0;
       const yearsExperience = `${yrs} yr${yrs === 1 ? '' : 's'}`;
-      const experienceScore = clamp(Math.round(50 + Math.min(yrs, 5) * 10), 40, 98);
-      const sim = computeCosineSimilarity(jdText, resume.text);
-      const roleAlignmentScore = clamp(Math.round(sim * 165), 35, 96);
+      const experienceScore = calculateExperienceScoreJS(yrs, requiredExpYears);
+
+      const sim = computeCosineSimilarity(`${jdTitle} ${jdText}`, resume.text);
+      const titleWords = (jdTitle.toLowerCase().match(/[a-z0-9+#]{3,}/g) || []).filter(w => !['and', 'the', 'for', 'with'].includes(w));
+      const resLower = resume.text.toLowerCase();
+      const titleHits = titleWords.filter(w => resLower.includes(w)).length;
+      const titleBonus = titleWords.length ? Math.min(14, Math.round((titleHits / titleWords.length) * 14)) : 0;
+      const roleAlignmentScore = clamp(Math.round(sim * 165 + titleBonus), 30, 97);
       const eduInfo = extractEducationScore(resume.text);
 
-      const expCombined = (experienceScore * 0.5) + (roleAlignmentScore * 0.5);
-      const overallScore = clamp(
-        Math.round((skillsScore * ((weights.skills ?? 50) / 100)) + (expCombined * ((weights.experience ?? 35) / 100)) + (eduInfo.score * ((weights.education ?? 15) / 100))),
-        15, 99
-      );
+      const impactRx = /\d+%|\d+k|\d+M|\$\d+|improved|built|architected|developed|designed|automated|reduced|scaled/i;
+      const impactLines = resume.text.split(/\n+/).map(l => l.trim()).filter(l => l.length > 25 && impactRx.test(l));
+      const keyExperiencePhrases = impactLines.slice(0, 3).map(l => l.replace(/^[-•*]\s*/, '').slice(0, 95));
+      const metricLinesCount = impactLines.length;
 
-      const lines = resume.text.split(/\n+/).map(l => l.trim()).filter(l => l.length > 25 && /\d+%|\d+k|\d+M|improved|built|architected|developed/i.test(l));
-      const keyExperiencePhrases = lines.slice(0, 3).map(l => l.replace(/^[-•*]\s*/, '').slice(0, 90));
-      const executiveSummary = `${resume.candidateName} demonstrates ${yearsExperience} of relevant experience and matches ${matchedSkills.length} of ${targetSkills.length} priority skills for ${jdTitle}. ${
+      const expCombined = (experienceScore * 0.52) + (roleAlignmentScore * 0.48);
+      let rawOverall = (skillsScore * ((weights.skills ?? 50) / 100)) + (expCombined * ((weights.experience ?? 35) / 100)) + (eduInfo.score * ((weights.education ?? 15) / 100));
+      if (state.settings.impactBoost) rawOverall += Math.min(5, metricLinesCount * 1.5);
+      if (state.settings.strictSkills && targetSkills.length > 0 && (matchedSkills.length / targetSkills.length) < 0.5) {
+        rawOverall -= Math.min(10, (0.5 - (matchedSkills.length / targetSkills.length)) * 20);
+      }
+      const overallScore = clamp(Math.round(rawOverall), 10, 99);
+
+      const expTargetNote = requiredExpYears > 0 ? ` vs ${requiredExpYears}+ yr JD target` : '';
+      const executiveSummary = `${resume.candidateName} demonstrates ${yearsExperience} of relevant experience${expTargetNote} and matches ${matchedSkills.length} of ${targetSkills.length} priority skills for ${jdTitle}. ${
         missingSkills.length > 0 ? `Key areas to probe during human review include ${missingSkills.slice(0, 3).join(', ')}.` : 'Strong technical alignment across all core requirements.'
       }`;
       const interviewQuestions = [
@@ -3494,9 +4047,9 @@ Requirements:
       ];
 
       const base = {
-        overallScore, skillsScore, experienceScore, roleAlignmentScore,
+        overallScore, skillsScore, baseSkillsScore, depthBonusPts, experienceScore, roleAlignmentScore,
         educationScore: eduInfo.score, educationSummary: eduInfo.label,
-        yearsExperience, matchedSkills, missingSkills, bonusSkills,
+        yearsExperience, matchedSkills, missingSkills, bonusSkills, metricLinesCount,
         executiveSummary, keyExperiencePhrases, interviewQuestions,
         tfidfSimilarity: Number(sim.toFixed(4)),
         latencyMs: Math.max(1, Math.round(performance.now() - t0))
@@ -3532,7 +4085,7 @@ Requirements:
       const jdTitleVal = (document.getElementById('jd-title')?.value || '').trim();
       const jdTextVal = (document.getElementById('jd-text')?.value || '').trim();
       const hasJD = Boolean(jdTitleVal || jdTextVal);
-      const resumeCount = state.resumes.length;
+      const resumeCount = state.resumes.filter(r => r.enabled !== false).length;
       const screenedCount = state.results.length;
       const reviewedCount = state.results.filter(r => r.decision !== 'Pending').length;
       const shortlistedCount = state.results.filter(r => r.decision === 'Shortlisted').length;
@@ -3598,9 +4151,20 @@ Requirements:
     }
 
     function sortCandidatesArray() {
-      if (state.sortBy === 'exp') state.results.sort((a, b) => (b.yearsNum || 0) - (a.yearsNum || 0) || b.overallScore - a.overallScore);
-      else if (state.sortBy === 'skills') state.results.sort((a, b) => b.matchedSkills.length - a.matchedSkills.length || b.overallScore - a.overallScore);
-      else state.results.sort((a, b) => b.overallScore - a.overallScore);
+      if (state.sortBy === 'exp') {
+        state.results.sort((a, b) => (b.yearsNum || 0) - (a.yearsNum || 0) || b.overallScore - a.overallScore || b.skillsScore - a.skillsScore);
+      } else if (state.sortBy === 'skills') {
+        state.results.sort((a, b) => b.matchedSkills.length - a.matchedSkills.length || b.skillsScore - a.skillsScore || b.overallScore - a.overallScore);
+      } else {
+        state.results.sort((a, b) =>
+          (b.overallScore - a.overallScore) ||
+          (b.skillsScore - a.skillsScore) ||
+          ((b.matchedSkills?.length || 0) - (a.matchedSkills?.length || 0)) ||
+          (b.experienceScore - a.experienceScore) ||
+          (b.roleAlignmentScore - a.roleAlignmentScore) ||
+          ((b.yearsNum || 0) - (a.yearsNum || 0))
+        );
+      }
     }
 
     function sortAndRenderLeaderboard() { sortCandidatesArray(); renderLeaderboard(); }
@@ -3762,7 +4326,7 @@ Requirements:
                   ${cand.matchedSkills.length > 5 ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono studio-subcard" style="color: var(--text-muted)">+${cand.matchedSkills.length - 5}</span>` : ''}
                   ${state.settings.showGaps ? cand.missingSkills.slice(0, 3).map(s => `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-rose">Gap: ${escapeHtml(s)}</span>`).join('') : ''}
                 </div>
-                ${proofSnippet ? `
+                ${state.settings.showInlineProof && proofSnippet ? `
                   <p class="text-[11px] leading-relaxed px-2.5 py-1.5 rounded-lg studio-subcard" style="color: var(--text-secondary)">
                     <span class="font-mono text-[10px] font-bold uppercase tracking-wider mr-1" style="color: var(--accent-secondary)">Proof:</span>
                     ${highlightSnippetInline(proofSnippet, cand.matchedSkills)}
@@ -4140,23 +4704,25 @@ Requirements:
 
           ${state.compareTop && topBenchmark ? renderComparePanel(cand, topBenchmark, rank === 1 ? '#2' : '#1') : ''}
 
-          <!-- DRAWER VIEW TABS: HIGHLIGHTED EVIDENCE (PRIMARY) vs XAI TELEMETRY & SKILL GRAPH -->
-          <div class="flex items-center gap-1 p-1 rounded-xl studio-subcard w-full sm:w-fit no-print" role="tablist" aria-label="Candidate analysis tabs">
-            <button type="button" onclick="switchDrawerTab('evidence')" role="tab" aria-selected="${state.drawerTab === 'evidence'}"
-                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer"
-                    style="${state.drawerTab === 'evidence' ? 'background: var(--text-primary); color: var(--bg-canvas);' : 'color: var(--text-secondary);'}">
-              <i data-lucide="file-search" class="w-3.5 h-3.5"></i>
-              <span>Highlighted Evidence &amp; Questions</span>
-            </button>
-            <button type="button" onclick="switchDrawerTab('xai')" role="tab" aria-selected="${state.drawerTab === 'xai'}"
-                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer"
-                    style="${state.drawerTab === 'xai' ? 'background: var(--text-primary); color: var(--bg-canvas);' : 'color: var(--text-secondary);'}">
-              <i data-lucide="network" class="w-3.5 h-3.5"></i>
-              <span>XAI Telemetry &amp; Skill Graph</span>
-            </button>
-          </div>
+          ${state.settings.enableXaiDrawerTab ? `
+            <!-- DRAWER VIEW TABS: HIGHLIGHTED EVIDENCE (PRIMARY) vs XAI TELEMETRY & SKILL GRAPH -->
+            <div class="flex items-center gap-1 p-1 rounded-xl studio-subcard w-full sm:w-fit no-print" role="tablist" aria-label="Candidate analysis tabs">
+              <button type="button" onclick="switchDrawerTab('evidence')" role="tab" aria-selected="${state.drawerTab === 'evidence'}"
+                      class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer"
+                      style="${state.drawerTab === 'evidence' ? 'background: var(--text-primary); color: var(--bg-canvas);' : 'color: var(--text-secondary);'}">
+                <i data-lucide="file-search" class="w-3.5 h-3.5"></i>
+                <span>Highlighted Evidence &amp; Questions</span>
+              </button>
+              <button type="button" onclick="switchDrawerTab('xai')" role="tab" aria-selected="${state.drawerTab === 'xai'}"
+                      class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer"
+                      style="${state.drawerTab === 'xai' ? 'background: var(--text-primary); color: var(--bg-canvas);' : 'color: var(--text-secondary);'}">
+                <i data-lucide="network" class="w-3.5 h-3.5"></i>
+                <span>XAI Telemetry &amp; Skill Graph</span>
+              </button>
+            </div>
+          ` : ''}
 
-          ${state.drawerTab === 'xai' ? `
+          ${state.settings.enableXaiDrawerTab && state.drawerTab === 'xai' ? `
             <!-- TAB 2: EXPLAINABLE AI (XAI) TELEMETRY + SKILL & ROLE GRAPH -->
             <div class="space-y-6">
               <div class="space-y-3">

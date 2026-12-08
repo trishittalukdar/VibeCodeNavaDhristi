@@ -100,6 +100,7 @@ def _analyze_with_ai_provider(
     jd_text: str,
     priority_skills: list[str],
     weights: dict[str, int],
+    required_exp_years: float = 0.0,
     provider: Optional[str] = None,
     api_key: Optional[str] = None,
     model_name: Optional[str] = None,
@@ -113,8 +114,10 @@ def _analyze_with_ai_provider(
         "Be fair, evidence-based, and concise. Return ONLY valid JSON matching the requested schema."
     )
 
+    exp_target_line = f"{required_exp_years:g}+ years" if required_exp_years > 0 else "Not strictly specified (infer from JD)"
     user_prompt = f"""JOB TITLE: {jd_title}
 PRIORITY SKILLS: {', '.join(priority_skills) if priority_skills else 'Extract from JD'}
+REQUIRED EXPERIENCE: {exp_target_line}
 SCORING WEIGHTS: Skills {weights.get('skills', 50)}%, Experience {weights.get('experience', weights.get('exp', 35))}%, Education {weights.get('education', 15)}%
 
 JOB DESCRIPTION:
@@ -244,6 +247,8 @@ async def screen_resumes(
     jd_text: str = Form(...),
     priority_skills: str = Form("[]"),
     weights: str = Form('{"skills": 50, "experience": 35, "education": 15, "exp": 50}'),
+    required_exp_years: float = Form(0.0),
+    scoring_options: str = Form("{}"),
     use_local_nlp: bool = Form(False),
     text_resumes: str = Form("[]"),
     vision_resumes: str = Form("[]"),
@@ -271,6 +276,11 @@ async def screen_resumes(
         parsed_weights: dict[str, int] = json.loads(weights) if weights else {"skills": 50, "exp": 50}
     except json.JSONDecodeError:
         parsed_weights = {"skills": 50, "exp": 50}
+
+    try:
+        parsed_scoring_opts: dict[str, Any] = json.loads(scoring_options) if scoring_options else {}
+    except json.JSONDecodeError:
+        parsed_scoring_opts = {}
 
     try:
         inline_resumes: list[dict[str, Any]] = json.loads(text_resumes) if text_resumes else []
@@ -366,6 +376,8 @@ async def screen_resumes(
             priority_skills=parsed_skills,
             weights=parsed_weights,
             source_type=cand["sourceType"],
+            required_exp_years=required_exp_years,
+            scoring_options=parsed_scoring_opts,
         )
 
         final_analysis = nlp_result
@@ -378,6 +390,7 @@ async def screen_resumes(
                     jd_text=jd_text,
                     priority_skills=parsed_skills,
                     weights=parsed_weights,
+                    required_exp_years=required_exp_years,
                     provider=prov,
                     api_key=key,
                     model_name=ai_model,
@@ -405,7 +418,16 @@ async def screen_resumes(
             **final_analysis,
         })
 
-    results.sort(key=lambda r: r["overallScore"], reverse=True)
+    results.sort(
+        key=lambda r: (
+            r.get("overallScore", 0),
+            r.get("skillsScore", 0),
+            len(r.get("matchedSkills", [])),
+            r.get("experienceScore", 0),
+            r.get("roleAlignmentScore", 0),
+        ),
+        reverse=True,
+    )
     total_ms = round((time.perf_counter() - pipeline_t0) * 1000, 2)
 
     return {
