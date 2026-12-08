@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cognivue AI — Kinetic Resume Screening &amp; Talent Intelligence</title>
+  <title>Cognivue AI — Kinetic Resume Screening, XAI &amp; Skill Graph Studio</title>
 
   <!-- Google Fonts: Instrument Serif, Plus Jakarta Sans, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -29,7 +29,7 @@
   <!-- Lucide Icons via CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- PDF.js via CDN for in-browser PDF extraction fallback -->
+  <!-- PDF.js via CDN for Dual-Path PDF text & canvas rasterization -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <style>
@@ -225,11 +225,7 @@
       transition: background-color 240ms ease, color 240ms ease;
     }
 
-    .font-editorial {
-      font-family: 'Instrument Serif', Georgia, serif;
-      letter-spacing: -0.02em;
-    }
-
+    .font-editorial { font-family: 'Instrument Serif', Georgia, serif; letter-spacing: -0.02em; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
     :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
@@ -310,11 +306,8 @@
       box-shadow: var(--shadow-card);
       --mouse-x: 50%;
       --mouse-y: 50%;
-      transition:
-        border-color 220ms ease,
-        box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1);
+      transition: border-color 220ms ease, box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1);
     }
-
     .spotlight-card::before {
       content: "";
       position: absolute;
@@ -325,7 +318,6 @@
       background: radial-gradient(420px circle at var(--mouse-x) var(--mouse-y), rgba(var(--accent-rgb), 0.065), transparent 65%);
       transition: opacity 220ms ease;
     }
-
     .spotlight-card::after {
       content: "";
       position: absolute;
@@ -341,17 +333,10 @@
       mask-composite: exclude;
       transition: opacity 220ms ease;
     }
-
     .spotlight-card:hover::before,
-    .spotlight-card:hover::after {
-      opacity: 1;
-    }
+    .spotlight-card:hover::after { opacity: 1; }
 
-    /* Kinetic wiggle-ready wrapper for cards */
-    .wiggle-card, .tilt-card {
-      will-change: transform;
-      transform-style: preserve-3d;
-    }
+    .wiggle-card, .tilt-card { will-change: transform; transform-style: preserve-3d; }
 
     .magnetic-cta {
       will-change: transform;
@@ -359,10 +344,7 @@
     }
     .magnetic-cta:active { transform: scale(0.97) !important; }
 
-    .studio-subcard {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-hairline);
-    }
+    .studio-subcard { background: var(--bg-subtle); border: 1px solid var(--border-hairline); }
 
     .studio-input {
       background: var(--bg-input);
@@ -459,7 +441,6 @@
     .pill-primary { background: var(--pill-primary-bg); color: var(--pill-primary-fg); border: 1px solid var(--pill-primary-bd); }
     .pill-secondary { background: var(--pill-sec-bg); color: var(--pill-sec-fg); border: 1px solid var(--pill-sec-bd); }
 
-    /* Compact Density Helper */
     body[data-density="compact"] .cand-row-pad { padding: 0.75rem 1rem !important; }
     body[data-density="compact"] #leaderboard-list { gap: 0.5rem !important; }
 
@@ -480,16 +461,17 @@
       font-weight: 500;
       border-bottom: 1.5px solid var(--hl-exp-bd);
     }
-    .hl-pulse {
-      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.45);
-      border-radius: 5px;
-    }
+    .hl-pulse { box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.45); border-radius: 5px; }
 
     .dropzone-active {
       border-color: var(--accent-primary) !important;
       background: rgba(var(--accent-rgb), 0.08) !important;
       box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14);
     }
+
+    /* Interactive Skill Graph SVG nodes */
+    .graph-node { cursor: pointer; transition: opacity 200ms ease, transform 200ms ease; }
+    .graph-node:hover circle, .graph-node:hover rect { filter: brightness(1.08); }
 
     /* =====================================================================
        5. STAGGERED ENTRANCE & LIVE AI RADAR SCAN
@@ -524,12 +506,7 @@
       100% { transform: translate3d(290%, 0, 0); }
     }
 
-    .skeleton-block {
-      background-color: var(--skeleton-tone);
-      border-radius: 8px;
-      position: relative;
-      overflow: hidden;
-    }
+    .skeleton-block { background-color: var(--skeleton-tone); border-radius: 8px; position: relative; overflow: hidden; }
     @media (prefers-reduced-motion: no-preference) {
       .skeleton-block::after {
         content: "";
@@ -557,10 +534,7 @@
       border: 1px solid var(--border-hairline);
       box-shadow: 0 32px 72px -18px rgba(0, 0, 0, 0.38);
     }
-    dialog.studio-modal::backdrop {
-      background: rgba(11, 11, 13, 0.55);
-      backdrop-filter: blur(5px);
-    }
+    dialog.studio-modal::backdrop { background: rgba(11, 11, 13, 0.55); backdrop-filter: blur(5px); }
     dialog:modal { overscroll-behavior: contain; }
     dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 
@@ -569,7 +543,7 @@
       inset: 0 0 0 auto;
       height: 100dvh;
       max-height: 100dvh;
-      width: min(680px, 100vw);
+      width: min(720px, 100vw);
       max-width: 100vw;
       border-radius: 0;
       border-left: 1px solid var(--border-hairline);
@@ -588,27 +562,15 @@
         display 280ms allow-discrete,
         overlay 280ms allow-discrete;
     }
-    dialog.slide-drawer[open] {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-    }
-    @starting-style {
-      dialog.slide-drawer[open] {
-        opacity: 0;
-        transform: translate3d(34px, 0, 0);
-      }
-    }
+    dialog.slide-drawer[open] { opacity: 1; transform: translate3d(0, 0, 0); }
+    @starting-style { dialog.slide-drawer[open] { opacity: 0; transform: translate3d(34px, 0, 0); } }
     dialog.slide-drawer::backdrop {
       background: rgba(11, 11, 13, 0.45);
       backdrop-filter: blur(6px);
       transition: opacity 240ms ease, display 280ms allow-discrete, overlay 280ms allow-discrete;
     }
     @media (prefers-reduced-motion: reduce) {
-      dialog.slide-drawer,
-      dialog.slide-drawer::backdrop {
-        transition: none;
-        transform: none;
-      }
+      dialog.slide-drawer, dialog.slide-drawer::backdrop { transition: none; transform: none; }
     }
 
     @media print {
@@ -629,7 +591,7 @@
   </div>
   <canvas id="bg-dot-canvas" aria-hidden="true"></canvas>
 
-  <!-- ==================== STICKY COMMAND NAVBAR ==================== -->
+  <!-- ==================== STICKY EDITORIAL COMMAND NAVBAR ==================== -->
   <header class="sticky top-0 z-40 studio-nav stagger-in" style="--stagger-delay: 0ms;">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <!-- Cognivue AI Brand Mark -->
@@ -648,25 +610,25 @@
             </span>
           </div>
           <p class="text-[11px] font-mono truncate hidden sm:block mt-0.5" style="color: var(--text-muted)">
-            NLP &bull; Python FastAPI &bull; PDF/DOCX Parser &bull; Gemini
+            Dual-Path OCR &bull; Python FastAPI &bull; Multi-API &amp; Web AI &bull; XAI
           </p>
         </div>
       </div>
 
       <!-- Command Actions -->
       <div class="flex items-center gap-2 sm:gap-2.5">
-        <!-- Live Backend Status Pill -->
-        <button type="button" id="backend-status-btn" onclick="openEngineModal()" title="Inspect Backend & AI Engine"
+        <!-- Live Backend & AI Provider Pill -->
+        <button type="button" id="backend-status-btn" onclick="openEngineModal()" title="Configure AI Providers (Gemini, OpenAI, Claude, Groq, OpenRouter, Web AI)"
                 class="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium studio-subcard hover:border-[var(--accent-primary)] transition cursor-pointer">
           <span id="backend-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
           <span id="backend-status-text" class="font-mono text-[11px] hidden md:inline">Engine: Browser Fallback</span>
-          <span class="font-mono text-[11px] md:hidden">Engine</span>
+          <span class="font-mono text-[11px] md:hidden">AI / API</span>
         </button>
 
-        <!-- Screening Mode Indicator Pill -->
+        <!-- Active AI Mode Pill -->
         <div id="header-mode-badge" class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-semibold pill-emerald">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-          <span id="header-mode-text">Gemini AI + NLP</span>
+          <span id="header-mode-text">Web AI + Multi-API</span>
         </div>
 
         <!-- Demo Loader Button -->
@@ -677,7 +639,7 @@
           <span class="sm:hidden">Demo</span>
         </button>
 
-        <!-- Settings Menu Button (Themes, Light/Dark Mode, Motion, Thresholds) -->
+        <!-- Settings Menu Button -->
         <button type="button" id="btn-open-settings" onclick="openSettingsModal()" aria-label="Open Appearance and Workspace Settings"
                 class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold studio-subcard hover:border-[var(--accent-primary)] transition cursor-pointer"
                 style="color: var(--text-primary)">
@@ -733,7 +695,7 @@
         </div>
       </div>
 
-      <!-- 2. Interactive Background Theme (Each works in Light & Dark) -->
+      <!-- 2. Interactive Background Theme -->
       <div class="space-y-2">
         <span class="block text-[11px] font-mono font-semibold uppercase tracking-wider" style="color: var(--text-secondary)">Interactive Background Theme</span>
         <div class="grid grid-cols-2 gap-2">
@@ -787,7 +749,6 @@
       <div class="space-y-3 pt-2 border-t" style="border-color: var(--border-hairline);">
         <span class="block text-[11px] font-mono font-semibold uppercase tracking-wider" style="color: var(--text-secondary)">Motion &amp; Recruiter Preferences</span>
 
-        <!-- Motion Intensity -->
         <div class="flex items-center justify-between gap-3 studio-subcard rounded-xl p-3">
           <div>
             <p class="text-xs font-semibold" style="color: var(--text-primary)">Cursor Parallax &amp; Wiggle Intensity</p>
@@ -800,7 +761,6 @@
           </select>
         </div>
 
-        <!-- Shortlist Cutoff Threshold -->
         <div class="flex items-center justify-between gap-3 studio-subcard rounded-xl p-3">
           <div>
             <p class="text-xs font-semibold" style="color: var(--text-primary)">Auto-Shortlist Threshold</p>
@@ -812,7 +772,6 @@
           </div>
         </div>
 
-        <!-- Density -->
         <div class="flex items-center justify-between gap-3 studio-subcard rounded-xl p-3">
           <div>
             <p class="text-xs font-semibold" style="color: var(--text-primary)">Leaderboard Density</p>
@@ -824,7 +783,6 @@
           </select>
         </div>
 
-        <!-- Blind Screening Mode -->
         <div class="flex items-center justify-between gap-3 studio-subcard rounded-xl p-3">
           <div>
             <p class="text-xs font-semibold" style="color: var(--text-primary)">Blind Screening Mode (Bias Reduction)</p>
@@ -836,7 +794,6 @@
           </label>
         </div>
 
-        <!-- Show Missing Skill Badges -->
         <div class="flex items-center justify-between gap-3 studio-subcard rounded-xl p-3">
           <div>
             <p class="text-xs font-semibold" style="color: var(--text-primary)">Show Skill Gap Badges on Rows</p>
@@ -855,7 +812,7 @@
         </button>
         <div class="flex items-center gap-2">
           <button type="button" onclick="document.getElementById('settings-modal').close(); openEngineModal();" class="px-3 py-2 rounded-lg text-xs font-semibold studio-subcard transition cursor-pointer" style="color: var(--text-primary)">
-            API &amp; Engine Settings
+            AI API &amp; Engine Hub
           </button>
           <button type="button" onclick="document.getElementById('settings-modal').close()" class="px-4 py-2 rounded-lg text-xs font-semibold text-white transition cursor-pointer" style="background: var(--accent-primary)">
             Done
@@ -865,17 +822,17 @@
     </div>
   </dialog>
 
-  <!-- ==================== ENGINE DIAGNOSTICS & API MODAL ==================== -->
+  <!-- ==================== MULTI-PROVIDER AI API & ENGINE HUB MODAL ==================== -->
   <dialog id="engine-modal" closedby="any" class="studio-modal rounded-2xl p-0 max-w-lg w-[92vw]" aria-labelledby="engine-modal-title">
-    <div class="p-5 sm:p-6 space-y-4">
+    <div class="p-5 sm:p-6 space-y-4 max-h-[88dvh] overflow-y-auto">
       <div class="flex items-start justify-between gap-3">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl pill-secondary flex items-center justify-center">
-            <i data-lucide="server" class="w-4 h-4"></i>
+            <i data-lucide="cpu" class="w-4 h-4"></i>
           </div>
           <div>
-            <h3 id="engine-modal-title" class="text-sm font-bold" style="color: var(--text-primary)">Engine &amp; Backend Diagnostics</h3>
-            <p class="text-[11px]" style="color: var(--text-secondary)">Auto-connects to FastAPI `/api/*` or falls back to in-browser PDF.js + TF-IDF</p>
+            <h3 id="engine-modal-title" class="text-sm font-bold" style="color: var(--text-primary)">Multi-Provider AI &amp; Web AI Hub</h3>
+            <p class="text-[11px]" style="color: var(--text-secondary)">Use any popular AI API key—or run completely keyless via Built-in Web AI &amp; NLP</p>
           </div>
         </div>
         <button type="button" onclick="document.getElementById('engine-modal').close()" class="p-1.5 rounded-lg studio-subcard cursor-pointer" style="color: var(--text-secondary)" aria-label="Close modal">
@@ -894,23 +851,60 @@
         </div>
         <div class="flex items-center justify-between">
           <span style="color: var(--text-secondary)">PDF Parser</span>
-          <span id="modal-pdf-parser" class="font-mono" style="color: var(--text-primary)">PDF.js (Browser)</span>
+          <span id="modal-pdf-parser" class="font-mono" style="color: var(--text-primary)">PDF.js + Vision OCR</span>
         </div>
         <div class="flex items-center justify-between">
-          <span style="color: var(--text-secondary)">NLP Similarity</span>
-          <span id="modal-nlp-engine" class="font-mono" style="color: var(--text-primary)">Local TF-IDF Cosine</span>
+          <span style="color: var(--text-secondary)">Browser Native Web AI</span>
+          <span id="modal-webai-state" class="font-mono" style="color: var(--text-primary)">Semantic TF-IDF + Ontology</span>
         </div>
         <div class="flex items-center justify-between">
-          <span style="color: var(--text-secondary)">Backend Gemini Key</span>
-          <span id="modal-gemini-state" class="font-mono" style="color: var(--text-muted)">Offline / N/A</span>
+          <span style="color: var(--text-secondary)">Cloud AI Provider</span>
+          <span id="modal-gemini-state" class="font-mono" style="color: var(--text-muted)">Keyless Web AI Fallback</span>
         </div>
+      </div>
+
+      <!-- AI Provider Selector -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="space-y-1">
+          <label for="ai-provider-select" class="block text-xs font-semibold" style="color: var(--text-secondary)">AI API Provider</label>
+          <select id="ai-provider-select" onchange="onProviderSelectChange()" class="w-full px-3 py-2 rounded-lg text-xs font-semibold studio-input cursor-pointer">
+            <option value="auto">Auto-Detect from Key</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="openai">OpenAI (GPT-4o / 4.1)</option>
+            <option value="anthropic">Anthropic (Claude)</option>
+            <option value="groq">Groq (Llama 3.3 / Vision)</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="mistral">Mistral AI</option>
+            <option value="custom">Custom OpenAI-Compatible (Ollama/vLLM)</option>
+          </select>
+        </div>
+        <div class="space-y-1">
+          <label for="ai-model-input" class="block text-xs font-semibold" style="color: var(--text-secondary)">Model Override (optional)</label>
+          <input id="ai-model-input" type="text" placeholder="e.g., gemini-2.5-flash, gpt-4o-mini" class="w-full px-3 py-2 rounded-lg text-xs font-mono studio-input" />
+        </div>
+      </div>
+
+      <!-- API Key Input (Session Only) -->
+      <div class="space-y-1">
+        <label for="session-gemini-key" class="block text-xs font-semibold" style="color: var(--text-secondary)">
+          Optional AI API Key (session-only, auto-detects Gemini/OpenAI/Claude/Groq/OpenRouter)
+        </label>
+        <input id="session-gemini-key" type="password" placeholder="Leave blank to use default keyless Web AI &amp; Local NLP models..." class="w-full px-3.5 py-2 rounded-lg text-xs font-mono studio-input" />
+      </div>
+
+      <!-- Custom OpenAI-Compatible Base URL -->
+      <div id="custom-ai-url-wrap" class="hidden space-y-1">
+        <label for="ai-custom-base-url" class="block text-xs font-semibold" style="color: var(--text-secondary)">
+          Custom OpenAI-Compatible Base URL
+        </label>
+        <input id="ai-custom-base-url" type="url" placeholder="e.g., http://localhost:11434/v1/chat/completions" class="w-full px-3.5 py-2 rounded-lg text-xs font-mono studio-input" />
       </div>
 
       <!-- Fast Local NLP Mode Toggle -->
       <div class="flex items-center justify-between studio-subcard rounded-xl p-3">
         <div>
-          <p class="text-xs font-semibold" style="color: var(--text-primary)">Fast Local NLP Mode</p>
-          <p class="text-[11px]" style="color: var(--text-muted)">Force deterministic TF-IDF + Regex scoring without LLM calls</p>
+          <p class="text-xs font-semibold" style="color: var(--text-primary)">Force Keyless Local Web AI / NLP</p>
+          <p class="text-[11px]" style="color: var(--text-muted)">Skip external LLM calls &amp; run purely offline/local</p>
         </div>
         <label class="relative inline-flex items-center cursor-pointer">
           <input type="checkbox" id="toggle-local-nlp" class="sr-only peer" />
@@ -918,18 +912,11 @@
         </label>
       </div>
 
-      <div class="space-y-1.5">
+      <div class="space-y-1">
         <label for="custom-backend-url" class="block text-xs font-semibold" style="color: var(--text-secondary)">
           Optional Custom FastAPI Backend URL (session-only)
         </label>
         <input id="custom-backend-url" type="url" placeholder="e.g., http://localhost:8000 or https://your-api.vercel.app" class="w-full px-3.5 py-2 rounded-lg text-xs font-mono studio-input" />
-      </div>
-
-      <div class="space-y-1.5">
-        <label for="session-gemini-key" class="block text-xs font-semibold" style="color: var(--text-secondary)">
-          Optional Browser Gemini API Key (session-only, never stored)
-        </label>
-        <input id="session-gemini-key" type="password" placeholder="Paste key for direct browser Gemini calls (optional)..." class="w-full px-3.5 py-2 rounded-lg text-xs font-mono studio-input" />
       </div>
 
       <div class="flex items-center justify-between gap-2 pt-2">
@@ -937,7 +924,7 @@
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Re-check API
         </button>
         <button type="button" onclick="saveSessionKey()" class="px-4 py-2 rounded-lg text-xs font-semibold text-white transition cursor-pointer" style="background: var(--accent-primary)">
-          Save &amp; Close
+          Save &amp; Apply
         </button>
       </div>
     </div>
@@ -959,7 +946,7 @@
       <!-- =================================================================== -->
       <aside class="min-w-0 space-y-5 lg:sticky lg:top-[5.25rem]">
 
-        <!-- 1. JOB DESCRIPTION STUDIO (STARTS BLANK BY DEFAULT) -->
+        <!-- 1. JOB DESCRIPTION STUDIO + DYNAMIC AI SEARCH + AUTO-FILL -->
         <section class="spotlight-card wiggle-card rounded-2xl p-5 space-y-4 stagger-in" data-wiggle-depth="0.55" style="--stagger-delay: 60ms;">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
@@ -968,7 +955,7 @@
               </div>
               <div>
                 <h2 class="font-editorial text-xl leading-tight" style="color: var(--text-primary)">Job Description Studio</h2>
-                <p class="text-[11px]" style="color: var(--text-muted)">Enter your role &amp; tune scoring weights</p>
+                <p class="text-[11px]" style="color: var(--text-muted)">Type any role for live AI suggestions &amp; auto-fill</p>
               </div>
             </div>
 
@@ -977,7 +964,7 @@
               <label for="jd-preset-select" class="sr-only">Role Presets</label>
               <select id="jd-preset-select" onchange="if(this.value) loadSampleJD(this.value)"
                       class="px-2.5 py-1.5 rounded-lg text-xs font-semibold studio-input cursor-pointer">
-                <option value="">Load Preset...</option>
+                <option value="">Presets...</option>
                 <option value="aiml">AI/ML Engineer</option>
                 <option value="fullstack">Full-Stack Dev</option>
                 <option value="data">Data Analyst</option>
@@ -985,13 +972,35 @@
             </div>
           </div>
 
-          <!-- Target Role Title (Blank by default with greyed-out placeholder) -->
-          <div>
-            <label for="jd-title" class="block text-[11px] font-mono font-semibold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary)">Target Role Title</label>
-            <input id="jd-title" type="text" value="" placeholder="Enter Job listing Name" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm studio-input" />
+          <!-- Dynamic AI Search / Role Title + One-Click "AI Auto-Fill JD" -->
+          <div class="relative">
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="jd-title" class="text-[11px] font-mono font-semibold uppercase tracking-wider" style="color: var(--text-secondary)">Target Role Title</label>
+              <span id="role-search-engine-tag" class="text-[10px] font-mono" style="color: var(--text-muted)">Dynamic AI Search</span>
+            </div>
+            <div class="flex gap-2">
+              <div class="relative flex-1">
+                <input id="jd-title" type="text" value="" autocomplete="off"
+                       oninput="handleRoleTitleInput(this.value)"
+                       onfocus="if(this.value.trim().length >= 2) handleRoleTitleInput(this.value)"
+                       placeholder="Enter Job listing Name"
+                       class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm studio-input" />
+              </div>
+              <button type="button" id="btn-autofill-jd" onclick="autoFillJD()"
+                      class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold text-white shrink-0 transition hover:brightness-110 cursor-pointer"
+                      style="background: linear-gradient(135deg, var(--accent-secondary) 0%, var(--accent-primary) 100%);">
+                <i id="autofill-icon" data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                <span id="autofill-text">AI Auto-Fill JD</span>
+              </button>
+            </div>
+
+            <!-- Live Dynamic AI Suggestions Popover -->
+            <div id="jd-suggestions-popover" class="hidden absolute left-0 right-0 top-full mt-1.5 z-30 rounded-xl border p-2.5 shadow-2xl space-y-1.5 max-h-72 overflow-y-auto"
+                 style="background: var(--bg-card-solid); border-color: var(--border-strong);">
+            </div>
           </div>
 
-          <!-- JD Textarea (Blank by default with explanatory placeholder) -->
+          <!-- JD Textarea (Starts blank) -->
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <label for="jd-text" class="text-[11px] font-mono font-semibold uppercase tracking-wider" style="color: var(--text-secondary)">Job Description</label>
@@ -1008,18 +1017,18 @@
               <span class="text-[10px] font-mono" style="color: var(--text-muted)">Enter ↵</span>
             </div>
             <div class="flex gap-2">
-              <input id="skill-input" type="text" placeholder="Type a required skill (e.g., Python, SQL)..." class="flex-1 px-3 py-1.5 rounded-lg text-xs studio-input" />
+              <input id="skill-input" type="text" placeholder="Type a required skill (e.g., Rust, FHIR, SQL)..." class="flex-1 px-3 py-1.5 rounded-lg text-xs studio-input" />
               <button type="button" onclick="addPrioritySkillFromInput()" class="px-3 py-1.5 rounded-lg text-white text-xs font-semibold transition cursor-pointer" style="background: var(--accent-secondary)">
                 Add
               </button>
             </div>
             <div id="priority-skills-container" class="flex flex-wrap gap-1.5 min-h-[26px]">
-              <span class="text-xs italic" style="color: var(--text-muted)">Optional — leave blank to auto-detect skills from your JD.</span>
+              <span class="text-xs italic" style="color: var(--text-muted)">Optional — leave blank to auto-detect skills or click AI Auto-Fill JD.</span>
             </div>
           </div>
 
           <!-- Custom Spring Track Sliders (Skills %, Experience %, Education % = 100%) -->
-          <div class="pt-3 border-t space-y-4" style="border-color: var(--border-hairline);">
+          <div class="pt-3 border-t space-y-3.5" style="border-color: var(--border-hairline);">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-mono font-semibold uppercase tracking-wider" style="color: var(--text-secondary)">Live Weight Simulator</span>
               <span class="text-[10px] font-mono tabular-nums font-semibold pill-emerald px-2 py-0.5 rounded">Sum: 100%</span>
@@ -1073,7 +1082,6 @@
               </div>
             </div>
 
-            <!-- Stacked Allocation Bar -->
             <div class="w-full h-1.5 rounded-full overflow-hidden flex studio-subcard">
               <div id="weight-bar-skills" class="h-full transition-all duration-200" style="width: 50%; background: var(--accent-primary);"></div>
               <div id="weight-bar-exp" class="h-full transition-all duration-200" style="width: 35%; background: var(--accent-secondary);"></div>
@@ -1082,7 +1090,7 @@
           </div>
         </section>
 
-        <!-- 2. MULTI-RESUME DROPZONE & PRIMARY MAGNETIC CTA -->
+        <!-- 2. DUAL-PATH MULTI-RESUME DROPZONE & PRIMARY MAGNETIC CTA -->
         <section class="spotlight-card wiggle-card rounded-2xl p-5 space-y-4 stagger-in" data-wiggle-depth="0.55" style="--stagger-delay: 120ms;">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
@@ -1091,7 +1099,7 @@
               </div>
               <div>
                 <h2 class="font-editorial text-xl leading-tight" style="color: var(--text-primary)">Candidate Resumes</h2>
-                <p class="text-[11px]" style="color: var(--text-muted)">Upload PDF, DOCX, or TXT files</p>
+                <p class="text-[11px]" style="color: var(--text-muted)">Digital + Scanned/Canva PDF (Vision OCR), DOCX, TXT</p>
               </div>
             </div>
             <span id="resume-count-badge" class="px-2.5 py-1 rounded text-[11px] font-mono font-semibold tabular-nums studio-subcard" style="color: var(--text-primary)">
@@ -1099,17 +1107,15 @@
             </span>
           </div>
 
-          <!-- Drag & Drop Upload Zone -->
           <div id="dropzone" class="relative border border-dashed rounded-xl p-5 text-center transition cursor-pointer studio-subcard hover:border-[var(--accent-primary)]" style="border-color: var(--border-strong);">
             <input id="file-input" type="file" accept=".pdf,.docx,.txt" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
             <div class="w-10 h-10 rounded-xl pill-primary flex items-center justify-center mx-auto mb-2.5">
               <i data-lucide="upload-cloud" class="w-5 h-5"></i>
             </div>
-            <p class="text-xs font-semibold" style="color: var(--text-primary)">Drop PDF, DOCX, or TXT resumes here</p>
-            <p class="text-[11px] mt-0.5" style="color: var(--text-muted)">or click to browse &bull; Multi-file batch support</p>
+            <p class="text-xs font-semibold" style="color: var(--text-primary)">Drop Digital or Scanned PDF, DOCX, or TXT resumes</p>
+            <p class="text-[11px] mt-0.5" style="color: var(--text-muted)">Equal-value Dual-Path PDF + Vision OCR normalization</p>
           </div>
 
-          <!-- Upload Progress Bar -->
           <div id="upload-progress-wrap" class="hidden space-y-1.5">
             <div class="flex justify-between text-[11px] font-mono">
               <span id="upload-progress-label" style="color: var(--text-secondary)">Parsing files...</span>
@@ -1120,14 +1126,12 @@
             </div>
           </div>
 
-          <!-- Queued Resumes List -->
           <div id="resume-list" class="space-y-2 max-h-[210px] overflow-y-auto pr-1">
             <div class="text-center py-5 text-xs" style="color: var(--text-muted)">
-              No resumes queued yet. Upload files above or try the demo.
+              No resumes queued yet. Drop files above or try the demo.
             </div>
           </div>
 
-          <!-- Primary Magnetic CTA -->
           <button id="btn-start-screening" type="button" onclick="startScreening()"
                   class="magnetic-cta w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-white text-sm font-bold shadow-lg cursor-pointer"
                   style="background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%); box-shadow: 0 12px 26px -8px rgba(var(--accent-rgb), 0.42);">
@@ -1140,7 +1144,7 @@
       </aside>
 
       <!-- =================================================================== -->
-      <!-- RIGHT ANALYTICS & LEADERBOARD STAGE (62% width on desktop)          -->
+      <!-- RIGHT ANALYTICS, LEADERBOARD & SKILL/ROLE GRAPH STAGE (62%)         -->
       <!-- =================================================================== -->
       <section class="min-w-0 space-y-5">
 
@@ -1239,14 +1243,14 @@
           </div>
         </div>
 
-        <!-- 3. RANKED CANDIDATE LEADERBOARD STAGE -->
+        <!-- 3. RIGHT STAGE VIEW SWITCHER (LEADERBOARD vs SKILL & ROLE MAP) -->
         <div id="leaderboard-panel" class="spotlight-card wiggle-card rounded-2xl overflow-hidden stagger-in" data-wiggle-depth="0.4" style="--stagger-delay: 200ms;">
-          <!-- Leaderboard Toolbar -->
+          <!-- Stage Header & View Switcher Tabs -->
           <div class="p-4 sm:p-5 border-b space-y-3" style="border-color: var(--border-hairline);">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <h2 class="font-editorial text-2xl leading-none" style="color: var(--text-primary)">Candidate Leaderboard</h2>
+                  <h2 class="font-editorial text-2xl leading-none" style="color: var(--text-primary)">Talent Intelligence Stage</h2>
                   <span id="review-engine-pill" class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-secondary">
                     Ready
                   </span>
@@ -1259,8 +1263,22 @@
                 </p>
               </div>
 
+              <!-- View Switcher + Blind Mode + Export CSV -->
               <div class="flex flex-wrap items-center gap-2">
-                <!-- Blind Screening Toggle (Bias Reduction) -->
+                <div class="inline-flex items-center p-1 rounded-lg studio-subcard" role="tablist" aria-label="Stage view">
+                  <button type="button" id="tab-btn-leaderboard" role="tab" aria-selected="true" onclick="switchStageView('leaderboard')"
+                          class="px-2.5 py-1 rounded-md text-xs font-semibold transition cursor-pointer"
+                          style="background: var(--text-primary); color: var(--bg-canvas);">
+                    Leaderboard
+                  </button>
+                  <button type="button" id="tab-btn-graph" role="tab" aria-selected="false" onclick="switchStageView('graph')"
+                          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition cursor-pointer"
+                          style="color: var(--text-secondary);">
+                    <i data-lucide="network" class="w-3.5 h-3.5"></i>
+                    <span>Skill &amp; Role Map</span>
+                  </button>
+                </div>
+
                 <button type="button" id="btn-blind-toggle" onclick="setBlindMode(!state.settings.blindMode)"
                         title="Anonymize candidate names & personal info for bias-free review"
                         class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold studio-subcard transition cursor-pointer"
@@ -1271,12 +1289,12 @@
 
                 <button type="button" onclick="exportShortlistCSV()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold studio-subcard hover:border-emerald-500/50 transition cursor-pointer" style="color: var(--text-primary)">
                   <i data-lucide="download" class="w-3.5 h-3.5" style="color: var(--accent-emerald)"></i>
-                  <span>Export CSV</span>
+                  <span>CSV</span>
                 </button>
               </div>
             </div>
 
-            <!-- Filter Pills + Instant Search & Sort -->
+            <!-- Shared Filter / Search / Sort Controls -->
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
               <div class="flex items-center gap-1 p-1 rounded-lg studio-subcard self-start" id="filter-pills">
                 <button type="button" onclick="setFilter('all')" data-filter="all" class="filter-btn px-2.5 py-1 rounded-md text-xs font-semibold transition" style="background: var(--text-primary); color: var(--bg-canvas);">All</button>
@@ -1288,7 +1306,7 @@
               <div class="flex items-center gap-2 flex-1 md:max-w-sm">
                 <div class="relative flex-1">
                   <i data-lucide="search" class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--text-muted)"></i>
-                  <input id="candidate-search" type="search" oninput="setSearchQuery(this.value)" placeholder="Search skill, role, or name..."
+                  <input id="candidate-search" type="search" oninput="setSearchQuery(this.value)" placeholder="Search skills, roles..."
                          class="w-full pl-8 pr-3 py-1.5 rounded-lg text-xs studio-input" />
                 </div>
                 <select id="candidate-sort" onchange="setSortBy(this.value)" aria-label="Sort candidates" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold studio-input cursor-pointer">
@@ -1300,25 +1318,32 @@
             </div>
           </div>
 
-          <!-- Leaderboard Rows / Empty State -->
-          <div id="leaderboard-list" class="p-3 sm:p-4 space-y-3">
-            <div class="px-6 py-14 text-center space-y-4">
-              <div class="w-12 h-12 rounded-2xl pill-primary flex items-center justify-center mx-auto">
-                <i data-lucide="radar" class="w-6 h-6"></i>
+          <!-- VIEW A: RANKED LEADERBOARD -->
+          <div id="view-leaderboard">
+            <div id="leaderboard-list" class="p-3 sm:p-4 space-y-3">
+              <div class="px-6 py-14 text-center space-y-4">
+                <div class="w-12 h-12 rounded-2xl pill-primary flex items-center justify-center mx-auto">
+                  <i data-lucide="radar" class="w-6 h-6"></i>
+                </div>
+                <div class="max-w-md mx-auto space-y-1.5">
+                  <h3 class="font-editorial text-2xl" style="color: var(--text-primary)">Cognivue AI Studio Ready</h3>
+                  <p class="text-xs leading-relaxed" style="color: var(--text-secondary)">
+                    Type any role title for dynamic AI suggestions, click <strong>AI Auto-Fill JD</strong>, or launch the live demo with 4 candidates.
+                  </p>
+                </div>
+                <button type="button" id="btn-demo-empty" onclick="loadDemoResumesAndJD()"
+                        class="magnetic-cta inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-md cursor-pointer"
+                        style="background: linear-gradient(135deg, var(--accent-secondary) 0%, var(--accent-primary) 100%); box-shadow: 0 10px 24px -8px rgba(var(--accent-sec-rgb), 0.42);">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                  <span>Try Live Demo</span>
+                </button>
               </div>
-              <div class="max-w-md mx-auto space-y-1.5">
-                <h3 class="font-editorial text-2xl" style="color: var(--text-primary)">Cognivue AI Studio Ready</h3>
-                <p class="text-xs leading-relaxed" style="color: var(--text-secondary)">
-                  Enter a Job Description and drop candidate resumes on the left—or click below to run a live interactive demo with 4 realistic candidates.
-                </p>
-              </div>
-              <button type="button" id="btn-demo-empty" onclick="loadDemoResumesAndJD()"
-                      class="magnetic-cta inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-md cursor-pointer"
-                      style="background: linear-gradient(135deg, var(--accent-secondary) 0%, var(--accent-primary) 100%); box-shadow: 0 10px 24px -8px rgba(var(--accent-sec-rgb), 0.42);">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                <span>Try Live Demo</span>
-              </button>
             </div>
+          </div>
+
+          <!-- VIEW B: INTERACTIVE SKILL & ROLE EXPLORATION GRAPH -->
+          <div id="view-skill-graph" class="hidden p-4 sm:p-5 space-y-5">
+            <!-- Dynamically populated by renderSkillRoleGraph() -->
           </div>
         </div>
 
@@ -1329,8 +1354,8 @@
   <!-- ==================== FOOTER ==================== -->
   <footer class="relative z-10 border-t py-4 mt-8 studio-nav" style="border-color: var(--border-hairline);">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs" style="color: var(--text-muted)">
-      <p>Cognivue AI &mdash; Kinetic Editorial Resume Screening Studio</p>
-      <p>Built for <span class="font-semibold" style="color: var(--text-primary)">VIBE CODE 1.0</span> &bull; Transparent Scoring &amp; Evidence</p>
+      <p>Cognivue AI &mdash; Kinetic Resume Screening, XAI &amp; Skill Graph Studio</p>
+      <p>Built for <span class="font-semibold" style="color: var(--text-primary)">VIBE CODE 1.0</span> &bull; Multi-Provider AI + Web AI Fallback</p>
     </div>
   </footer>
 
@@ -1358,21 +1383,22 @@
     }
 
     // =========================================================================
-    // 1. APPLICATION STATE, USER SETTINGS & DEMO DATA
+    // 1. APPLICATION STATE, SETTINGS & SAMPLE DATA
     // =========================================================================
     const DEFAULT_SETTINGS = {
-      colorMode: 'light',       // 'light' | 'dark'
-      bgTheme: 'parallax',      // 'parallax' | 'ripple' | 'aurora' | 'static'
-      palette: 'vermilion',     // 'vermilion' | 'sapphire' | 'emerald' | 'violet'
-      motionIntensity: 'expressive', // 'expressive' | 'balanced' | 'off'
+      colorMode: 'light',
+      bgTheme: 'parallax',
+      palette: 'vermilion',
+      motionIntensity: 'expressive',
       shortlistThreshold: 75,
-      density: 'comfortable',   // 'comfortable' | 'compact'
+      density: 'comfortable',
       blindMode: false,
       showGaps: true
     };
 
     const state = {
       settings: { ...DEFAULT_SETTINGS },
+      stageView: 'leaderboard', // 'leaderboard' | 'graph'
       jdTitle: '',
       jdText: '',
       prioritySkills: [],
@@ -1380,11 +1406,16 @@
       localNlpMode: false,
       backendAvailable: false,
       backendInfo: null,
+      browserNativeAiAvailable: false,
       customBackendUrl: sessionStorage.getItem('cognivue_backend_url') || '',
+      aiProvider: 'auto',
+      aiModel: '',
+      aiCustomBaseUrl: '',
       sessionGeminiKey: '',
       resumes: [],
       results: [],
       selectedId: null,
+      selectedGraphNode: null,
       activeFilter: 'all',
       searchQuery: '',
       sortBy: 'score',
@@ -1578,7 +1609,6 @@ B.Tech in Electronics & Communication`
         canvas.style.height = `${height}px`;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        // Dot grid for Ripple Dot-Matrix mode
         dots.length = 0;
         const spacing = 28;
         const cols = Math.ceil(width / spacing) + 1;
@@ -1593,18 +1623,16 @@ B.Tech in Electronics & Communication`
           }
         }
 
-        // Depth-layered geometric nodes for Kinetic Parallax + Wiggle mode
         particles.length = 0;
         const count = Math.min(48, Math.max(24, Math.floor((width * height) / 34000)));
         for (let i = 0; i < count; i++) {
-          const depth = 0.35 + (i % 4) * 0.32; // 0.35 to 1.31 parallax speed
+          const depth = 0.35 + (i % 4) * 0.32;
           particles.push({
             bx: Math.random() * width,
             by: Math.random() * height,
-            x: 0, y: 0,
             depth,
             size: 2.2 + (i % 3) * 1.6,
-            shape: i % 3, // 0: ring, 1: crosshair, 2: dot
+            shape: i % 3,
             phase: Math.random() * Math.PI * 2,
             isPrimary: i % 2 === 0
           });
@@ -1618,10 +1646,9 @@ B.Tech in Electronics & Communication`
           });
           return;
         }
-        const isParallaxMode = state.settings.bgTheme === 'parallax';
-        const mult = isParallaxMode ? 1.0 : 0.45;
+        const mult = state.settings.bgTheme === 'parallax' ? 1.0 : 0.45;
         document.querySelectorAll('.wiggle-card').forEach(card => {
-          if (card.matches(':hover')) return; // Let per-card 3D tilt take over on direct hover
+          if (card.matches(':hover')) return;
           const depth = parseFloat(card.dataset.wiggleDepth || '0.6');
           const tx = (-smooth.normX * 7.5 * depth * intensityScale * mult).toFixed(2);
           const ty = (-smooth.normY * 6.0 * depth * intensityScale * mult).toFixed(2);
@@ -1633,10 +1660,7 @@ B.Tech in Electronics & Communication`
       }
 
       function tick(now) {
-        if (document.hidden) {
-          rafId = null;
-          return;
-        }
+        if (document.hidden) { rafId = null; return; }
 
         const bgTheme = state.settings.bgTheme;
         const motionLevel = REDUCED_MOTION_QUERY.matches ? 'off' : state.settings.motionIntensity;
@@ -1645,10 +1669,7 @@ B.Tech in Electronics & Communication`
         ctx.clearRect(0, 0, width, height);
 
         if (bgTheme === 'static' || intensityScale === 0) {
-          if (gridLayer) {
-            gridLayer.style.opacity = bgTheme === 'static' ? '0.35' : '0.65';
-            gridLayer.style.transform = 'translate3d(0,0,0)';
-          }
+          if (gridLayer) { gridLayer.style.opacity = bgTheme === 'static' ? '0.35' : '0.65'; gridLayer.style.transform = 'translate3d(0,0,0)'; }
           if (orb1) orb1.style.transform = 'translate3d(0,0,0)';
           if (orb2) orb2.style.transform = 'translate3d(0,0,0)';
           if (orb3) orb3.style.transform = 'translate3d(0,0,0)';
@@ -1656,9 +1677,7 @@ B.Tech in Electronics & Communication`
             const isDark = state.settings.colorMode === 'dark';
             ctx.fillStyle = isDark ? 'rgba(245,244,240,0.14)' : 'rgba(20,20,19,0.16)';
             for (let i = 0; i < dots.length; i++) {
-              ctx.beginPath();
-              ctx.arc(dots[i].ox, dots[i].oy, 1.15, 0, Math.PI * 2);
-              ctx.fill();
+              ctx.beginPath(); ctx.arc(dots[i].ox, dots[i].oy, 1.15, 0, Math.PI * 2); ctx.fill();
             }
           }
           applyCardWiggle(0);
@@ -1666,7 +1685,6 @@ B.Tech in Electronics & Communication`
           return;
         }
 
-        // Smooth lerp cursor & velocity decay
         smooth.normX += (pointer.normX - smooth.normX) * 0.085;
         smooth.normY += (pointer.normY - smooth.normY) * 0.085;
         pointer.vx *= 0.88;
@@ -1674,7 +1692,6 @@ B.Tech in Electronics & Communication`
         smooth.vx += (pointer.vx - smooth.vx) * 0.14;
         smooth.vy += (pointer.vy - smooth.vy) * 0.14;
 
-        // Multi-depth Parallax Orbs + Grid Layer
         const pScale = intensityScale * (bgTheme === 'parallax' ? 1.25 : 0.85);
         if (gridLayer) {
           gridLayer.style.opacity = bgTheme === 'ripple' ? '0' : '0.85';
@@ -1690,7 +1707,6 @@ B.Tech in Electronics & Communication`
         const isDark = state.settings.colorMode === 'dark';
 
         if (bgTheme === 'parallax') {
-          // Draw 3-depth floating geometric nodes reacting strongly in parallax + subtle ambient drift
           const t = now * 0.001;
           for (let i = 0; i < particles.length; i++) {
             const p = particles[i];
@@ -1705,9 +1721,7 @@ B.Tech in Electronics & Communication`
             ctx.lineWidth = 1.25;
 
             if (p.shape === 0) {
-              ctx.beginPath();
-              ctx.arc(px, py, p.size * 1.5, 0, Math.PI * 2);
-              ctx.stroke();
+              ctx.beginPath(); ctx.arc(px, py, p.size * 1.5, 0, Math.PI * 2); ctx.stroke();
             } else if (p.shape === 1) {
               const s = p.size * 1.4;
               ctx.beginPath();
@@ -1715,13 +1729,10 @@ B.Tech in Electronics & Communication`
               ctx.moveTo(px, py - s); ctx.lineTo(px, py + s);
               ctx.stroke();
             } else {
-              ctx.beginPath();
-              ctx.arc(px, py, p.size * 0.75, 0, Math.PI * 2);
-              ctx.fill();
+              ctx.beginPath(); ctx.arc(px, py, p.size * 0.75, 0, Math.PI * 2); ctx.fill();
             }
           }
         } else if (bgTheme === 'ripple') {
-          // Ripple Dot-Matrix with spring physics + expanding click wave rings
           for (let w = clickWaves.length - 1; w >= 0; w--) {
             clickWaves[w].r += 9;
             clickWaves[w].life *= 0.94;
@@ -1752,7 +1763,6 @@ B.Tech in Electronics & Communication`
               d.vy += (d.oy - d.y) * 0.11;
             }
 
-            // Add expanding click ripple impulses
             for (let w = 0; w < clickWaves.length; w++) {
               const wave = clickWaves[w];
               const wdx = d.ox - wave.x;
@@ -1776,28 +1786,20 @@ B.Tech in Electronics & Communication`
               ctx.fillStyle = d.tint === 0
                 ? `rgba(${rgb1}, ${(0.24 + influence * 0.65).toFixed(2)})`
                 : `rgba(${rgb2}, ${(0.22 + influence * 0.60).toFixed(2)})`;
-              ctx.beginPath();
-              ctx.arc(d.x, d.y, 1.2 + influence * 1.6, 0, Math.PI * 2);
-              ctx.fill();
+              ctx.beginPath(); ctx.arc(d.x, d.y, 1.2 + influence * 1.6, 0, Math.PI * 2); ctx.fill();
             } else {
               ctx.fillStyle = `rgba(${baseRgb}, ${isDark ? 0.16 : 0.18})`;
-              ctx.beginPath();
-              ctx.arc(d.x, d.y, 1.15, 0, Math.PI * 2);
-              ctx.fill();
+              ctx.beginPath(); ctx.arc(d.x, d.y, 1.15, 0, Math.PI * 2); ctx.fill();
             }
           }
         }
 
-        // Apply subtle kinetic wiggle to UI cards in parallax/ripple/aurora modes
         applyCardWiggle(intensityScale);
-
         rafId = requestAnimationFrame(tick);
       }
 
       function ensureRunning() {
-        if (!rafId && !document.hidden) {
-          rafId = requestAnimationFrame(tick);
-        }
+        if (!rafId && !document.hidden) rafId = requestAnimationFrame(tick);
       }
 
       rebuildField();
@@ -1832,12 +1834,8 @@ B.Tech in Electronics & Communication`
       }
 
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden && rafId) {
-          cancelAnimationFrame(rafId);
-          rafId = null;
-        } else if (!document.hidden) {
-          ensureRunning();
-        }
+        if (document.hidden && rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        else if (!document.hidden) ensureRunning();
       });
 
       ensureRunning();
@@ -1845,7 +1843,7 @@ B.Tech in Electronics & Communication`
     }
 
     // =========================================================================
-    // 3. SPOTLIGHT CARDS, 3D PERSPECTIVE TILT & MAGNETIC CTAS
+    // 3. SPOTLIGHT CARDS, 3D TILT & MAGNETIC CTAS
     // =========================================================================
     function bindInteractiveMotion(root = document) {
       const disableHeavy = REDUCED_MOTION_QUERY.matches || COARSE_POINTER_QUERY.matches;
@@ -1874,9 +1872,7 @@ B.Tech in Electronics & Communication`
         });
 
         card.addEventListener('pointerleave', () => {
-          if (card.classList.contains('tilt-card')) {
-            card.style.transform = '';
-          }
+          if (card.classList.contains('tilt-card')) card.style.transform = '';
         });
       });
 
@@ -1924,22 +1920,37 @@ B.Tech in Electronics & Communication`
       updateJDCounter();
       setupEventListeners();
       setupDialogFallbacks();
+      detectBrowserNativeWebAI();
       probeBackendHealth(false);
     });
+
+    async function detectBrowserNativeWebAI() {
+      try {
+        if ('LanguageModel' in window && typeof window.LanguageModel?.availability === 'function') {
+          const status = await window.LanguageModel.availability();
+          state.browserNativeAiAvailable = status === 'available' || status === 'downloadable' || status === 'readily';
+        } else if (window.ai?.languageModel?.capabilities) {
+          const caps = await window.ai.languageModel.capabilities();
+          state.browserNativeAiAvailable = caps?.available === 'readily';
+        }
+      } catch (e) {
+        state.browserNativeAiAvailable = false;
+      }
+      const el = document.getElementById('modal-webai-state');
+      if (el) {
+        el.textContent = state.browserNativeAiAvailable ? 'Chrome Prompt API + Semantic AI' : 'Semantic TF-IDF + Ontology';
+      }
+    }
 
     function loadSavedSettings() {
       try {
         const raw = localStorage.getItem('cognivue_settings_v1');
-        if (raw) {
-          state.settings = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
-        }
+        if (raw) state.settings = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
       } catch (e) {}
     }
 
     function persistSettings() {
-      try {
-        localStorage.setItem('cognivue_settings_v1', JSON.stringify(state.settings));
-      } catch (e) {}
+      try { localStorage.setItem('cognivue_settings_v1', JSON.stringify(state.settings)); } catch (e) {}
     }
 
     function applyAllSettings() {
@@ -1948,7 +1959,6 @@ B.Tech in Electronics & Communication`
       document.documentElement.setAttribute('data-palette', s.palette);
       document.body.setAttribute('data-density', s.density);
 
-      // Sync Settings Modal Controls
       const lightBtn = document.getElementById('set-mode-light');
       const darkBtn = document.getElementById('set-mode-dark');
       if (lightBtn && darkBtn) {
@@ -2003,7 +2013,6 @@ B.Tech in Electronics & Communication`
 
       const gapsChk = document.getElementById('setting-show-gaps');
       if (gapsChk) gapsChk.checked = s.showGaps;
-
       if (kineticController) kineticController.ensureRunning();
     }
 
@@ -2013,45 +2022,19 @@ B.Tech in Electronics & Communication`
       lucide.createIcons();
     }
 
-    function setColorMode(mode) {
-      state.settings.colorMode = mode;
-      persistSettings();
-      applyAllSettings();
-    }
-
-    function setBgTheme(bgTheme) {
-      state.settings.bgTheme = bgTheme;
-      persistSettings();
-      applyAllSettings();
-    }
-
-    function setPalette(palette) {
-      state.settings.palette = palette;
-      persistSettings();
-      applyAllSettings();
-    }
-
-    function setMotionIntensity(level) {
-      state.settings.motionIntensity = level;
-      persistSettings();
-      applyAllSettings();
-    }
+    function setColorMode(mode) { state.settings.colorMode = mode; persistSettings(); applyAllSettings(); }
+    function setBgTheme(bgTheme) { state.settings.bgTheme = bgTheme; persistSettings(); applyAllSettings(); }
+    function setPalette(palette) { state.settings.palette = palette; persistSettings(); applyAllSettings(); }
+    function setMotionIntensity(level) { state.settings.motionIntensity = level; persistSettings(); applyAllSettings(); }
 
     function setShortlistThreshold(val) {
       state.settings.shortlistThreshold = parseInt(val, 10) || 75;
       persistSettings();
       applyAllSettings();
-      if (state.results.length) {
-        updateKPIs();
-        renderLeaderboard();
-      }
+      if (state.results.length) { updateKPIs(); renderLeaderboard(); if (state.stageView === 'graph') renderSkillRoleGraph(); }
     }
 
-    function setDensity(density) {
-      state.settings.density = density;
-      persistSettings();
-      applyAllSettings();
-    }
+    function setDensity(density) { state.settings.density = density; persistSettings(); applyAllSettings(); }
 
     function setBlindMode(enabled) {
       state.settings.blindMode = Boolean(enabled);
@@ -2059,9 +2042,10 @@ B.Tech in Electronics & Communication`
       applyAllSettings();
       if (state.results.length) {
         renderLeaderboard();
+        if (state.stageView === 'graph') renderSkillRoleGraph();
         if (document.getElementById('candidate-drawer').open) renderDrawer();
       }
-      showToast(state.settings.blindMode ? 'Blind Screening enabled — candidate identities masked.' : 'Blind Screening disabled.', 'info');
+      showToast(state.settings.blindMode ? 'Blind Screening enabled — identities masked.' : 'Blind Screening disabled.', 'info');
     }
 
     function setShowGaps(enabled) {
@@ -2075,10 +2059,7 @@ B.Tech in Electronics & Communication`
       state.settings = { ...DEFAULT_SETTINGS };
       persistSettings();
       applyAllSettings();
-      if (state.results.length) {
-        updateKPIs();
-        renderLeaderboard();
-      }
+      if (state.results.length) { updateKPIs(); renderLeaderboard(); }
       showToast('Settings restored to defaults.', 'info');
     }
 
@@ -2099,7 +2080,188 @@ B.Tech in Electronics & Communication`
     }
 
     // =========================================================================
-    // 5. BACKEND AUTO-DETECTION BRIDGE
+    // 5. MULTI-PROVIDER AI API ADAPTER + WEB AI FALLBACK
+    // =========================================================================
+    function detectProviderFromKeyJS(key) {
+      const k = (key || '').trim();
+      if (k.startsWith('AIza')) return 'gemini';
+      if (k.startsWith('sk-ant-')) return 'anthropic';
+      if (k.startsWith('gsk_')) return 'groq';
+      if (k.startsWith('sk-or-')) return 'openrouter';
+      if (k.startsWith('sk-')) return 'openai';
+      return 'gemini';
+    }
+
+    function getActiveBrowserProvider() {
+      const key = (state.sessionGeminiKey || '').trim();
+      if (!key) return { provider: null, key: '' };
+      const prov = state.aiProvider === 'auto' ? detectProviderFromKeyJS(key) : state.aiProvider;
+      return { provider: prov, key };
+    }
+
+    function onProviderSelectChange() {
+      const sel = document.getElementById('ai-provider-select').value;
+      document.getElementById('custom-ai-url-wrap').classList.toggle('hidden', sel !== 'custom');
+    }
+
+    function stripJsonFences(raw) {
+      return String(raw || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+    }
+
+    async function callBrowserAIJson(systemPrompt, userPrompt) {
+      const { provider, key } = getActiveBrowserProvider();
+      const modelOverride = (state.aiModel || '').trim();
+
+      // 1. User-supplied API key across popular AI providers
+      if (provider && key) {
+        if (provider === 'gemini') {
+          const model = modelOverride || 'gemini-2.5-flash';
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: userPrompt }] }],
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+            })
+          });
+          if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+          const data = await res.json();
+          return { data: JSON.parse(stripJsonFences(data.candidates[0].content.parts[0].text)), engine: `Gemini (${model})` };
+        }
+
+        if (provider === 'anthropic') {
+          const model = modelOverride || 'claude-3-5-haiku-latest';
+          const res = await fetch('https://api.anthropic.com/v1/messages', {
+            method: 'POST',
+            headers: {
+              'x-api-key': key,
+              'anthropic-version': '2023-06-01',
+              'content-type': 'application/json',
+              'anthropic-dangerous-direct-browser-access': 'true'
+            },
+            body: JSON.stringify({
+              model,
+              max_tokens: 2048,
+              temperature: 0.2,
+              system: `${systemPrompt}\nReturn ONLY valid JSON.`,
+              messages: [{ role: 'user', content: userPrompt }]
+            })
+          });
+          if (!res.ok) throw new Error(`Claude HTTP ${res.status}`);
+          const data = await res.json();
+          const txt = (data.content || []).map(b => b.text || '').join('');
+          return { data: JSON.parse(stripJsonFences(txt)), engine: `Claude (${model})` };
+        }
+
+        const endpoints = {
+          openai: 'https://api.openai.com/v1/chat/completions',
+          groq: 'https://api.groq.com/openai/v1/chat/completions',
+          openrouter: 'https://openrouter.ai/api/v1/chat/completions',
+          mistral: 'https://api.mistral.ai/v1/chat/completions',
+          custom: (state.aiCustomBaseUrl || '').trim()
+        };
+        const defaultModels = {
+          openai: 'gpt-4o-mini',
+          groq: 'llama-3.3-70b-versatile',
+          openrouter: 'meta-llama/llama-3.3-70b-instruct',
+          mistral: 'mistral-small-latest',
+          custom: 'llama3.2'
+        };
+        const endpoint = endpoints[provider];
+        if (!endpoint) throw new Error('Missing custom AI endpoint URL');
+        const model = modelOverride || defaultModels[provider];
+        const body = {
+          model,
+          temperature: 0.2,
+          messages: [
+            { role: 'system', content: `${systemPrompt}\nOutput strictly valid JSON.` },
+            { role: 'user', content: userPrompt }
+          ]
+        };
+        if (provider === 'openai' || provider === 'groq') body.response_format = { type: 'json_object' };
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) throw new Error(`${provider} HTTP ${res.status}`);
+        const data = await res.json();
+        return { data: JSON.parse(stripJsonFences(data.choices[0].message.content)), engine: `${provider.toUpperCase()} (${model})` };
+      }
+
+      // 2. Keyless Browser Built-in Web AI (Chrome Prompt API / Gemini Nano)
+      if (state.browserNativeAiAvailable && 'LanguageModel' in window) {
+        const session = await window.LanguageModel.create({ systemPrompt: `${systemPrompt} Return ONLY valid JSON.` });
+        const raw = await session.prompt(userPrompt);
+        return { data: JSON.parse(stripJsonFences(raw)), engine: 'Browser Native Web AI' };
+      }
+
+      throw new Error('No external or browser-native LLM active');
+    }
+
+    async function callBrowserVisionOCR(pagesBase64, fileName) {
+      const { provider, key } = getActiveBrowserProvider();
+      if (!provider || !key || !pagesBase64.length) throw new Error('No Vision API key configured');
+      const prompt = `Exact OCR parser for resume "${fileName}". Transcribe ALL visible text cleanly (headings, bullets, dates, skills, metrics). Plain text only.`;
+
+      if (provider === 'gemini') {
+        const model = (state.aiModel || '').trim() || 'gemini-2.5-flash';
+        const parts = [{ text: prompt }];
+        pagesBase64.slice(0, 3).forEach(uri => {
+          parts.push({ inlineData: { mimeType: 'image/png', data: uri.split(',')[1] } });
+        });
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.0 } })
+        });
+        if (!res.ok) throw new Error(`Gemini Vision HTTP ${res.status}`);
+        const data = await res.json();
+        return { text: data.candidates[0].content.parts[0].text.trim(), engine: `Gemini Vision (${model})` };
+      }
+
+      if (provider === 'anthropic') {
+        const model = (state.aiModel || '').trim() || 'claude-3-5-haiku-latest';
+        const content = pagesBase64.slice(0, 3).map(uri => ({
+          type: 'image',
+          source: { type: 'base64', media_type: 'image/png', data: uri.split(',')[1] }
+        }));
+        content.push({ type: 'text', text: prompt });
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },
+          body: JSON.stringify({ model, max_tokens: 3000, messages: [{ role: 'user', content }] })
+        });
+        if (!res.ok) throw new Error(`Claude Vision HTTP ${res.status}`);
+        const data = await res.json();
+        return { text: data.content.map(b => b.text || '').join('').trim(), engine: `Claude Vision (${model})` };
+      }
+
+      const endpoints = {
+        openai: 'https://api.openai.com/v1/chat/completions',
+        groq: 'https://api.groq.com/openai/v1/chat/completions',
+        openrouter: 'https://openrouter.ai/api/v1/chat/completions',
+        mistral: 'https://api.mistral.ai/v1/chat/completions',
+        custom: (state.aiCustomBaseUrl || '').trim()
+      };
+      const endpoint = endpoints[provider];
+      if (!endpoint) throw new Error('Vision endpoint unavailable');
+      const model = (state.aiModel || '').trim() || (provider === 'groq' ? 'meta-llama/llama-4-scout-17b-16e-instruct' : 'gpt-4o-mini');
+      const content = [{ type: 'text', text: prompt }, ...pagesBase64.slice(0, 3).map(url => ({ type: 'image_url', image_url: { url } }))];
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model, temperature: 0.0, messages: [{ role: 'user', content }] })
+      });
+      if (!res.ok) throw new Error(`Vision HTTP ${res.status}`);
+      const data = await res.json();
+      return { text: data.choices[0].message.content.trim(), engine: `${provider.toUpperCase()} Vision` };
+    }
+
+    // =========================================================================
+    // 6. BACKEND AUTO-DETECTION BRIDGE
     // =========================================================================
     async function probeBackendHealth(showFeedback = false) {
       const baseUrl = getBackendBaseUrl();
@@ -2107,7 +2269,7 @@ B.Tech in Electronics & Communication`
         state.backendAvailable = false;
         state.backendInfo = null;
         updateBackendStatusUI();
-        if (showFeedback) showToast('Static hosting detected — using In-Browser PDF.js + TF-IDF NLP.', 'info');
+        if (showFeedback) showToast('Static hosting active — using Browser Web AI + PDF.js.', 'info');
         return;
       }
 
@@ -2128,7 +2290,7 @@ B.Tech in Electronics & Communication`
         state.backendAvailable = false;
         state.backendInfo = null;
         updateBackendStatusUI();
-        if (showFeedback) showToast('FastAPI backend offline — using Browser Fallback (PDF.js + TF-IDF).', 'info');
+        if (showFeedback) showToast('FastAPI backend offline — using Browser Web AI Fallback.', 'info');
       }
     }
 
@@ -2138,37 +2300,37 @@ B.Tech in Electronics & Communication`
       const modalState = document.getElementById('modal-backend-state');
       const modalUrl = document.getElementById('modal-backend-url');
       const modalPdf = document.getElementById('modal-pdf-parser');
-      const modalNlp = document.getElementById('modal-nlp-engine');
       const modalGemini = document.getElementById('modal-gemini-state');
 
       if (modalUrl) modalUrl.textContent = getBackendBaseUrl() || 'Static / Browser Only';
+      const activeBr = getActiveBrowserProvider();
 
       if (state.backendAvailable) {
         if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
         if (text) text.textContent = 'API: Connected (FastAPI)';
-        if (modalState) {
-          modalState.textContent = 'Connected (Online)';
-          modalState.className = 'font-mono font-semibold text-emerald-600';
-        }
-        if (modalPdf) modalPdf.textContent = state.backendInfo?.pdfParser || 'PyMuPDF (fitz)';
-        if (modalNlp) modalNlp.textContent = state.backendInfo?.nlpEngine || 'scikit-learn TF-IDF';
+        if (modalState) { modalState.textContent = 'Connected (Online)'; modalState.className = 'font-mono font-semibold text-emerald-600'; }
+        if (modalPdf) modalPdf.textContent = state.backendInfo?.pdfParser || 'PyMuPDF + Vision OCR';
         if (modalGemini) {
-          const ready = Boolean(state.backendInfo?.geminiConfigured);
-          modalGemini.textContent = ready ? `Configured (${state.backendInfo.geminiModel})` : 'Not set (NLP Fallback)';
-          modalGemini.className = ready ? 'font-mono text-emerald-600' : 'font-mono text-amber-600';
+          const envProvs = state.backendInfo?.configuredProviders || [];
+          if (activeBr.provider) {
+            modalGemini.textContent = `Session Key (${activeBr.provider.toUpperCase()})`;
+            modalGemini.className = 'font-mono text-emerald-600';
+          } else if (envProvs.length) {
+            modalGemini.textContent = `Server (${envProvs.join(', ').toUpperCase()})`;
+            modalGemini.className = 'font-mono text-emerald-600';
+          } else {
+            modalGemini.textContent = 'Keyless NLP / Web AI';
+            modalGemini.className = 'font-mono text-amber-600';
+          }
         }
       } else {
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        if (text) text.textContent = 'Engine: Browser Fallback';
-        if (modalState) {
-          modalState.textContent = 'Browser Mode (Active)';
-          modalState.className = 'font-mono font-semibold text-amber-600';
-        }
-        if (modalPdf) modalPdf.textContent = 'PDF.js / DOCX / TXT';
-        if (modalNlp) modalNlp.textContent = 'Local TF-IDF Cosine';
+        if (dot) dot.className = activeBr.provider ? 'w-2 h-2 rounded-full bg-blue-500 animate-pulse' : 'w-2 h-2 rounded-full bg-amber-500';
+        if (text) text.textContent = activeBr.provider ? `AI: ${activeBr.provider.toUpperCase()} (Browser)` : 'Engine: Web AI Fallback';
+        if (modalState) { modalState.textContent = 'Browser Mode (Active)'; modalState.className = 'font-mono font-semibold text-amber-600'; }
+        if (modalPdf) modalPdf.textContent = 'PDF.js + Vision OCR';
         if (modalGemini) {
-          modalGemini.textContent = state.sessionGeminiKey ? 'Session Key Active' : 'Offline Fallback';
-          modalGemini.className = state.sessionGeminiKey ? 'font-mono text-blue-600' : 'font-mono text-slate-500';
+          modalGemini.textContent = activeBr.provider ? `Session (${activeBr.provider.toUpperCase()})` : 'Keyless Web AI Fallback';
+          modalGemini.className = activeBr.provider ? 'font-mono text-blue-600' : 'font-mono text-slate-500';
         }
       }
     }
@@ -2176,32 +2338,371 @@ B.Tech in Electronics & Communication`
     function openEngineModal() {
       probeBackendHealth(false);
       document.getElementById('session-gemini-key').value = state.sessionGeminiKey;
+      document.getElementById('ai-provider-select').value = state.aiProvider;
+      document.getElementById('ai-model-input').value = state.aiModel;
+      document.getElementById('ai-custom-base-url').value = state.aiCustomBaseUrl;
       document.getElementById('custom-backend-url').value = state.customBackendUrl;
+      onProviderSelectChange();
       document.getElementById('engine-modal').showModal();
       lucide.createIcons();
     }
 
     function saveSessionKey() {
-      const val = document.getElementById('session-gemini-key').value.trim();
+      state.sessionGeminiKey = document.getElementById('session-gemini-key').value.trim();
+      state.aiProvider = document.getElementById('ai-provider-select').value;
+      state.aiModel = document.getElementById('ai-model-input').value.trim();
+      state.aiCustomBaseUrl = document.getElementById('ai-custom-base-url').value.trim();
       const customUrl = document.getElementById('custom-backend-url').value.trim().replace(/\/+$/, '');
-      state.sessionGeminiKey = val;
       state.customBackendUrl = customUrl;
       if (customUrl) sessionStorage.setItem('cognivue_backend_url', customUrl);
       else sessionStorage.removeItem('cognivue_backend_url');
       probeBackendHealth(Boolean(customUrl));
       updateBackendStatusUI();
       document.getElementById('engine-modal').close();
-      if (val) showToast('Session Gemini API key updated in memory.', 'info');
+      if (state.sessionGeminiKey) {
+        const { provider } = getActiveBrowserProvider();
+        showToast(`AI API configured (${(provider || 'auto').toUpperCase()}) in session memory.`, 'success');
+      } else {
+        showToast('Using keyless Web AI & Local NLP fallback.', 'info');
+      }
     }
 
     // =========================================================================
-    // 6. EVENT LISTENERS & TOASTS
+    // 7. DYNAMIC AI SEARCH SUGGESTIONS & ONE-CLICK "AI AUTO-FILL JD"
+    // =========================================================================
+    const JS_DOMAIN_CLUSTERS = [
+      {
+        domain: 'Embedded & Firmware Systems',
+        triggers: ['embedded', 'firmware', 'rtos', 'stm32', 'esp32', 'rust', 'fpga', 'verilog', 'bare-metal', 'iot', 'can bus', 'spi', 'i2c'],
+        skills: ['Embedded Rust', 'C/C++', 'RTOS', 'HAL/Drivers', 'SPI/I2C/UART', 'JTAG/SWD', 'DMA', 'Memory Safety'],
+        variants: ['Senior Embedded Systems Engineer', 'Bare-Metal Firmware Architect', 'IoT Edge Firmware Developer'],
+        focus: 'deterministic low-level firmware, hardware abstraction layers, and memory-constrained real-time systems'
+      },
+      {
+        domain: 'Clinical & Biomedical NLP / Healthcare AI',
+        triggers: ['clinical', 'biomedical', 'medical', 'healthcare', 'ehr', 'fhir', 'hl7', 'hipaa', 'bioinformatics', 'genomics'],
+        skills: ['Clinical NLP', 'Python', 'PyTorch', 'HuggingFace', 'FHIR/HL7', 'BioBERT', 'NER', 'HIPAA Compliance'],
+        variants: ['Biomedical NLP Scientist', 'Healthcare AI Engineer', 'Clinical Data & LLM Specialist'],
+        focus: 'de-identified EHR text mining, medical entity normalization, and HIPAA-compliant ML pipelines'
+      },
+      {
+        domain: 'Game AI & Real-Time Simulation',
+        triggers: ['game', 'behavior tree', 'unreal', 'unity', 'godot', 'navmesh', 'pathfinding', 'shader', 'gameplay', 'npc', 'robotics', 'ros2'],
+        skills: ['C++', 'Behavior Trees', 'A* / NavMesh', 'Unreal Engine', 'Unity / C#', 'GOAP', 'Utility AI', 'State Machines'],
+        variants: ['Gameplay & AI Systems Engineer', 'Autonomous Agent Behavior Programmer', 'Simulation & Navigation Engineer'],
+        focus: 'responsive NPC decision architectures, spatial pathfinding, and frame-budgeted simulation loops'
+      },
+      {
+        domain: 'Growth, Product & Experimentation Analytics',
+        triggers: ['growth', 'product analyst', 'funnel', 'retention', 'cohort', 'a/b', 'experimentation', 'mixpanel', 'amplitude', 'monetization'],
+        skills: ['SQL', 'A/B Testing', 'Cohort Analysis', 'Python', 'Amplitude/Mixpanel', 'dbt', 'Causal Inference', 'Tableau'],
+        variants: ['Senior Product Analytics Lead', 'Growth Experimentation Analyst', 'Revenue & Retention Scientist'],
+        focus: 'self-serve acquisition funnels, multi-variant experimentation, and product-led revenue modeling'
+      },
+      {
+        domain: 'AI / Machine Learning & LLMs',
+        triggers: ['ai', 'ml', 'machine learning', 'nlp', 'llm', 'rag', 'deep learning', 'pytorch', 'tensorflow', 'transformer', 'agent', 'computer vision'],
+        skills: ['Python', 'PyTorch', 'NLP', 'LLMs', 'RAG', 'FastAPI', 'Scikit-learn', 'Docker', 'SQL'],
+        variants: ['Applied AI & LLM Engineer', 'MLOps & Inference Engineer', 'NLP Systems Architect'],
+        focus: 'production model training, RAG retrieval pipelines, and low-latency inference APIs'
+      },
+      {
+        domain: 'Full-Stack & Platform Engineering',
+        triggers: ['full-stack', 'fullstack', 'react', 'next', 'typescript', 'node', 'frontend', 'backend', 'fastapi', 'django', 'graphql', 'web'],
+        skills: ['TypeScript', 'React', 'Python', 'FastAPI', 'PostgreSQL', 'REST APIs', 'Tailwind CSS', 'Docker'],
+        variants: ['Senior Full-Stack Product Engineer', 'Platform & API Architect', 'Frontend Systems Engineer'],
+        focus: 'accessible reactive interfaces, resilient API contracts, and relational query tuning'
+      },
+      {
+        domain: 'Cloud, DevOps & Security Engineering',
+        triggers: ['devops', 'sre', 'cloud', 'kubernetes', 'k8s', 'terraform', 'aws', 'gcp', 'azure', 'security', 'appsec', 'cryptography'],
+        skills: ['Kubernetes', 'Terraform', 'AWS/GCP', 'Docker', 'CI/CD', 'Observability', 'Linux', 'IAM & Zero Trust'],
+        variants: ['Site Reliability Engineer (SRE)', 'Cloud Security Architect', 'Platform Infrastructure Lead'],
+        focus: 'reproducible infrastructure-as-code, zero-downtime deployments, and defense-in-depth security'
+      },
+      {
+        domain: 'Data Engineering & BI',
+        triggers: ['data analyst', 'data engineer', 'etl', 'spark', 'airflow', 'snowflake', 'bigquery', 'power bi', 'tableau', 'pandas', 'sql'],
+        skills: ['SQL', 'Python', 'Pandas', 'dbt', 'Apache Spark', 'Airflow', 'Power BI', 'Snowflake/BigQuery'],
+        variants: ['Analytics Engineer', 'Senior BI & Data Strategist', 'Streaming Data Pipeline Engineer'],
+        focus: 'governed analytical warehouses, automated data quality checks, and executive KPI telemetry'
+      }
+    ];
+
+    function matchDomainClustersJS(query) {
+      const q = (query || '').toLowerCase();
+      return JS_DOMAIN_CLUSTERS
+        .map(c => {
+          let score = c.triggers.reduce((acc, t) => acc + (q.includes(t) ? 2 : 0), 0);
+          (q.match(/[a-z0-9+#]+/g) || []).forEach(tok => {
+            if (tok.length > 2 && c.skills.some(s => s.toLowerCase().includes(tok))) score += 1;
+          });
+          return { score, cluster: c };
+        })
+        .filter(x => x.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .map(x => x.cluster);
+    }
+
+    function extractQuerySkillsJS(query) {
+      const stop = new Set(['senior','junior','lead','staff','principal','engineer','developer','programmer','analyst','researcher','manager','specialist','architect','and','for','with','the','embedded','firmware','clinical','growth','product','game','behavior','tree']);
+      return (query.match(/[A-Za-z0-9+#./-]+/g) || [])
+        .map(t => t.replace(/^[.,-/]+|[.,-/]+$/g, ''))
+        .filter(t => t.length >= 2 && !stop.has(t.toLowerCase()))
+        .map(t => /[A-Z]/.test(t) ? t : t.charAt(0).toUpperCase() + t.slice(1));
+    }
+
+    function generateSearchSuggestionsJS(query) {
+      const cleanQ = query.replace(/\s+/g, ' ').trim();
+      const titleQ = /[A-Z]/.test(cleanQ) ? cleanQ : cleanQ.replace(/\b\w/g, c => c.toUpperCase());
+      const matched = matchDomainClustersJS(cleanQ);
+      const primary = matched[0] || JS_DOMAIN_CLUSTERS[4];
+      const secondary = matched[1] || null;
+
+      const merged = [];
+      [...primary.skills, ...extractQuerySkillsJS(cleanQ), ...(secondary ? secondary.skills.slice(0, 3) : [])].forEach(s => {
+        if (!merged.some(e => e.toLowerCase() === s.toLowerCase())) merged.push(s);
+      });
+
+      const suggestions = [
+        { title: titleQ, domain: primary.domain, relatedVariants: primary.variants, inferredSkills: merged.slice(0, 8), summary: `Core track focused on ${primary.focus}.` },
+        { title: /^(senior|lead|principal)\b/i.test(titleQ) ? `Principal ${titleQ}` : `Senior ${titleQ}`, domain: primary.domain, relatedVariants: [`Lead ${titleQ}`, `${titleQ} Architect`], inferredSkills: [...merged.slice(0, 6), 'System Design', 'Architecture'].slice(0, 8), summary: `Senior leadership track for ${titleQ}.` },
+        { title: primary.variants[0], domain: primary.domain, relatedVariants: primary.variants.slice(1), inferredSkills: primary.skills.slice(0, 7), summary: `Adjacent specialization within ${primary.domain}.` }
+      ];
+      if (secondary) {
+        suggestions.push({
+          title: `${titleQ} (${secondary.domain.split('&')[0].trim()})`,
+          domain: `${primary.domain} × ${secondary.domain}`,
+          relatedVariants: secondary.variants.slice(0, 2),
+          inferredSkills: [...primary.skills.slice(0, 4), ...secondary.skills.slice(0, 4)],
+          summary: `Hybrid cross-functional role.`
+        });
+      }
+      return { suggestions, engine: 'Web AI Semantic Synthesizer' };
+    }
+
+    function generateJDAutofillJS(roleTitle) {
+      const clean = roleTitle.replace(/\s+/g, ' ').trim() || 'Software & AI Engineer';
+      const displayTitle = /[A-Z]/.test(clean) ? clean : clean.replace(/\b\w/g, c => c.toUpperCase());
+      const matched = matchDomainClustersJS(clean);
+      const primary = matched[0] || JS_DOMAIN_CLUSTERS[4];
+      const secondary = matched[1] || null;
+      const skills = [];
+      [...primary.skills, ...extractQuerySkillsJS(clean), ...(secondary ? secondary.skills.slice(0, 2) : [])].forEach(s => {
+        if (!skills.some(e => e.toLowerCase() === s.toLowerCase())) skills.push(s);
+      });
+      const finalSkills = skills.slice(0, 8);
+      const isSenior = /\b(senior|lead|staff|principal|architect)\b/i.test(clean);
+      const isResearch = /\b(research|scientist|clinical|phd|nlp|biomedical)\b/i.test(clean);
+      const yrsReq = isSenior ? '4+ years' : '2+ years';
+      const eduReq = isResearch
+        ? 'M.S. / Ph.D. or equivalent research track record in Computer Science, Computational Linguistics, or quantitative field.'
+        : 'B.Tech / B.S. in Computer Science, Engineering, or equivalent practical production experience.';
+      const weights = isResearch ? { skills: 45, experience: 35, education: 20 }
+        : isSenior ? { skills: 50, experience: 40, education: 10 }
+        : { skills: 55, experience: 30, education: 15 };
+
+      const jdText = `We are seeking a ${displayTitle} to join our core ${primary.domain} group and drive ${primary.focus}.
+
+Responsibilities:
+- Architect, implement, and ship production solutions leveraging ${finalSkills.slice(0, 4).join(', ')}.
+- Own end-to-end reliability, latency optimization, and measurable quality benchmarks across core workflows.
+- Partner closely with cross-functional engineering, product, and domain leads from design review through deployment.
+- Establish automated validation, observability, and reproducible documentation standards.
+
+Requirements:
+- ${yrsReq} of hands-on experience in ${displayTitle} or closely related ${primary.domain} roles.
+- Demonstrated mastery of ${finalSkills.slice(0, 5).join(', ')}.
+- ${eduReq}`;
+
+      return { jdTitle: displayTitle, jdText, prioritySkills: finalSkills, weights, domain: primary.domain, engine: 'Web AI JD Synthesizer' };
+    }
+
+    let roleSearchTimer = null;
+    let lastSuggestionsList = [];
+
+    function handleRoleTitleInput(value) {
+      const q = (value || '').trim();
+      const pop = document.getElementById('jd-suggestions-popover');
+      if (q.length < 2) {
+        pop.classList.add('hidden');
+        return;
+      }
+      clearTimeout(roleSearchTimer);
+      roleSearchTimer = setTimeout(() => fetchDynamicRoleSuggestions(q), 260);
+    }
+
+    async function fetchDynamicRoleSuggestions(query) {
+      const pop = document.getElementById('jd-suggestions-popover');
+      const tag = document.getElementById('role-search-engine-tag');
+      let result = null;
+
+      // 1. Try backend /api/search-suggestions if available
+      if (state.backendAvailable && getBackendBaseUrl()) {
+        try {
+          const res = await fetch(`${getBackendBaseUrl()}/api/search-suggestions`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              query,
+              provider: state.aiProvider,
+              api_key: state.sessionGeminiKey || null,
+              model: state.aiModel || null,
+              base_url: state.aiCustomBaseUrl || null
+            })
+          });
+          if (res.ok) result = await res.json();
+        } catch (e) {}
+      }
+
+      // 2. Try Browser AI key / Web AI if backend offline
+      if (!result && !state.localNlpMode && (state.sessionGeminiKey || state.browserNativeAiAvailable)) {
+        try {
+          const out = await callBrowserAIJson(
+            'Return JSON with key "suggestions": array of 4 objects {title, domain, relatedVariants (2-3 strings), inferredSkills (6-8 strings), summary}.',
+            `Generate dynamic role suggestions and inferred must-have skills for: "${query}".`
+          );
+          if (Array.isArray(out.data?.suggestions)) {
+            result = { suggestions: out.data.suggestions, engine: out.engine };
+          }
+        } catch (e) {}
+      }
+
+      // 3. Instant Semantic Synthesizer fallback
+      if (!result) result = generateSearchSuggestionsJS(query);
+
+      lastSuggestionsList = result.suggestions || [];
+      if (tag) tag.textContent = result.engine || 'Dynamic AI Search';
+
+      if (!lastSuggestionsList.length) {
+        pop.classList.add('hidden');
+        return;
+      }
+
+      pop.innerHTML = `
+        <div class="flex items-center justify-between px-1.5 pb-1 border-b text-[10px] font-mono" style="border-color: var(--border-hairline); color: var(--text-muted);">
+          <span>AI Role &amp; Skill Suggestions</span>
+          <button type="button" onclick="document.getElementById('jd-suggestions-popover').classList.add('hidden')" class="hover:text-rose-500 cursor-pointer">&times; Close</button>
+        </div>
+        ${lastSuggestionsList.map((s, idx) => `
+          <div onclick="applyRoleSuggestion(${idx})" class="p-2 rounded-lg hover:bg-[var(--bg-subtle-hover)] cursor-pointer transition space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold" style="color: var(--text-primary)">${escapeHtml(s.title)}</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-mono pill-secondary shrink-0">${escapeHtml(s.domain)}</span>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              ${(s.inferredSkills || []).slice(0, 5).map(sk => `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono pill-emerald">${escapeHtml(sk)}</span>`).join('')}
+            </div>
+          </div>
+        `).join('')}
+      `;
+      pop.classList.remove('hidden');
+    }
+
+    function applyRoleSuggestion(index) {
+      const item = lastSuggestionsList[index];
+      if (!item) return;
+      document.getElementById('jd-title').value = item.title;
+      document.getElementById('jd-suggestions-popover').classList.add('hidden');
+      if (Array.isArray(item.inferredSkills) && item.inferredSkills.length) {
+        state.prioritySkills = [...item.inferredSkills];
+        renderPrioritySkills();
+      }
+      showToast(`Selected "${item.title}" with ${item.inferredSkills?.length || 0} inferred skills. Click "AI Auto-Fill JD" to draft full requirements!`, 'info');
+    }
+
+    async function autoFillJD() {
+      const titleInput = document.getElementById('jd-title');
+      const role = titleInput.value.trim();
+      if (!role) {
+        showToast('Type a Target Role Title first (e.g. "Embedded Rust Firmware Engineer"), then click AI Auto-Fill JD.', 'warning');
+        titleInput.focus();
+        return;
+      }
+
+      document.getElementById('jd-suggestions-popover').classList.add('hidden');
+      const btn = document.getElementById('btn-autofill-jd');
+      const icon = document.getElementById('autofill-icon');
+      const txt = document.getElementById('autofill-text');
+      btn.disabled = true;
+      icon.setAttribute('data-lucide', 'loader-2');
+      icon.classList.add('animate-spin');
+      txt.textContent = 'Drafting...';
+      lucide.createIcons();
+
+      try {
+        let data = null;
+
+        if (state.backendAvailable && getBackendBaseUrl()) {
+          try {
+            const res = await fetch(`${getBackendBaseUrl()}/api/autofill-jd`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                role_title: role,
+                context_hint: document.getElementById('jd-text').value.trim(),
+                provider: state.aiProvider,
+                api_key: state.sessionGeminiKey || null,
+                model: state.aiModel || null,
+                base_url: state.aiCustomBaseUrl || null
+              })
+            });
+            if (res.ok) data = await res.json();
+          } catch (e) {}
+        }
+
+        if (!data && !state.localNlpMode && (state.sessionGeminiKey || state.browserNativeAiAvailable)) {
+          try {
+            const out = await callBrowserAIJson(
+              'Draft a realistic, structured Job Description. Return JSON: {jdTitle, jdText, prioritySkills (6-8 strings), weights: {skills, experience, education} summing to 100, domain}.',
+              `Target Role Prompt: ${role}`
+            );
+            data = { ...out.data, engine: out.engine };
+          } catch (e) {}
+        }
+
+        if (!data) data = generateJDAutofillJS(role);
+
+        document.getElementById('jd-title').value = data.jdTitle || role;
+        document.getElementById('jd-text').value = data.jdText || '';
+        if (Array.isArray(data.prioritySkills)) {
+          state.prioritySkills = [...data.prioritySkills];
+          renderPrioritySkills();
+        }
+        if (data.weights) {
+          const sk = clamp(data.weights.skills ?? 50, 15, 80);
+          const ex = clamp(data.weights.experience ?? 35, 10, 75);
+          const ed = Math.max(0, Math.min(50, 100 - sk - ex));
+          document.getElementById('weight-skills').value = sk;
+          document.getElementById('weight-exp').value = 100 - sk - ed;
+          document.getElementById('weight-edu').value = ed;
+          syncWeights('skills');
+        }
+        updateJDCounter();
+        if (state.stageView === 'graph') renderSkillRoleGraph();
+        showToast(`AI Auto-Filled JD & skills via ${data.engine || 'Web AI'}!`, 'success');
+      } finally {
+        btn.disabled = false;
+        icon.setAttribute('data-lucide', 'wand-2');
+        icon.classList.remove('animate-spin');
+        txt.textContent = 'AI Auto-Fill JD';
+        lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // 8. EVENT LISTENERS & TOASTS
     // =========================================================================
     function setupEventListeners() {
       document.getElementById('skill-input').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          addPrioritySkillFromInput();
+        if (e.key === 'Enter') { e.preventDefault(); addPrioritySkillFromInput(); }
+      });
+
+      document.addEventListener('click', (e) => {
+        const pop = document.getElementById('jd-suggestions-popover');
+        const titleInput = document.getElementById('jd-title');
+        if (pop && !pop.contains(e.target) && e.target !== titleInput) {
+          pop.classList.add('hidden');
         }
       });
 
@@ -2220,11 +2721,11 @@ B.Tech in Electronics & Communication`
         if (state.localNlpMode) {
           badge.className = 'hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-semibold pill-amber';
           dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
-          text.textContent = 'Fast Local NLP';
+          text.textContent = 'Offline Web AI';
         } else {
           badge.className = 'hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-semibold pill-emerald';
           dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
-          text.textContent = 'Gemini AI + NLP';
+          text.textContent = 'Web AI + Multi-API';
         }
       });
 
@@ -2243,6 +2744,7 @@ B.Tech in Electronics & Communication`
         renderResumeList();
         updateKPIs();
         renderLeaderboardEmpty();
+        if (state.stageView === 'graph') renderSkillRoleGraph();
         document.getElementById('review-engine-pill').textContent = 'Ready';
         document.getElementById('review-latency-pill').classList.add('hidden');
         document.getElementById('review-role-subtitle').textContent = 'Enter a job listing & upload resumes on the left, or launch the studio demo.';
@@ -2251,26 +2753,10 @@ B.Tech in Electronics & Communication`
 
       const dropzone = document.getElementById('dropzone');
       const fileInput = document.getElementById('file-input');
-
-      ['dragenter', 'dragover'].forEach(evt => {
-        dropzone.addEventListener(evt, (e) => {
-          e.preventDefault();
-          dropzone.classList.add('dropzone-active');
-        });
-      });
-      ['dragleave', 'drop'].forEach(evt => {
-        dropzone.addEventListener(evt, (e) => {
-          e.preventDefault();
-          dropzone.classList.remove('dropzone-active');
-        });
-      });
-      dropzone.addEventListener('drop', (e) => {
-        handleUploadedFiles(Array.from(e.dataTransfer.files || []));
-      });
-      fileInput.addEventListener('change', (e) => {
-        handleUploadedFiles(Array.from(e.target.files || []));
-        e.target.value = '';
-      });
+      ['dragenter', 'dragover'].forEach(evt => dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.add('dropzone-active'); }));
+      ['dragleave', 'drop'].forEach(evt => dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.remove('dropzone-active'); }));
+      dropzone.addEventListener('drop', (e) => handleUploadedFiles(Array.from(e.dataTransfer.files || [])));
+      fileInput.addEventListener('change', (e) => { handleUploadedFiles(Array.from(e.target.files || [])); e.target.value = ''; });
     }
 
     function showToast(message, type = 'info') {
@@ -2285,28 +2771,16 @@ B.Tech in Electronics & Communication`
       el.className = `pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-xl border shadow-xl text-xs font-medium ${styles[type] || styles.info}`;
       el.innerHTML = `<span>${escapeHtml(message)}</span>`;
       container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 220ms ease';
-        setTimeout(() => el.remove(), 230);
-      }, 3400);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 220ms ease'; setTimeout(() => el.remove(), 230); }, 3600);
     }
 
     function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
     }
-
-    function escapeAttr(str) {
-      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-    }
+    function escapeAttr(str) { return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
 
     // =========================================================================
-    // 7. JOB DESCRIPTION STUDIO & LIVE "WHAT-IF" WEIGHT SIMULATOR
+    // 9. JD STUDIO, LIVE WEIGHT SIMULATOR & DUAL-PATH PDF/DOCX/VISION PARSER
     // =========================================================================
     function loadSampleJD(key, silent = false) {
       const sample = SAMPLE_JDS[key];
@@ -2318,6 +2792,7 @@ B.Tech in Electronics & Communication`
       state.prioritySkills = [...sample.skills];
       renderPrioritySkills();
       updateJDCounter();
+      if (state.stageView === 'graph') renderSkillRoleGraph();
       if (!silent) showToast(`Loaded "${sample.title}" Job Description.`, 'info');
     }
 
@@ -2338,7 +2813,7 @@ B.Tech in Electronics & Communication`
     function renderPrioritySkills() {
       const container = document.getElementById('priority-skills-container');
       if (state.prioritySkills.length === 0) {
-        container.innerHTML = `<span class="text-xs italic" style="color: var(--text-muted)">Optional — leave blank to auto-detect skills from your JD.</span>`;
+        container.innerHTML = `<span class="text-xs italic" style="color: var(--text-muted)">Optional — leave blank to auto-detect skills or click AI Auto-Fill JD.</span>`;
         return;
       }
       container.innerHTML = state.prioritySkills.map((skill, idx) => `
@@ -2356,6 +2831,7 @@ B.Tech in Electronics & Communication`
       if (!state.prioritySkills.some(s => s.toLowerCase() === val.toLowerCase())) {
         state.prioritySkills.push(val);
         renderPrioritySkills();
+        if (state.stageView === 'graph') renderSkillRoleGraph();
       }
       input.value = '';
     }
@@ -2363,6 +2839,7 @@ B.Tech in Electronics & Communication`
     function removePrioritySkill(index) {
       state.prioritySkills.splice(index, 1);
       renderPrioritySkills();
+      if (state.stageView === 'graph') renderSkillRoleGraph();
     }
 
     function updateSpringSliderVisual(key, inputEl, val) {
@@ -2374,10 +2851,7 @@ B.Tech in Electronics & Communication`
       const badge = document.getElementById(`badge-weight-${key}`);
       if (fill) fill.style.width = `${pct}%`;
       if (thumb) thumb.style.left = `${pct}%`;
-      if (badge) {
-        badge.style.left = `${pct}%`;
-        badge.textContent = `${val}%`;
-      }
+      if (badge) { badge.style.left = `${pct}%`; badge.textContent = `${val}%`; }
     }
 
     function syncWeights(changed) {
@@ -2385,36 +2859,25 @@ B.Tech in Electronics & Communication`
       const eInput = document.getElementById('weight-exp');
       const edInput = document.getElementById('weight-edu');
 
-      let s = parseInt(sInput.value, 10);
-      let e = parseInt(eInput.value, 10);
-      let ed = parseInt(edInput.value, 10);
-
+      let s = parseInt(sInput.value, 10), e = parseInt(eInput.value, 10), ed = parseInt(edInput.value, 10);
       if (changed === 'skills') {
-        const rem = 100 - s;
-        const sumOther = e + ed || 1;
+        const rem = 100 - s, sumOther = e + ed || 1;
         e = Math.min(75, Math.max(10, Math.round((e / sumOther) * rem / 5) * 5));
         ed = rem - e;
-        if (ed < 0) { ed = 0; e = rem; }
-        if (ed > 50) { ed = 50; e = rem - 50; }
+        if (ed < 0) { ed = 0; e = rem; } if (ed > 50) { ed = 50; e = rem - 50; }
       } else if (changed === 'exp') {
-        const rem = 100 - e;
-        const sumOther = s + ed || 1;
+        const rem = 100 - e, sumOther = s + ed || 1;
         s = Math.min(80, Math.max(15, Math.round((s / sumOther) * rem / 5) * 5));
         ed = rem - s;
-        if (ed < 0) { ed = 0; s = rem; }
-        if (ed > 50) { ed = 50; s = rem - 50; }
+        if (ed < 0) { ed = 0; s = rem; } if (ed > 50) { ed = 50; s = rem - 50; }
       } else {
-        const rem = 100 - ed;
-        const sumOther = s + e || 1;
+        const rem = 100 - ed, sumOther = s + e || 1;
         s = Math.min(80, Math.max(15, Math.round((s / sumOther) * rem / 5) * 5));
         e = rem - s;
         if (e < 10) { e = 10; s = rem - 10; }
       }
 
-      sInput.value = s;
-      eInput.value = e;
-      edInput.value = ed;
-
+      sInput.value = s; eInput.value = e; edInput.value = ed;
       state.weights = { skills: s, experience: e, education: ed, exp: e + ed };
       document.getElementById('weight-skills-val').textContent = `${s}%`;
       document.getElementById('weight-exp-val').textContent = `${e}%`;
@@ -2428,34 +2891,21 @@ B.Tech in Electronics & Communication`
       document.getElementById('weight-bar-exp').style.width = `${e}%`;
       document.getElementById('weight-bar-edu').style.width = `${ed}%`;
 
-      // Live "What-If" re-ranking when results already exist
-      if (state.results.length > 0 && !state.isScreening) {
-        recalculateLiveRankings();
-      }
+      if (state.results.length > 0 && !state.isScreening) recalculateLiveRankings();
     }
 
     function recalculateLiveRankings() {
-      const wSkills = state.weights.skills / 100;
-      const wExp = state.weights.experience / 100;
-      const wEdu = state.weights.education / 100;
-
+      const wSkills = state.weights.skills / 100, wExp = state.weights.experience / 100, wEdu = state.weights.education / 100;
       state.results.forEach(cand => {
         const expCombined = (cand.experienceScore * 0.5) + (cand.roleAlignmentScore * 0.5);
-        const edu = cand.educationScore ?? 78;
-        cand.overallScore = clamp(
-          Math.round((cand.skillsScore * wSkills) + (expCombined * wExp) + (edu * wEdu)),
-          15,
-          99
-        );
+        cand.overallScore = clamp(Math.round((cand.skillsScore * wSkills) + (expCombined * wExp) + ((cand.educationScore ?? 78) * wEdu)), 15, 99);
       });
       sortAndRenderLeaderboard();
       updateKPIs();
+      if (state.stageView === 'graph') renderSkillRoleGraph();
       if (document.getElementById('candidate-drawer').open) renderDrawer();
     }
 
-    // =========================================================================
-    // 8. MULTI-RESUME INGESTION (PDF.js + DOCX ZIP/XML + TXT)
-    // =========================================================================
     async function handleUploadedFiles(files) {
       if (!files.length) return;
       const progWrap = document.getElementById('upload-progress-wrap');
@@ -2481,21 +2931,23 @@ B.Tech in Electronics & Communication`
 
         try {
           let extractedText = '';
+          let sourceType = ext.toUpperCase();
+          let pagesBase64 = null;
+
           if (ext === 'pdf') {
-            extractedText = await extractTextFromPDF(file);
+            const pdfResult = await extractDualPathPDF(file);
+            extractedText = pdfResult.text;
+            sourceType = pdfResult.sourceType;
+            pagesBase64 = pdfResult.pagesBase64;
           } else if (ext === 'docx') {
             extractedText = await extractTextFromDOCX(file);
           } else {
             extractedText = await file.text();
           }
 
-          if (!extractedText || extractedText.trim().length < 20) {
-            if (state.backendAvailable && ext === 'pdf') {
-              extractedText = '[Pending server-side PyMuPDF extraction]';
-            } else {
-              showToast(`Could not extract readable text from "${file.name}".`, 'warning');
-              continue;
-            }
+          if ((!extractedText || extractedText.trim().length < 20) && !pagesBase64?.length) {
+            showToast(`Could not extract readable text from "${file.name}".`, 'warning');
+            continue;
           }
 
           state.resumes.push({
@@ -2503,15 +2955,16 @@ B.Tech in Electronics & Communication`
             fileName: file.name,
             candidateName: inferCandidateName(extractedText, file.name),
             roleTitle: inferCandidateRole(extractedText),
-            text: extractedText.trim(),
-            sourceType: ext.toUpperCase(),
+            text: (extractedText || '[Scanned/Canva PDF ready for Vision OCR]').trim(),
+            sourceType,
             fileSizeBytes: file.size || extractedText.length,
-            rawFile: ext === 'docx' ? null : file
+            pagesBase64,
+            rawFile: (ext === 'docx' || pagesBase64?.length) ? null : file
           });
           addedCount++;
         } catch (err) {
           console.error('File parse error:', err);
-          showToast(`Failed to parse "${file.name}".`, 'error');
+          showToast(`Failed to parse "${file.name}": ${err.message || 'Check file format.'}`, 'error');
         }
       }
 
@@ -2525,7 +2978,7 @@ B.Tech in Electronics & Communication`
       }
     }
 
-    async function extractTextFromPDF(file) {
+    async function extractDualPathPDF(file) {
       const arrayBuffer = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
       let fullText = '';
@@ -2534,42 +2987,73 @@ B.Tech in Electronics & Communication`
         const content = await page.getTextContent();
         fullText += content.items.map(item => item.str).join(' ') + '\n\n';
       }
-      return fullText;
+
+      // Digital path succeeded
+      if (fullText.trim().length >= 80) {
+        return { text: fullText, sourceType: 'PDF (Digital Text)', pagesBase64: null };
+      }
+
+      // Scanned / Canva Image PDF detected -> Render up to 3 pages as PNGs for Vision OCR
+      const pagesBase64 = [];
+      const limit = Math.min(3, pdf.numPages);
+      for (let p = 1; p <= limit; p++) {
+        const page = await pdf.getPage(p);
+        const viewport = page.getViewport({ scale: 1.5 });
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+        pagesBase64.push(canvas.toDataURL('image/png'));
+      }
+
+      // Try browser Vision OCR if user provided an API key
+      const { provider, key } = getActiveBrowserProvider();
+      if (provider && key) {
+        try {
+          const ocr = await callBrowserVisionOCR(pagesBase64, file.name);
+          if (ocr.text && ocr.text.length >= 20) {
+            return { text: ocr.text, sourceType: 'PDF (Vision OCR)', pagesBase64: null };
+          }
+        } catch (e) {}
+      }
+
+      // If backend is available with server keys, pass pagesBase64 to /api/screen
+      if (state.backendAvailable) {
+        return { text: fullText.trim(), sourceType: 'PDF (Vision OCR)', pagesBase64 };
+      }
+
+      if (fullText.trim().length < 20) {
+        throw new Error('Scanned/Canva PDF detected — add an AI API key in Engine Hub for Vision OCR.');
+      }
+      return { text: fullText, sourceType: 'PDF (Digital Text)', pagesBase64: null };
     }
 
     async function extractTextFromDOCX(file) {
       const buf = new Uint8Array(await file.arrayBuffer());
       const view = new DataView(buf.buffer);
       let offset = 0;
-
       while (offset + 30 < buf.length) {
         if (view.getUint32(offset, true) !== 0x04034b50) break;
         const method = view.getUint16(offset + 8, true);
         const compSize = view.getUint32(offset + 18, true);
         const nameLen = view.getUint16(offset + 26, true);
         const extraLen = view.getUint16(offset + 28, true);
-        const nameBytes = buf.subarray(offset + 30, offset + 30 + nameLen);
-        const entryName = new TextDecoder().decode(nameBytes);
+        const entryName = new TextDecoder().decode(buf.subarray(offset + 30, offset + 30 + nameLen));
         const dataStart = offset + 30 + nameLen + extraLen;
         const dataEnd = dataStart + compSize;
-
         if (entryName === 'word/document.xml' && compSize > 0) {
           const slice = buf.subarray(dataStart, dataEnd);
           let xmlText = '';
-          if (method === 0) {
-            xmlText = new TextDecoder().decode(slice);
-          } else if (method === 8 && 'DecompressionStream' in window) {
+          if (method === 0) xmlText = new TextDecoder().decode(slice);
+          else if (method === 8 && 'DecompressionStream' in window) {
             const ds = new DecompressionStream('deflate-raw');
-            const stream = new Blob([slice]).stream().pipeThrough(ds);
-            xmlText = await new Response(stream).text();
+            xmlText = await new Response(new Blob([slice]).stream().pipeThrough(ds)).text();
           }
           if (xmlText) {
             const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
-            const paragraphs = Array.from(doc.getElementsByTagName('w:p'));
-            return paragraphs
+            return Array.from(doc.getElementsByTagName('w:p'))
               .map(p => Array.from(p.getElementsByTagName('w:t')).map(t => t.textContent).join(''))
-              .filter(Boolean)
-              .join('\n');
+              .filter(Boolean).join('\n');
           }
         }
         if (compSize === 0 && (view.getUint16(offset + 6, true) & 0x08)) break;
@@ -2588,7 +3072,7 @@ B.Tech in Electronics & Communication`
 
     function inferCandidateRole(text) {
       const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
-      if (lines.length >= 2 && lines[1].length <= 80) {
+      if (lines.length >= 2 && lines[1].length <= 80 && !lines[1].startsWith('[')) {
         return lines[1].split('|')[0].trim();
       }
       return 'Technical Candidate';
@@ -2611,37 +3095,28 @@ B.Tech in Electronics & Communication`
             candidateName: sample.candidateName,
             roleTitle: inferCandidateRole(sample.text),
             text: sample.text,
-            sourceType: 'SAMPLE PDF',
+            sourceType: 'PDF (Digital Text)',
             fileSizeBytes: sample.fileSizeBytes,
+            pagesBase64: null,
             rawFile: null
           });
           added++;
         }
       });
       renderResumeList();
-      if (!silent) {
-        showToast(added > 0 ? `Loaded ${added} sample candidate resumes.` : 'Sample resumes are already loaded.', added > 0 ? 'success' : 'info');
-      }
+      if (!silent) showToast(added > 0 ? `Loaded ${added} sample candidate resumes.` : 'Sample resumes are already loaded.', added > 0 ? 'success' : 'info');
     }
 
-    function removeResume(id) {
-      state.resumes = state.resumes.filter(r => r.id !== id);
-      renderResumeList();
-    }
+    function removeResume(id) { state.resumes = state.resumes.filter(r => r.id !== id); renderResumeList(); }
 
     function renderResumeList() {
       const list = document.getElementById('resume-list');
       const badge = document.getElementById('resume-count-badge');
       badge.textContent = `${state.resumes.length} file${state.resumes.length === 1 ? '' : 's'}`;
-
       if (state.resumes.length === 0) {
-        list.innerHTML = `
-          <div class="text-center py-5 text-xs" style="color: var(--text-muted)">
-            No resumes queued yet. Upload files above or try the demo.
-          </div>`;
+        list.innerHTML = `<div class="text-center py-5 text-xs" style="color: var(--text-muted)">No resumes queued yet. Drop files above or try the demo.</div>`;
         return;
       }
-
       list.innerHTML = state.resumes.map(res => `
         <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl studio-subcard transition hover:border-[var(--accent-primary)]">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -2651,7 +3126,7 @@ B.Tech in Electronics & Communication`
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
                 <p class="text-xs font-semibold truncate" style="color: var(--text-primary)">${escapeHtml(res.candidateName)}</p>
-                <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold pill-emerald">${escapeHtml(res.sourceType)}</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold ${res.sourceType.includes('Vision') ? 'pill-primary' : 'pill-emerald'}">${escapeHtml(res.sourceType)}</span>
               </div>
               <p class="text-[11px] font-mono tabular-nums truncate" style="color: var(--text-muted)">${escapeHtml(res.fileName)} &bull; ${formatBytes(res.fileSizeBytes)}</p>
             </div>
@@ -2665,14 +3140,13 @@ B.Tech in Electronics & Communication`
     }
 
     // =========================================================================
-    // 9. LIVE AI RADAR SCAN + SCREENING PIPELINE
+    // 10. LIVE AI RADAR SCAN + SCREENING PIPELINE
     // =========================================================================
     function updateRadarTelemetry(stepIndex, labelText, pct) {
       const stepLbl = document.getElementById('radar-telemetry-step');
       const pctLbl = document.getElementById('radar-telemetry-pct');
       if (stepLbl) stepLbl.textContent = labelText;
       if (pctLbl) pctLbl.textContent = `${pct}%`;
-
       [1, 2, 3].forEach(n => {
         const el = document.getElementById(`tele-step-${n}`);
         if (!el) return;
@@ -2690,8 +3164,6 @@ B.Tech in Electronics & Communication`
       const arrow = document.getElementById('btn-screen-arrow');
       const skeleton = document.getElementById('screening-skeleton');
       const board = document.getElementById('leaderboard-panel');
-      const ariaStatus = document.getElementById('screening-aria-status');
-
       btn.disabled = loading;
       if (loading) {
         icon.setAttribute('data-lucide', 'loader-2');
@@ -2701,7 +3173,6 @@ B.Tech in Electronics & Communication`
         skeleton.classList.remove('hidden');
         board.classList.add('hidden');
         updateRadarTelemetry(1, 'Parsing document vectors...', 25);
-        if (ariaStatus) ariaStatus.textContent = 'Screening resumes and ranking candidates.';
       } else {
         icon.setAttribute('data-lucide', 'cpu');
         icon.classList.remove('animate-spin');
@@ -2709,7 +3180,6 @@ B.Tech in Electronics & Communication`
         arrow.classList.remove('hidden');
         skeleton.classList.add('hidden');
         board.classList.remove('hidden');
-        if (ariaStatus) ariaStatus.textContent = '';
       }
       lucide.createIcons();
     }
@@ -2718,15 +3188,8 @@ B.Tech in Electronics & Communication`
       if (state.isScreening) return;
       state.jdTitle = document.getElementById('jd-title').value.trim() || 'Target Role';
       state.jdText = document.getElementById('jd-text').value.trim();
-
-      if (!state.jdText) {
-        showToast('Please enter a Job Description or select a preset first.', 'warning');
-        return;
-      }
-      if (state.resumes.length === 0) {
-        showToast('Please upload at least one resume or click "Try Live Demo".', 'warning');
-        return;
-      }
+      if (!state.jdText) { showToast('Please enter a Job Description or click "AI Auto-Fill JD" first.', 'warning'); return; }
+      if (state.resumes.length === 0) { showToast('Please upload at least one resume or click "Try Live Demo".', 'warning'); return; }
 
       setScreeningLoading(true);
       state.results = [];
@@ -2735,12 +3198,10 @@ B.Tech in Electronics & Communication`
       try {
         await probeBackendHealth(false);
         if (state.backendAvailable) {
-          try {
-            await runPythonBackendPipeline(pipelineStart);
-            return;
-          } catch (err) {
-            console.warn('FastAPI backend error, falling back to browser NLP:', err);
-            showToast('Backend timeout/unavailable — seamlessly switched to Browser NLP.', 'warning');
+          try { await runPythonBackendPipeline(pipelineStart); return; }
+          catch (err) {
+            console.warn('FastAPI backend fallback to browser Web AI:', err);
+            showToast('Backend unavailable — seamlessly switched to Browser Web AI.', 'warning');
             state.backendAvailable = false;
             updateBackendStatusUI();
           }
@@ -2753,7 +3214,7 @@ B.Tech in Electronics & Communication`
 
     async function runPythonBackendPipeline(pipelineStart) {
       const baseUrl = getBackendBaseUrl();
-      if (!baseUrl) throw new Error('No backend URL configured');
+      if (!baseUrl) throw new Error('No backend URL');
 
       const formData = new FormData();
       formData.append('jd_title', state.jdTitle);
@@ -2761,52 +3222,51 @@ B.Tech in Electronics & Communication`
       formData.append('priority_skills', JSON.stringify(state.prioritySkills));
       formData.append('weights', JSON.stringify(state.weights));
       formData.append('use_local_nlp', String(state.localNlpMode));
+      formData.append('ai_provider', state.aiProvider);
+      formData.append('ai_api_key', state.sessionGeminiKey || '');
+      formData.append('ai_model', state.aiModel || '');
+      formData.append('ai_base_url', state.aiCustomBaseUrl || '');
 
       const inlineResumes = [];
+      const visionResumes = [];
       state.resumes.forEach(res => {
         if (res.rawFile) {
           formData.append('files', res.rawFile, res.fileName);
+        } else if (res.pagesBase64?.length) {
+          visionResumes.push({ id: res.id, fileName: res.fileName, candidateName: res.candidateName, pagesBase64: res.pagesBase64 });
         } else {
-          inlineResumes.push({
-            id: res.id,
-            fileName: res.fileName,
-            candidateName: res.candidateName,
-            text: res.text,
-            sourceType: res.sourceType
-          });
+          inlineResumes.push({ id: res.id, fileName: res.fileName, candidateName: res.candidateName, text: res.text, sourceType: res.sourceType });
         }
       });
       formData.append('text_resumes', JSON.stringify(inlineResumes));
+      formData.append('vision_resumes', JSON.stringify(visionResumes));
 
       updateRadarTelemetry(2, 'Computing semantic JD alignment...', 60);
-
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 30000);
-      const response = await fetch(`${baseUrl}/api/screen`, {
-        method: 'POST',
-        body: formData,
-        signal: controller.signal
-      });
+      const timeoutId = setTimeout(() => controller.abort(), 35000);
+      const response = await fetch(`${baseUrl}/api/screen`, { method: 'POST', body: formData, signal: controller.signal });
       clearTimeout(timeoutId);
       if (!response.ok) throw new Error(`Backend HTTP ${response.status}`);
 
       updateRadarTelemetry(3, 'Ranking top matches...', 95);
       const payload = await response.json();
-      const backendResults = payload.results || [];
-
-      state.results = backendResults.map((item, idx) => {
+      state.results = (payload.results || []).map((item, idx) => {
         const origin = state.resumes.find(r => (item.id && r.id === item.id) || r.fileName === item.fileName);
-        const eduInfo = extractEducationScore(item.text || origin?.text || '', state.jdText);
-        return {
+        const eduInfo = extractEducationScore(item.text || origin?.text || '');
+        const enriched = {
           ...item,
           id: item.id || origin?.id || `res_py_${Date.now()}_${idx}`,
           roleTitle: origin?.roleTitle || inferCandidateRole(item.text || ''),
           educationScore: item.educationScore ?? eduInfo.score,
-          educationSummary: eduInfo.label,
+          educationSummary: item.educationSummary || eduInfo.label,
           yearsNum: parseYearsNum(item.yearsExperience),
           decision: 'Pending',
           notes: ''
         };
+        if (!enriched.radarDimensions) {
+          Object.assign(enriched, computeXAITelemetryJS(enriched, state.prioritySkills));
+        }
+        return enriched;
       });
 
       state.lastEngineUsed = payload.engineUsed || 'Python FastAPI';
@@ -2816,48 +3276,60 @@ B.Tech in Electronics & Communication`
     }
 
     async function runBrowserPipeline(pipelineStart) {
-      let usedGemini = false;
-      const delayStep = REDUCED_MOTION_QUERY.matches ? 20 : 230;
+      let aiEngineLabel = null;
+      const delayStep = REDUCED_MOTION_QUERY.matches ? 20 : 220;
 
       updateRadarTelemetry(1, 'Parsing document vectors...', 30);
       await new Promise(r => setTimeout(r, delayStep));
-
       updateRadarTelemetry(2, 'Computing semantic JD alignment...', 65);
+
+      const { provider, key } = getActiveBrowserProvider();
+      const canUseLLM = !state.localNlpMode && ((provider && key) || state.browserNativeAiAvailable);
+
       for (let i = 0; i < state.resumes.length; i++) {
         const res = state.resumes[i];
         const t0 = performance.now();
         let analysis = null;
 
-        if (!state.localNlpMode && state.sessionGeminiKey) {
+        if (canUseLLM) {
           try {
-            analysis = await analyzeWithGeminiAPI(res, state.jdTitle, state.jdText, state.prioritySkills, state.weights);
-            analysis.tfidfSimilarity = Number(computeCosineSimilarity(state.jdText, res.text).toFixed(4));
-            usedGemini = true;
+            const sysP = 'Unbiased technical recruiter. Evaluate resume strictly against JD & Priority Skills. Return ONLY valid JSON.';
+            const usrP = `JOB TITLE: ${state.jdTitle}\nPRIORITY SKILLS: ${state.prioritySkills.join(', ')}\nWEIGHTS: Skills ${state.weights.skills}%, Exp ${state.weights.experience}%, Edu ${state.weights.education}%\n\nJD:\n${state.jdText}\n\nRESUME (${res.candidateName}):\n${res.text.slice(0, 8000)}\n\nJSON keys: overallScore, skillsScore, experienceScore, roleAlignmentScore, yearsExperience, matchedSkills, missingSkills, bonusSkills, executiveSummary, keyExperiencePhrases, interviewQuestions.`;
+            const out = await callBrowserAIJson(sysP, usrP);
+            const p = out.data;
+            p.overallScore = clamp(p.overallScore, 0, 100);
+            p.skillsScore = clamp(p.skillsScore, 0, 100);
+            p.experienceScore = clamp(p.experienceScore, 0, 100);
+            p.roleAlignmentScore = clamp(p.roleAlignmentScore, 0, 100);
+            p.tfidfSimilarity = Number(computeCosineSimilarity(state.jdText, res.text).toFixed(4));
+            aiEngineLabel = out.engine;
+            analysis = p;
           } catch (err) {
-            console.warn('Gemini API fallback to Local NLP:', err);
             analysis = analyzeWithLocalNLP(res, state.jdTitle, state.jdText, state.prioritySkills, state.weights);
           }
         } else {
           analysis = analyzeWithLocalNLP(res, state.jdTitle, state.jdText, state.prioritySkills, state.weights);
         }
 
-        const eduInfo = extractEducationScore(res.text, state.jdText);
-        state.results.push({
+        const eduInfo = extractEducationScore(res.text);
+        const enriched = {
           ...res,
           ...analysis,
           educationScore: analysis.educationScore ?? eduInfo.score,
-          educationSummary: eduInfo.label,
+          educationSummary: analysis.educationSummary || eduInfo.label,
           yearsNum: parseYearsNum(analysis.yearsExperience),
           latencyMs: analysis.latencyMs || Math.round(performance.now() - t0),
           decision: 'Pending',
           notes: ''
-        });
+        };
+        if (!enriched.radarDimensions) Object.assign(enriched, computeXAITelemetryJS(enriched, state.prioritySkills));
+        state.results.push(enriched);
       }
 
       updateRadarTelemetry(3, 'Ranking top matches...', 100);
       await new Promise(r => setTimeout(r, delayStep));
 
-      state.lastEngineUsed = usedGemini ? 'Gemini AI API' : 'Fast Local NLP';
+      state.lastEngineUsed = aiEngineLabel || 'Web AI (TF-IDF + Ontology)';
       state.totalLatencyMs = Math.round(performance.now() - pipelineStart);
       finalizeResults();
     }
@@ -2870,109 +3342,92 @@ B.Tech in Electronics & Communication`
       showToast(`Screened & ranked ${state.results.length} candidates in ${state.totalLatencyMs} ms.`, 'success');
     }
 
-    function parseYearsNum(str) {
-      const m = String(str || '').match(/(\d+(?:\.\d+)?)/);
-      return m ? parseFloat(m[1]) : 0;
-    }
+    function parseYearsNum(str) { const m = String(str || '').match(/(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; }
 
     // =========================================================================
-    // 10. GEMINI API & DETERMINISTIC LOCAL NLP ENGINE
+    // 11. LOCAL NLP ENGINE + EXPLAINABLE AI (XAI) TELEMETRY
     // =========================================================================
-    async function analyzeWithGeminiAPI(resume, jdTitle, jdText, prioritySkills, weights) {
-      const apiKey = state.sessionGeminiKey || '';
-      if (!apiKey) throw new Error('No browser Gemini API key');
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-      const systemPrompt = `You are an unbiased, expert technical recruiter. Evaluate the resume strictly against the JD and Priority Skills. Return ONLY valid JSON.`;
-      const userPrompt = `JOB TITLE: ${jdTitle}
-PRIORITY SKILLS: ${prioritySkills.join(', ') || 'Extract from JD'}
-WEIGHTS: Skills ${weights.skills}%, Experience ${weights.experience}%, Education ${weights.education}%
-
-JOB DESCRIPTION:
-${jdText}
-
-RESUME (${resume.candidateName}):
-${resume.text.slice(0, 8000)}`;
-
-      const payload = {
-        contents: [{ parts: [{ text: userPrompt }] }],
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        generationConfig: {
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: 'OBJECT',
-            properties: {
-              overallScore: { type: 'INTEGER' },
-              skillsScore: { type: 'INTEGER' },
-              experienceScore: { type: 'INTEGER' },
-              roleAlignmentScore: { type: 'INTEGER' },
-              yearsExperience: { type: 'STRING' },
-              matchedSkills: { type: 'ARRAY', items: { type: 'STRING' } },
-              missingSkills: { type: 'ARRAY', items: { type: 'STRING' } },
-              bonusSkills: { type: 'ARRAY', items: { type: 'STRING' } },
-              executiveSummary: { type: 'STRING' },
-              keyExperiencePhrases: { type: 'ARRAY', items: { type: 'STRING' } },
-              interviewQuestions: { type: 'ARRAY', items: { type: 'STRING' } }
-            },
-            required: [
-              'overallScore', 'skillsScore', 'experienceScore', 'roleAlignmentScore',
-              'yearsExperience', 'matchedSkills', 'missingSkills', 'bonusSkills',
-              'executiveSummary', 'keyExperiencePhrases', 'interviewQuestions'
-            ]
-          }
-        }
-      };
-
-      const res = await fetch(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!rawJson) throw new Error('Empty AI response');
-      const parsed = JSON.parse(rawJson);
-      parsed.overallScore = clamp(parsed.overallScore, 0, 100);
-      parsed.skillsScore = clamp(parsed.skillsScore, 0, 100);
-      parsed.experienceScore = clamp(parsed.experienceScore, 0, 100);
-      parsed.roleAlignmentScore = clamp(parsed.roleAlignmentScore, 0, 100);
-      return parsed;
-    }
-
     const KNOWN_TECH_SKILLS = [
       'Python', 'JavaScript', 'TypeScript', 'React', 'Node.js', 'Next.js', 'Tailwind CSS',
       'FastAPI', 'Django', 'Flask', 'PyTorch', 'TensorFlow', 'Scikit-learn', 'NLP', 'LLMs',
       'RAG', 'HuggingFace', 'SQL', 'PostgreSQL', 'MongoDB', 'Redis', 'Docker', 'Kubernetes',
-      'AWS', 'GCP', 'Git', 'REST APIs', 'Power BI', 'Tableau', 'Pandas', 'NumPy', 'Excel',
-      'Statistics', 'Data Visualization', 'Figma', 'HTML', 'CSS', 'MLflow', 'Java', 'C++'
+      'AWS', 'GCP', 'Azure', 'Terraform', 'Git', 'REST APIs', 'GraphQL', 'Power BI', 'Tableau',
+      'Pandas', 'NumPy', 'Excel', 'Statistics', 'Data Visualization', 'Figma', 'HTML', 'CSS',
+      'MLflow', 'Java', 'C++', 'C', 'Rust', 'Go', 'RTOS', 'Embedded Rust', 'Unreal Engine',
+      'Unity', 'Behavior Trees', 'FHIR', 'HL7', 'BioBERT', 'dbt', 'Snowflake', 'Apache Spark'
     ];
 
     function extractEducationScore(text) {
-      const lower = text.toLowerCase();
+      const lower = (text || '').toLowerCase();
       if (/ph\.?d|doctorate/i.test(lower)) return { score: 96, label: 'Ph.D. / Doctorate' };
       if (/m\.?tech|master|m\.?sc|m\.?s\.|mba/i.test(lower)) return { score: 92, label: "Master's Degree" };
       if (/b\.?tech|b\.?e\.|b\.?sc|bachelor|computer science|information technology|data science/i.test(lower)) {
-        const csMatch = /computer science|information technology|data science|ai|software/i.test(lower);
-        return { score: csMatch ? 88 : 76, label: csMatch ? 'STEM / CS Degree' : "Bachelor's Degree" };
+        const stem = /computer science|information technology|data science|ai|software|engineering/i.test(lower);
+        return { score: stem ? 88 : 76, label: stem ? 'STEM / CS Degree' : "Bachelor's Degree" };
       }
       return { score: 65, label: 'Degree / Diploma' };
+    }
+
+    function computeXAITelemetryJS(result, targetSkills) {
+      const overall = result.overallScore || 0;
+      const skillsSc = result.skillsScore || 0;
+      const expSc = result.experienceScore || 0;
+      const alignSc = result.roleAlignmentScore || 0;
+      const matched = result.matchedSkills || [];
+      const missing = result.missingSkills || [];
+      const bonus = result.bonusSkills || [];
+      const phrases = result.keyExperiencePhrases || [];
+      const tfidf = result.tfidfSimilarity || 0.35;
+      const words = (result.text || '').split(/\s+/).length;
+
+      let extractionIntegrity = words >= 120 ? 96 : words >= 50 ? 78 : 58;
+      if ((result.sourceType || '').includes('Vision')) extractionIntegrity = Math.max(extractionIntegrity - 4, 72);
+      const signalCoverage = Math.min(98, 55 + matched.length * 5 + phrases.length * 6);
+      const scoringConsistency = Math.max(62, Math.min(97, Math.round(100 - Math.abs(skillsSc - alignSc) * 0.35)));
+      const confidenceScore = Math.round((extractionIntegrity * 0.35) + (signalCoverage * 0.35) + (scoringConsistency * 0.30));
+
+      let riskLevel = 'High Risk • Skill Gap', riskTone = 'rose';
+      if (overall >= 75 && missing.length <= 2) { riskLevel = 'Low Risk • Strong Fit'; riskTone = 'emerald'; }
+      else if (overall >= 55) { riskLevel = 'Moderate Risk • Partial Fit'; riskTone = 'amber'; }
+
+      const radarDimensions = {
+        technicalDepth: clamp(Math.round(skillsSc * 0.75 + Math.min(bonus.length, 5) * 5), 20, 99),
+        domainFit: clamp(Math.round(alignSc * 0.7 + overall * 0.3), 20, 99),
+        projectExecution: clamp(Math.round(52 + phrases.length * 14 + expSc * 0.15), 25, 99),
+        toolingBreadth: clamp(Math.round(40 + (matched.length + bonus.length) * 6.5), 25, 99),
+        roleAlignment: clamp(alignSc, 20, 99)
+      };
+
+      const totalReq = Math.max(1, (targetSkills || []).length || (matched.length + missing.length));
+      const scoreDrivers = [
+        { label: `Required Skill Coverage (${matched.length}/${totalReq})`, impact: Math.round((skillsSc - 50) * 0.42), signal: matched.slice(0, 4).join(', ') || 'None matched' },
+        { label: 'Semantic JD Alignment (TF-IDF / AI)', impact: Math.round((alignSc - 50) * 0.32), signal: `Similarity index ${tfidf}` },
+        { label: `Experience Tenure (${result.yearsExperience || '1 yr'})`, impact: Math.round((expSc - 55) * 0.28), signal: 'Seniority & role duration' }
+      ];
+      if (phrases.length) scoreDrivers.push({ label: `Quantified Impact Evidence (${phrases.length})`, impact: Math.min(14, phrases.length * 4), signal: phrases[0].slice(0, 52) + '...' });
+      if (bonus.length) scoreDrivers.push({ label: `Adjacent / Transferable Tech (${bonus.length})`, impact: Math.min(10, bonus.length * 2), signal: bonus.slice(0, 3).join(', ') });
+      if (missing.length) scoreDrivers.push({ label: `Unmet Must-Have Gaps (${missing.length})`, impact: -Math.min(22, missing.length * 4), signal: missing.slice(0, 3).join(', ') });
+      scoreDrivers.sort((a, b) => Math.abs(b.impact) - Math.abs(a.impact));
+
+      return {
+        confidenceScore,
+        riskLevel,
+        riskTone,
+        radarDimensions,
+        scoreDrivers: scoreDrivers.slice(0, 6),
+        reliabilityMetrics: { extractionIntegrity, signalCoverage, scoringConsistency }
+      };
     }
 
     function analyzeWithLocalNLP(resume, jdTitle, jdText, prioritySkills, weights) {
       const t0 = performance.now();
       const jdLower = (jdTitle + ' ' + jdText).toLowerCase();
-      const targetSkills = prioritySkills.length > 0
-        ? prioritySkills
-        : KNOWN_TECH_SKILLS.filter(s => jdLower.includes(s.toLowerCase()));
-
-      const matchedSkills = [];
-      const missingSkills = [];
+      const targetSkills = prioritySkills.length > 0 ? prioritySkills : KNOWN_TECH_SKILLS.filter(s => jdLower.includes(s.toLowerCase()));
+      const matchedSkills = [], missingSkills = [];
 
       targetSkills.forEach(skill => {
         const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const regex = new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i');
-        if (regex.test(resume.text)) matchedSkills.push(skill);
+        if (new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i').test(resume.text)) matchedSkills.push(skill);
         else missingSkills.push(skill);
       });
 
@@ -2992,83 +3447,71 @@ ${resume.text.slice(0, 8000)}`;
       const eduInfo = extractEducationScore(resume.text);
 
       const expCombined = (experienceScore * 0.5) + (roleAlignmentScore * 0.5);
-      const wSkills = (weights.skills ?? 50) / 100;
-      const wExp = (weights.experience ?? 35) / 100;
-      const wEdu = (weights.education ?? 15) / 100;
-
       const overallScore = clamp(
-        Math.round((skillsScore * wSkills) + (expCombined * wExp) + (eduInfo.score * wEdu)),
-        15,
-        99
+        Math.round((skillsScore * ((weights.skills ?? 50) / 100)) + (expCombined * ((weights.experience ?? 35) / 100)) + (eduInfo.score * ((weights.education ?? 15) / 100))),
+        15, 99
       );
 
       const lines = resume.text.split(/\n+/).map(l => l.trim()).filter(l => l.length > 25 && /\d+%|\d+k|\d+M|improved|built|architected|developed/i.test(l));
       const keyExperiencePhrases = lines.slice(0, 3).map(l => l.replace(/^[-•*]\s*/, '').slice(0, 90));
-
       const executiveSummary = `${resume.candidateName} demonstrates ${yearsExperience} of relevant experience and matches ${matchedSkills.length} of ${targetSkills.length} priority skills for ${jdTitle}. ${
-        missingSkills.length > 0
-          ? `Key areas to probe during human review include ${missingSkills.slice(0, 3).join(', ')}.`
-          : 'Strong technical alignment across all core requirements.'
+        missingSkills.length > 0 ? `Key areas to probe during human review include ${missingSkills.slice(0, 3).join(', ')}.` : 'Strong technical alignment across all core requirements.'
       }`;
-
       const interviewQuestions = [
-        missingSkills[0]
-          ? `Your resume doesn't mention ${missingSkills[0]}. Have you worked with it or a similar tool in production?`
-          : `Walk us through the most complex ${matchedSkills[0] || 'technical'} system you've architected.`,
+        missingSkills[0] ? `Your resume doesn't mention ${missingSkills[0]}. Have you worked with it or a similar tool in production?` : `Walk us through the most complex ${matchedSkills[0] || 'technical'} system you've architected.`,
         `Can you quantify the impact of your recent project work and how you measured success?`,
-        missingSkills[1]
-          ? `How would you approach ramping up on ${missingSkills[1]} within your first 30 days?`
-          : `How do you handle debugging, testing, and code reviews in fast-paced teams?`
+        missingSkills[1] ? `How would you approach ramping up on ${missingSkills[1]} within your first 30 days?` : `How do you handle debugging, testing, and code reviews in fast-paced teams?`
       ];
 
-      return {
-        overallScore,
-        skillsScore,
-        experienceScore,
-        roleAlignmentScore,
-        educationScore: eduInfo.score,
-        yearsExperience,
-        matchedSkills,
-        missingSkills,
-        bonusSkills,
-        executiveSummary,
-        keyExperiencePhrases,
-        interviewQuestions,
+      const base = {
+        overallScore, skillsScore, experienceScore, roleAlignmentScore,
+        educationScore: eduInfo.score, educationSummary: eduInfo.label,
+        yearsExperience, matchedSkills, missingSkills, bonusSkills,
+        executiveSummary, keyExperiencePhrases, interviewQuestions,
         tfidfSimilarity: Number(sim.toFixed(4)),
         latencyMs: Math.max(1, Math.round(performance.now() - t0))
       };
+      return { ...base, ...computeXAITelemetryJS(base, targetSkills) };
     }
 
     function computeCosineSimilarity(textA, textB) {
       const stopWords = new Set(['the','and','for','with','that','this','from','are','was','were','have','has','will','your','our','using','into','over','about']);
       const tokenize = (txt) => txt.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !stopWords.has(w));
-      const freq = (tokens) => {
-        const map = {};
-        tokens.forEach(t => map[t] = (map[t] || 0) + 1);
-        return map;
-      };
-      const fA = freq(tokenize(textA));
-      const fB = freq(tokenize(textB));
+      const freq = (tokens) => { const m = {}; tokens.forEach(t => m[t] = (m[t] || 0) + 1); return m; };
+      const fA = freq(tokenize(textA)), fB = freq(tokenize(textB));
       const allKeys = new Set([...Object.keys(fA), ...Object.keys(fB)]);
       let dot = 0, magA = 0, magB = 0;
-      allKeys.forEach(k => {
-        const a = fA[k] || 0;
-        const b = fB[k] || 0;
-        dot += a * b;
-        magA += a * a;
-        magB += b * b;
-      });
-      if (magA === 0 || magB === 0) return 0;
-      return dot / (Math.sqrt(magA) * Math.sqrt(magB));
+      allKeys.forEach(k => { const a = fA[k] || 0, b = fB[k] || 0; dot += a * b; magA += a * a; magB += b * b; });
+      return (magA === 0 || magB === 0) ? 0 : dot / (Math.sqrt(magA) * Math.sqrt(magB));
     }
 
-    function clamp(val, min, max) {
-      return Math.max(min, Math.min(max, Number(val) || 0));
-    }
+    function clamp(val, min, max) { return Math.max(min, Math.min(max, Number(val) || 0)); }
 
     // =========================================================================
-    // 11. EXECUTIVE DASHBOARD, BLIND MODE, SEARCH/SORT & LEADERBOARD
+    // 12. STAGE VIEW SWITCHER, LEADERBOARD & SKILL/ROLE EXPLORATION GRAPH
     // =========================================================================
+    function switchStageView(view) {
+      state.stageView = view;
+      const lb = document.getElementById('view-leaderboard');
+      const gr = document.getElementById('view-skill-graph');
+      const btnLb = document.getElementById('tab-btn-leaderboard');
+      const btnGr = document.getElementById('tab-btn-graph');
+
+      if (view === 'graph') {
+        lb.classList.add('hidden');
+        gr.classList.remove('hidden');
+        btnGr.style.background = 'var(--text-primary)'; btnGr.style.color = 'var(--bg-canvas)'; btnGr.setAttribute('aria-selected', 'true');
+        btnLb.style.background = 'transparent'; btnLb.style.color = 'var(--text-secondary)'; btnLb.setAttribute('aria-selected', 'false');
+        renderSkillRoleGraph();
+      } else {
+        gr.classList.add('hidden');
+        lb.classList.remove('hidden');
+        btnLb.style.background = 'var(--text-primary)'; btnLb.style.color = 'var(--bg-canvas)'; btnLb.setAttribute('aria-selected', 'true');
+        btnGr.style.background = 'transparent'; btnGr.style.color = 'var(--text-secondary)'; btnGr.setAttribute('aria-selected', 'false');
+        renderLeaderboard();
+      }
+    }
+
     function getDisplayName(cand, index) {
       if (!state.settings.blindMode) return cand.candidateName;
       const rank = state.results.findIndex(r => r.id === cand.id) + 1 || (index + 1);
@@ -3079,39 +3522,28 @@ ${resume.text.slice(0, 8000)}`;
       if (!state.settings.blindMode) return text;
       let masked = text.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '[email-redacted]');
       if (cand?.candidateName) {
-        const parts = cand.candidateName.split(/\s+/).filter(p => p.length > 2);
-        parts.forEach(part => {
-          const esc = part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          masked = masked.replace(new RegExp(`\\b${esc}\\b`, 'gi'), '[REDACTED]');
+        cand.candidateName.split(/\s+/).filter(p => p.length > 2).forEach(part => {
+          masked = masked.replace(new RegExp(`\\b${part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi'), '[REDACTED]');
         });
       }
       return masked;
     }
 
     function sortCandidatesArray() {
-      if (state.sortBy === 'exp') {
-        state.results.sort((a, b) => (b.yearsNum || 0) - (a.yearsNum || 0) || b.overallScore - a.overallScore);
-      } else if (state.sortBy === 'skills') {
-        state.results.sort((a, b) => b.matchedSkills.length - a.matchedSkills.length || b.overallScore - a.overallScore);
-      } else {
-        state.results.sort((a, b) => b.overallScore - a.overallScore);
-      }
+      if (state.sortBy === 'exp') state.results.sort((a, b) => (b.yearsNum || 0) - (a.yearsNum || 0) || b.overallScore - a.overallScore);
+      else if (state.sortBy === 'skills') state.results.sort((a, b) => b.matchedSkills.length - a.matchedSkills.length || b.overallScore - a.overallScore);
+      else state.results.sort((a, b) => b.overallScore - a.overallScore);
     }
 
-    function sortAndRenderLeaderboard() {
-      sortCandidatesArray();
-      renderLeaderboard();
-    }
+    function sortAndRenderLeaderboard() { sortCandidatesArray(); renderLeaderboard(); }
 
     function setSearchQuery(q) {
       state.searchQuery = (q || '').trim().toLowerCase();
-      renderLeaderboard();
+      if (state.stageView === 'graph') renderSkillRoleGraph();
+      else renderLeaderboard();
     }
 
-    function setSortBy(sortVal) {
-      state.sortBy = sortVal;
-      sortAndRenderLeaderboard();
-    }
+    function setSortBy(sortVal) { state.sortBy = sortVal; sortAndRenderLeaderboard(); }
 
     function renderDashboard() {
       document.getElementById('review-role-subtitle').textContent = `Target Role: ${state.jdTitle} • ${state.results.length} candidates ranked`;
@@ -3119,36 +3551,28 @@ ${resume.text.slice(0, 8000)}`;
       const latPill = document.getElementById('review-latency-pill');
       latPill.textContent = `${state.totalLatencyMs} ms`;
       latPill.classList.remove('hidden');
-
       updateKPIs();
       renderLeaderboard();
+      if (state.stageView === 'graph') renderSkillRoleGraph();
     }
 
     function animateValue(el, target, suffix = '') {
       if (!el) return;
-      if (REDUCED_MOTION_QUERY.matches || state.settings.motionIntensity === 'off') {
-        el.textContent = `${target}${suffix}`;
-        return;
-      }
-      const start = parseInt(el.textContent, 10) || 0;
-      const duration = 560;
-      const t0 = performance.now();
+      if (REDUCED_MOTION_QUERY.matches || state.settings.motionIntensity === 'off') { el.textContent = `${target}${suffix}`; return; }
+      const start = parseInt(el.textContent, 10) || 0, duration = 560, t0 = performance.now();
       const step = (now) => {
         const p = Math.min(1, (now - t0) / duration);
-        const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = `${Math.round(start + (target - start) * eased)}${suffix}`;
+        el.textContent = `${Math.round(start + (target - start) * (1 - Math.pow(1 - p, 3)))}${suffix}`;
         if (p < 1) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
     }
 
     function updateKPIs() {
-      const total = state.results.length;
-      const thr = state.settings.shortlistThreshold;
+      const total = state.results.length, thr = state.settings.shortlistThreshold;
       const topScore = total ? Math.max(...state.results.map(r => r.overallScore)) : 0;
       const avgFit = total ? Math.round(state.results.reduce((acc, r) => acc + r.overallScore, 0) / total) : 0;
       const shortlisted = state.results.filter(r => r.decision === 'Shortlisted' || (r.decision === 'Pending' && r.overallScore >= thr)).length;
-
       animateValue(document.getElementById('kpi-total'), total);
       animateValue(document.getElementById('kpi-top-score'), topScore, '%');
       animateValue(document.getElementById('kpi-avg-skills'), avgFit, '%');
@@ -3159,15 +3583,8 @@ ${resume.text.slice(0, 8000)}`;
       state.activeFilter = filterVal;
       document.querySelectorAll('.filter-btn').forEach(btn => {
         const active = btn.dataset.filter === filterVal;
-        if (active) {
-          btn.className = 'filter-btn px-2.5 py-1 rounded-md text-xs font-semibold transition';
-          btn.style.background = 'var(--text-primary)';
-          btn.style.color = 'var(--bg-canvas)';
-        } else {
-          btn.className = 'filter-btn px-2.5 py-1 rounded-md text-xs font-medium transition';
-          btn.style.background = 'transparent';
-          btn.style.color = 'var(--text-secondary)';
-        }
+        btn.style.background = active ? 'var(--text-primary)' : 'transparent';
+        btn.style.color = active ? 'var(--bg-canvas)' : 'var(--text-secondary)';
       });
       renderLeaderboard();
     }
@@ -3176,20 +3593,15 @@ ${resume.text.slice(0, 8000)}`;
       const list = document.getElementById('leaderboard-list');
       list.innerHTML = `
         <div class="px-6 py-14 text-center space-y-4">
-          <div class="w-12 h-12 rounded-2xl pill-primary flex items-center justify-center mx-auto">
-            <i data-lucide="radar" class="w-6 h-6"></i>
-          </div>
+          <div class="w-12 h-12 rounded-2xl pill-primary flex items-center justify-center mx-auto"><i data-lucide="radar" class="w-6 h-6"></i></div>
           <div class="max-w-md mx-auto space-y-1.5">
             <h3 class="font-editorial text-2xl" style="color: var(--text-primary)">Cognivue AI Studio Ready</h3>
-            <p class="text-xs leading-relaxed" style="color: var(--text-secondary)">
-              Enter a Job Description and drop candidate resumes on the left—or click below to run a live interactive demo with 4 realistic candidates.
-            </p>
+            <p class="text-xs leading-relaxed" style="color: var(--text-secondary)">Type any role title for dynamic AI suggestions, click <strong>AI Auto-Fill JD</strong>, or launch the live demo with 4 candidates.</p>
           </div>
           <button type="button" id="btn-demo-empty" onclick="loadDemoResumesAndJD()"
                   class="magnetic-cta inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-md cursor-pointer"
                   style="background: linear-gradient(135deg, var(--accent-secondary) 0%, var(--accent-primary) 100%); box-shadow: 0 10px 24px -8px rgba(var(--accent-sec-rgb), 0.42);">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-            <span>Try Live Demo</span>
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>Try Live Demo</span>
           </button>
         </div>`;
       lucide.createIcons();
@@ -3211,30 +3623,18 @@ ${resume.text.slice(0, 8000)}`;
 
     function renderLeaderboard() {
       const list = document.getElementById('leaderboard-list');
-      if (!state.results.length) {
-        renderLeaderboardEmpty();
-        return;
-      }
+      if (!state.results.length) { renderLeaderboardEmpty(); return; }
 
-      let filtered = state.activeFilter === 'all'
-        ? state.results
-        : state.results.filter(r => r.decision === state.activeFilter);
-
+      let filtered = state.activeFilter === 'all' ? state.results : state.results.filter(r => r.decision === state.activeFilter);
       if (state.searchQuery) {
-        filtered = filtered.filter(r => {
-          const hay = `${state.settings.blindMode ? '' : r.candidateName} ${r.roleTitle} ${r.matchedSkills.join(' ')} ${r.text}`.toLowerCase();
-          return hay.includes(state.searchQuery);
-        });
+        filtered = filtered.filter(r => `${state.settings.blindMode ? '' : r.candidateName} ${r.roleTitle} ${r.matchedSkills.join(' ')} ${r.text}`.toLowerCase().includes(state.searchQuery));
       }
-
       if (filtered.length === 0) {
         list.innerHTML = `<div class="p-10 text-center text-xs" style="color: var(--text-muted)">No candidates match the current filter/search.</div>`;
         return;
       }
 
-      const radius = 22;
-      const circumference = 2 * Math.PI * radius;
-
+      const radius = 22, circumference = 2 * Math.PI * radius;
       list.innerHTML = filtered.map((cand, idx) => {
         const globalRank = state.results.findIndex(r => r.id === cand.id) + 1;
         const displayName = getDisplayName(cand, idx);
@@ -3245,25 +3645,19 @@ ${resume.text.slice(0, 8000)}`;
         return `
           <div onclick="openCandidateDrawer('${cand.id}')"
                class="spotlight-card tilt-card wiggle-card stagger-in cand-row-pad rounded-xl p-4 sm:p-5 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-               data-wiggle-depth="0.65"
-               style="--stagger-delay: ${idx * 65}ms;">
+               data-wiggle-depth="0.65" style="--stagger-delay: ${idx * 65}ms;">
             <div class="flex items-start gap-3.5 min-w-0 flex-1">
-              <div class="w-8 h-8 rounded-lg ${rankStyle} flex items-center justify-center font-mono text-xs font-bold tabular-nums shrink-0 mt-0.5">
-                #${globalRank}
-              </div>
-
+              <div class="w-8 h-8 rounded-lg ${rankStyle} flex items-center justify-center font-mono text-xs font-bold tabular-nums shrink-0 mt-0.5">#${globalRank}</div>
               <div class="min-w-0 flex-1 space-y-2">
                 <div class="flex flex-wrap items-center gap-2">
                   <h3 class="text-sm font-bold truncate" style="color: var(--text-primary)">${escapeHtml(displayName)}</h3>
                   ${getDecisionBadge(cand.decision)}
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-mono studio-subcard" style="color: var(--text-muted)">Conf: ${cand.confidenceScore || 88}%</span>
                 </div>
-
                 <p class="text-xs truncate" style="color: var(--text-secondary)">
-                  ${escapeHtml(cand.roleTitle || 'Technical Candidate')}
-                  <span class="mx-1.5 opacity-40">&bull;</span>
+                  ${escapeHtml(cand.roleTitle || 'Technical Candidate')} <span class="mx-1.5 opacity-40">&bull;</span>
                   <span class="font-mono tabular-nums">${escapeHtml(cand.yearsExperience)} exp</span>
                 </p>
-
                 <div class="flex flex-wrap gap-1.5 pt-0.5">
                   ${cand.matchedSkills.slice(0, 5).map(s => `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-emerald">${escapeHtml(s)}</span>`).join('')}
                   ${cand.matchedSkills.length > 5 ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono studio-subcard" style="color: var(--text-muted)">+${cand.matchedSkills.length - 5}</span>` : ''}
@@ -3273,7 +3667,7 @@ ${resume.text.slice(0, 8000)}`;
             </div>
 
             <div class="flex items-center justify-between sm:justify-end gap-4 shrink-0">
-              <div class="relative w-14 h-14 flex items-center justify-center" title="Overall ATS Match: ${cand.overallScore}%">
+              <div class="relative w-14 h-14 flex items-center justify-center">
                 <svg class="w-14 h-14 -rotate-90" viewBox="0 0 54 54">
                   <circle cx="27" cy="27" r="${radius}" fill="none" stroke="currentColor" stroke-width="4" class="opacity-15" style="color: var(--text-secondary)" />
                   <circle cx="27" cy="27" r="${radius}" fill="none" stroke="${tone.stroke}" stroke-width="4" stroke-linecap="round"
@@ -3282,34 +3676,230 @@ ${resume.text.slice(0, 8000)}`;
                 </svg>
                 <span class="absolute text-xs font-mono font-bold tabular-nums" style="color: var(--text-primary)">${cand.overallScore}%</span>
               </div>
-
               <button type="button" onclick="event.stopPropagation(); openCandidateDrawer('${cand.id}')"
-                      class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold studio-subcard hover:border-[var(--accent-primary)] transition cursor-pointer"
-                      style="color: var(--text-primary)">
+                      class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold studio-subcard hover:border-[var(--accent-primary)] transition cursor-pointer" style="color: var(--text-primary)">
                 <span>View Deep Analysis</span>
                 <i data-lucide="arrow-up-right" class="w-3.5 h-3.5" style="color: var(--accent-primary)"></i>
               </button>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
 
       lucide.createIcons();
       bindInteractiveMotion(list);
-
       if (!REDUCED_MOTION_QUERY.matches) {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            document.querySelectorAll('.leaderboard-ring').forEach(circle => {
-              circle.style.strokeDashoffset = circle.dataset.targetOffset;
-            });
-          });
-        });
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          document.querySelectorAll('.leaderboard-ring').forEach(c => { c.style.strokeDashoffset = c.dataset.targetOffset; });
+        }));
       }
     }
 
+    // -------------------------------------------------------------------------
+    // INTERACTIVE SKILL & ROLE EXPLORATION GRAPH ("Skill & Role Map")
+    // -------------------------------------------------------------------------
+    function renderSkillRoleGraph() {
+      const container = document.getElementById('view-skill-graph');
+      if (!container) return;
+
+      const cand = state.results.find(r => r.id === state.selectedId) || state.results[0] || null;
+      const roleTitle = document.getElementById('jd-title').value.trim() || state.jdTitle || 'Target Role Blueprint';
+      const dynInfo = generateSearchSuggestionsJS(roleTitle);
+      const roleVariants = (dynInfo.suggestions[0]?.relatedVariants || ['Senior Specialist', 'Lead Architect']).slice(0, 2);
+
+      const coreName = cand ? getDisplayName(cand, state.results.findIndex(r => r.id === cand.id)) : roleTitle;
+      const matched = cand ? cand.matchedSkills : (state.prioritySkills.length ? state.prioritySkills : dynInfo.suggestions[0].inferredSkills.slice(0, 5));
+      const bonus = cand ? (cand.bonusSkills || []) : dynInfo.suggestions[0].inferredSkills.slice(5, 8);
+      const gaps = cand ? (cand.missingSkills || []) : [];
+
+      const query = state.searchQuery;
+      const matchesSearch = (lbl) => !query || lbl.toLowerCase().includes(query);
+
+      // Build interactive SVG coordinates (780 x 360)
+      const cx = 140, cy = 180;
+      const tracks = [
+        { id: 'track-0', label: roleTitle, readiness: cand ? cand.overallScore : 100, x: 400, y: 80 },
+        { id: 'track-1', label: roleVariants[0] || 'Senior Track', readiness: cand ? Math.max(40, cand.overallScore - 9) : 85, x: 400, y: 180 },
+        { id: 'track-2', label: roleVariants[1] || 'Adjacent Track', readiness: cand ? Math.min(96, Math.round((cand.roleAlignmentScore + bonus.length * 6))) : 78, x: 400, y: 280 }
+      ];
+
+      const skillNodes = [
+        ...matched.slice(0, 5).map(s => ({ name: s, kind: 'matched', color: '#059669', tag: 'Matched Skill' })),
+        ...bonus.slice(0, 3).map(s => ({ name: s, kind: 'adjacent', color: '#1D4ED8', tag: 'Adjacent / Transferable' })),
+        ...gaps.slice(0, 4).map(s => ({ name: s, kind: 'gap', color: '#DC2626', tag: 'Skill Gap' }))
+      ];
+      const totalSk = Math.max(1, skillNodes.length);
+      skillNodes.forEach((n, i) => {
+        n.id = `sk-${i}`;
+        n.x = 640;
+        n.y = totalSk === 1 ? 180 : 34 + (i * (292 / (totalSk - 1)));
+        n.parentTrack = tracks[n.kind === 'matched' ? 0 : n.kind === 'adjacent' ? 2 : 1];
+      });
+
+      const coreFit = cand ? cand.skillsScore : 100;
+      const transferFit = cand ? Math.min(98, 45 + bonus.length * 11) : 72;
+      const gapClosure = cand ? Math.min(100, Math.round((gaps.length / Math.max(1, matched.length + gaps.length)) * 100)) : 0;
+
+      const selectedNodeObj = state.selectedGraphNode;
+
+      container.innerHTML = `
+        <!-- Graph Controls -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Explore Profile:</span>
+            ${state.results.length ? `
+              <select onchange="state.selectedId=this.value; state.selectedGraphNode=null; renderSkillRoleGraph();" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold studio-input cursor-pointer">
+                ${state.results.map((r, i) => `<option value="${r.id}" ${r.id === cand?.id ? 'selected' : ''}>#${i + 1} ${escapeHtml(getDisplayName(r, i))} (${r.overallScore}%)</option>`).join('')}
+              </select>
+            ` : `<span class="text-xs font-semibold pill-primary px-2.5 py-1 rounded-lg">${escapeHtml(roleTitle)} (Blueprint)</span>`}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono">
+            <span class="px-2 py-0.5 rounded pill-emerald">● Matched (${matched.length})</span>
+            <span class="px-2 py-0.5 rounded pill-secondary">● Adjacent (${bonus.length})</span>
+            <span class="px-2 py-0.5 rounded pill-rose">● Gap (${gaps.length})</span>
+          </div>
+        </div>
+
+        <!-- Interactive SVG Node-and-Connector Exploration Graph -->
+        <div class="studio-subcard rounded-2xl p-3 overflow-x-auto">
+          <svg viewBox="0 0 780 360" class="w-full min-w-[620px] h-auto select-none" role="img" aria-label="Skill and Role Exploration Graph">
+            <!-- Connectors: Core -> Role Tracks -->
+            ${tracks.map(t => {
+              const dim = query && !matchesSearch(t.label) && !matchesSearch(coreName) ? 0.22 : 0.65;
+              return `<path d="M ${cx + 52} ${cy} C ${cx + 140} ${cy}, ${t.x - 140} ${t.y}, ${t.x - 68} ${t.y}" fill="none" stroke="var(--border-strong)" stroke-width="2" opacity="${dim}" />`;
+            }).join('')}
+
+            <!-- Connectors: Role Tracks -> Skill Nodes -->
+            ${skillNodes.map(n => {
+              const dim = query && !matchesSearch(n.name) ? 0.15 : 0.6;
+              const dash = n.kind === 'gap' ? 'stroke-dasharray="5 4"' : '';
+              return `<path d="M ${n.parentTrack.x + 68} ${n.parentTrack.y} C ${n.parentTrack.x + 140} ${n.parentTrack.y}, ${n.x - 120} ${n.y}, ${n.x - 62} ${n.y}" fill="none" stroke="${n.color}" stroke-width="1.6" ${dash} opacity="${dim}" />`;
+            }).join('')}
+
+            <!-- Central Core Profile Node -->
+            <g class="graph-node" onclick="selectGraphNode('core', '${escapeAttr(coreName)}', 'Core Profile (${cand ? cand.overallScore + '% Match' : 'JD Benchmark'})')">
+              <rect x="${cx - 64}" y="${cy - 30}" width="128" height="60" rx="14" fill="var(--bg-card-solid)" stroke="var(--accent-primary)" stroke-width="2.2" />
+              <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)">${escapeHtml(coreName.slice(0, 18))}</text>
+              <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono" fill="var(--accent-primary)">${cand ? `${cand.overallScore}% Fit` : 'Target Profile'}</text>
+            </g>
+
+            <!-- Target Role Track Nodes -->
+            ${tracks.map(t => {
+              const op = query && !matchesSearch(t.label) ? 0.35 : 1;
+              return `
+                <g class="graph-node" opacity="${op}" onclick="selectGraphNode('track', '${escapeAttr(t.label)}', 'Estimated Role Readiness: ${t.readiness}%')">
+                  <rect x="${t.x - 74}" y="${t.y - 22}" width="148" height="44" rx="10" fill="var(--bg-card-solid)" stroke="var(--accent-secondary)" stroke-width="1.6" />
+                  <text x="${t.x}" y="${t.y - 2}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text-primary)">${escapeHtml(t.label.slice(0, 22))}</text>
+                  <text x="${t.x}" y="${t.y + 13}" text-anchor="middle" font-size="9" font-family="JetBrains Mono" fill="var(--accent-secondary)">Readiness ${t.readiness}%</text>
+                </g>`;
+            }).join('')}
+
+            <!-- Skill Nodes -->
+            ${skillNodes.map(n => {
+              const op = query && !matchesSearch(n.name) ? 0.25 : 1;
+              return `
+                <g class="graph-node" opacity="${op}" onclick="selectGraphNode('${n.kind}', '${escapeAttr(n.name)}', '${n.tag}')">
+                  <rect x="${n.x - 62}" y="${n.y - 13}" width="124" height="26" rx="8" fill="var(--bg-card-solid)" stroke="${n.color}" stroke-width="1.6" />
+                  <circle cx="${n.x - 48}" cy="${n.y}" r="4" fill="${n.color}" />
+                  <text x="${n.x - 38}" y="${n.y + 3.5}" font-size="10" font-family="JetBrains Mono" font-weight="600" fill="var(--text-primary)">${escapeHtml(n.name.slice(0, 15))}</text>
+                </g>`;
+            }).join('')}
+          </svg>
+
+          ${selectedNodeObj ? `
+            <div class="mt-2 p-2.5 rounded-xl studio-subcard flex items-center justify-between gap-2 text-xs">
+              <div>
+                <span class="font-bold" style="color: var(--text-primary)">${escapeHtml(selectedNodeObj.label)}</span>
+                <span class="mx-1.5 opacity-40">&bull;</span>
+                <span class="font-mono" style="color: var(--text-secondary)">${escapeHtml(selectedNodeObj.detail)}</span>
+              </div>
+              <button type="button" onclick="state.selectedGraphNode=null; renderSkillRoleGraph();" class="text-[11px] font-mono hover:underline cursor-pointer" style="color: var(--text-muted)">Clear</button>
+            </div>
+          ` : `<p class="text-[11px] font-mono text-center mt-1.5" style="color: var(--text-muted)">Click any role or skill node to inspect readiness &amp; gap details</p>`}
+        </div>
+
+        <!-- Paired Skill Analysis Bars + Skill Gap Circular Rings + Role Progression Tracker -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <!-- Skill Analysis Bars -->
+          <div class="md:col-span-6 studio-subcard rounded-2xl p-4 space-y-3">
+            <h4 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Skill Analysis Breakdown</h4>
+            ${graphMetricBar('Core Must-Have Coverage', coreFit, 'var(--accent-emerald)')}
+            ${graphMetricBar('Transferable / Adjacent Overlap', transferFit, 'var(--accent-secondary)')}
+            ${graphMetricBar('Semantic Role Alignment', cand ? cand.roleAlignmentScore : 82, 'var(--accent-primary)')}
+          </div>
+
+          <!-- Skill Gap Circular Progress Rings -->
+          <div class="md:col-span-6 studio-subcard rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <h4 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Skill Gap &amp; Readiness Rings</h4>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              ${miniRing('Core Fit', coreFit, '#059669')}
+              ${miniRing('Transferable', transferFit, '#1D4ED8')}
+              ${miniRing('Gap Closure', gapClosure, '#DC2626')}
+            </div>
+          </div>
+
+          <!-- Role Readiness / Progression Tracker -->
+          <div class="md:col-span-12 studio-subcard rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Role Readiness &amp; Progression Tracker</h4>
+              <span class="text-[11px] font-mono pill-primary px-2 py-0.5 rounded">
+                ${gaps.length ? `Bridge ${gaps.slice(0, 2).join(' + ')} → ~${Math.min(6, gaps.length * 2)} wks ramp` : 'Immediate Day-1 Readiness'}
+              </span>
+            </div>
+            <div class="grid grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-xl pill-emerald">
+                <p class="font-mono text-[10px] uppercase">01. Immediate Fit</p>
+                <p class="font-bold mt-0.5 tabular-nums">${coreFit}% Core Ready</p>
+              </div>
+              <div class="p-3 rounded-xl pill-secondary">
+                <p class="font-mono text-[10px] uppercase">02. 30-Day Ramp</p>
+                <p class="font-bold mt-0.5 tabular-nums">${Math.min(98, coreFit + 18)}% Projected</p>
+              </div>
+              <div class="p-3 rounded-xl pill-primary">
+                <p class="font-mono text-[10px] uppercase">03. Target Track</p>
+                <p class="font-bold mt-0.5 truncate">${escapeHtml(roleVariants[0] || roleTitle)}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectGraphNode(kind, label, detail) {
+      state.selectedGraphNode = { kind, label, detail };
+      renderSkillRoleGraph();
+    }
+
+    function graphMetricBar(label, val, color) {
+      return `
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span style="color: var(--text-secondary)">${label}</span>
+            <span class="font-mono font-bold tabular-nums" style="color: var(--text-primary)">${val}%</span>
+          </div>
+          <div class="w-full h-2 rounded-full overflow-hidden studio-subcard">
+            <div class="h-full rounded-full" style="width: ${val}%; background: ${color};"></div>
+          </div>
+        </div>`;
+    }
+
+    function miniRing(label, pct, stroke) {
+      const r = 20, c = (2 * Math.PI * r).toFixed(2), off = (c * (1 - pct / 100)).toFixed(2);
+      return `
+        <div class="flex flex-col items-center">
+          <div class="relative w-12 h-12 flex items-center justify-center">
+            <svg class="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r="${r}" fill="none" stroke="currentColor" stroke-width="4" class="opacity-15" style="color: var(--text-secondary)" />
+              <circle cx="24" cy="24" r="${r}" fill="none" stroke="${stroke}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" />
+            </svg>
+            <span class="absolute text-[10px] font-mono font-bold tabular-nums" style="color: var(--text-primary)">${pct}%</span>
+          </div>
+          <span class="text-[10px] font-medium mt-1" style="color: var(--text-secondary)">${label}</span>
+        </div>`;
+    }
+
     // =========================================================================
-    // 12. CANDIDATE DEEP-DIVE SLIDE-OVER DRAWER
+    // 13. CANDIDATE DEEP-DIVE SLIDE-OVER DRAWER WITH EXPLAINABLE AI (XAI) CHARTS
     // =========================================================================
     function openCandidateDrawer(id) {
       state.selectedId = id;
@@ -3329,29 +3919,56 @@ ${resume.text.slice(0, 8000)}`;
       showToast(`Marked ${getDisplayName(cand, 0)} as ${decision}.`, decision === 'Shortlisted' ? 'success' : 'info');
     }
 
-    function toggleCompareWithTop() {
-      state.compareTop = !state.compareTop;
-      renderDrawer();
-    }
-
-    function updateRecruiterNotes(id, value) {
-      const cand = state.results.find(r => r.id === id);
-      if (cand) cand.notes = value;
-    }
-
-    function toggleHighlights() {
-      state.showHighlights = !state.showHighlights;
-      renderDrawer();
-    }
+    function toggleCompareWithTop() { state.compareTop = !state.compareTop; renderDrawer(); }
+    function updateRecruiterNotes(id, value) { const cand = state.results.find(r => r.id === id); if (cand) cand.notes = value; }
+    function toggleHighlights() { state.showHighlights = !state.showHighlights; renderDrawer(); }
 
     function buildSummaryBullets(cand, displayName) {
       const raw = (cand.executiveSummary || '').split(/(?<=[.!?])\s+/).filter(Boolean);
       const b1 = redactTextForBlindMode(raw[0] || `${displayName} aligns with ${cand.matchedSkills.length} required skills and ${cand.yearsExperience} of experience.`, cand);
       const b2 = redactTextForBlindMode(raw[1] || `Semantic JD similarity measured at ${cand.roleAlignmentScore}% with ${cand.experienceScore}% experience relevance.`, cand);
-      const b3 = cand.missingSkills.length
-        ? `Primary gaps to probe: ${cand.missingSkills.slice(0, 3).join(', ')}.`
-        : 'Covers all required priority skills with strong production evidence.';
+      const b3 = cand.missingSkills.length ? `Primary gaps to probe: ${cand.missingSkills.slice(0, 3).join(', ')}.` : 'Covers all required priority skills with strong production evidence.';
       return [b1, b2, b3];
+    }
+
+    function renderRadarSVG(radar) {
+      const dims = [
+        { key: 'technicalDepth', label: 'Tech Depth' },
+        { key: 'domainFit', label: 'Domain Fit' },
+        { key: 'projectExecution', label: 'Execution' },
+        { key: 'toolingBreadth', label: 'Tooling' },
+        { key: 'roleAlignment', label: 'Alignment' }
+      ];
+      const cx = 120, cy = 112, maxR = 74;
+      const pointAt = (idx, pct) => {
+        const angle = (-Math.PI / 2) + (idx * (2 * Math.PI / dims.length));
+        const r = maxR * (pct / 100);
+        return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+      };
+      const gridPolys = [25, 50, 75, 100].map(lvl =>
+        dims.map((_, i) => pointAt(i, lvl).map(v => v.toFixed(1)).join(',')).join(' ')
+      );
+      const dataPts = dims.map((d, i) => pointAt(i, radar[d.key] || 60));
+      const dataPolyStr = dataPts.map(pt => pt.map(v => v.toFixed(1)).join(',')).join(' ');
+
+      return `
+        <svg viewBox="0 0 240 225" class="w-full max-w-[230px] mx-auto" role="img" aria-label="5-Axis Capability Radar Chart">
+          ${gridPolys.map(pts => `<polygon points="${pts}" fill="none" stroke="var(--border-strong)" stroke-width="1" />`).join('')}
+          ${dims.map((_, i) => {
+            const [x2, y2] = pointAt(i, 100);
+            return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--border-hairline)" stroke-width="1" />`;
+          }).join('')}
+          <polygon points="${dataPolyStr}" fill="rgba(var(--accent-rgb), 0.18)" stroke="var(--accent-primary)" stroke-width="2" />
+          ${dataPts.map(([px, py], i) => `
+            <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.5" fill="var(--accent-primary)">
+              <title>${dims[i].label}: ${radar[dims[i].key] || 60}%</title>
+            </circle>
+          `).join('')}
+          ${dims.map((d, i) => {
+            const [lx, ly] = pointAt(i, 122);
+            return `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-size="9" font-family="JetBrains Mono" font-weight="600" fill="var(--text-secondary)">${d.label} (${radar[d.key] || 60})</text>`;
+          }).join('')}
+        </svg>`;
     }
 
     function renderDrawer() {
@@ -3366,6 +3983,10 @@ ${resume.text.slice(0, 8000)}`;
       const bullets = buildSummaryBullets(cand, displayName);
       const maskedResumeText = redactTextForBlindMode(cand.text, cand);
       const highlightedHTML = buildHighlightedResume(maskedResumeText, cand.matchedSkills, cand.keyExperiencePhrases, state.showHighlights);
+
+      const xai = cand.radarDimensions ? cand : { ...cand, ...computeXAITelemetryJS(cand, state.prioritySkills) };
+      const riskPill = xai.riskTone === 'emerald' ? 'pill-emerald' : xai.riskTone === 'amber' ? 'pill-amber' : 'pill-rose';
+      const rel = xai.reliabilityMetrics || { extractionIntegrity: 94, signalCoverage: 86, scoringConsistency: 90 };
 
       container.innerHTML = `
         <div class="sticky top-0 z-20 px-6 py-4 border-b flex items-start justify-between gap-4 studio-nav" style="border-color: var(--border-hairline);">
@@ -3392,6 +4013,7 @@ ${resume.text.slice(0, 8000)}`;
         </div>
 
         <div class="p-6 space-y-6 flex-1">
+          <!-- Action Bar -->
           <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b no-print" style="border-color: var(--border-hairline);">
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" onclick="setDecision('${cand.id}', 'Shortlisted')"
@@ -3428,23 +4050,69 @@ ${resume.text.slice(0, 8000)}`;
 
           ${state.compareTop && topBenchmark ? renderComparePanel(cand, topBenchmark, rank === 1 ? '#2' : '#1') : ''}
 
+          <!-- EXPLAINABLE AI (XAI) & DECISION TELEMETRY PANEL -->
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Explainable AI (XAI) &amp; Decision Telemetry</h3>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-secondary">Confidence: ${xai.confidenceScore}%</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold ${riskPill}">${escapeHtml(xai.riskLevel)}</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <!-- Multi-Axis Capability Radar Chart -->
+              <div class="sm:col-span-5 studio-subcard rounded-xl p-3 flex flex-col items-center justify-center">
+                <p class="text-[10px] font-mono uppercase tracking-wider mb-1" style="color: var(--text-muted)">5-Axis Capability Radar</p>
+                ${renderRadarSVG(xai.radarDimensions)}
+              </div>
+
+              <!-- Feature Importance / Score Drivers + Reliability Bars -->
+              <div class="sm:col-span-7 studio-subcard rounded-xl p-3.5 space-y-3">
+                <p class="text-[10px] font-mono uppercase tracking-wider" style="color: var(--text-muted)">Feature Importance (Score Drivers)</p>
+                <div class="space-y-2">
+                  ${(xai.scoreDrivers || []).map(d => {
+                    const pos = d.impact >= 0;
+                    const barW = Math.min(100, Math.max(12, Math.abs(d.impact) * 4));
+                    return `
+                      <div class="space-y-0.5" title="${escapeHtml(d.signal)}">
+                        <div class="flex items-center justify-between text-[11px]">
+                          <span class="truncate pr-2" style="color: var(--text-primary)">${escapeHtml(d.label)}</span>
+                          <span class="font-mono font-bold tabular-nums shrink-0 ${pos ? 'text-emerald-600' : 'text-rose-600'}">${pos ? '+' : ''}${d.impact} pts</span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full overflow-hidden studio-subcard">
+                          <div class="h-full rounded-full" style="width: ${barW}%; background: ${pos ? '#059669' : '#DC2626'};"></div>
+                        </div>
+                      </div>`;
+                  }).join('')}
+                </div>
+
+                <div class="pt-2 border-t space-y-1.5" style="border-color: var(--border-hairline);">
+                  <p class="text-[10px] font-mono uppercase tracking-wider" style="color: var(--text-muted)">Model &amp; Parser Reliability</p>
+                  <div class="grid grid-cols-3 gap-2 text-[10px] font-mono">
+                    <div><span style="color: var(--text-muted)">Extraction</span><p class="font-bold tabular-nums" style="color: var(--text-primary)">${rel.extractionIntegrity}%</p></div>
+                    <div><span style="color: var(--text-muted)">Signals</span><p class="font-bold tabular-nums" style="color: var(--text-primary)">${rel.signalCoverage}%</p></div>
+                    <div><span style="color: var(--text-muted)">Consistency</span><p class="font-bold tabular-nums" style="color: var(--text-primary)">${rel.scoringConsistency}%</p></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Executive Summary (3-Bullet Takeaway) -->
           <div class="studio-subcard rounded-xl p-4 space-y-2.5">
             <div class="flex items-center gap-2 text-xs font-bold" style="color: var(--accent-primary)">
               <i data-lucide="sparkles" class="w-4 h-4"></i>
               <span>AI Executive Summary (3-Bullet Takeaway)</span>
             </div>
             <ul class="space-y-1.5 text-xs leading-relaxed" style="color: var(--text-primary)">
-              ${bullets.map(b => `
-                <li class="flex items-start gap-2">
-                  <span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style="background: var(--accent-primary)"></span>
-                  <span>${escapeHtml(b)}</span>
-                </li>
-              `).join('')}
+              ${bullets.map(b => `<li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style="background: var(--accent-primary)"></span><span>${escapeHtml(b)}</span></li>`).join('')}
             </ul>
           </div>
 
+          <!-- Score Breakdown Bars -->
           <div class="space-y-3">
-            <h3 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Score Breakdown</h3>
+            <h3 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Weighted Score Breakdown</h3>
             <div class="studio-subcard rounded-xl p-4 space-y-3">
               ${drawerMetricBar('Technical Skills', cand.skillsScore, 'var(--accent-emerald)')}
               ${drawerMetricBar('Semantic JD Similarity', cand.roleAlignmentScore, 'var(--accent-secondary)', cand.tfidfSimilarity !== undefined ? `TF-IDF: ${cand.tfidfSimilarity}` : '')}
@@ -3453,6 +4121,7 @@ ${resume.text.slice(0, 8000)}`;
             </div>
           </div>
 
+          <!-- Skill Gap Matrix -->
           <div class="space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Skill Gap Matrix</h3>
@@ -3464,26 +4133,14 @@ ${resume.text.slice(0, 8000)}`;
                 <p class="text-xs font-bold" style="color: var(--text-primary)">Required JD Skills</p>
                 <div class="space-y-2">
                   <div class="flex flex-wrap gap-1.5">
-                    ${cand.matchedSkills.map(s => `
-                      <button type="button" onclick="scrollToSkillHighlight('${escapeAttr(s)}')"
-                              class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold pill-emerald cursor-pointer hover:brightness-95 transition">
-                        ✓ ${escapeHtml(s)}
-                      </button>
-                    `).join('')}
-                    ${cand.missingSkills.map(s => `
-                      <span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold pill-rose">
-                        ✕ ${escapeHtml(s)}
-                      </span>
-                    `).join('')}
+                    ${cand.matchedSkills.map(s => `<button type="button" onclick="scrollToSkillHighlight('${escapeAttr(s)}')" class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold pill-emerald cursor-pointer hover:brightness-95 transition">✓ ${escapeHtml(s)}</button>`).join('')}
+                    ${cand.missingSkills.map(s => `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold pill-rose">✕ ${escapeHtml(s)}</span>`).join('')}
                   </div>
                   ${cand.bonusSkills?.length ? `
                     <div class="pt-2 border-t" style="border-color: var(--border-hairline);">
                       <p class="text-[10px] font-mono uppercase mb-1.5" style="color: var(--text-muted)">Bonus Capabilities</p>
-                      <div class="flex flex-wrap gap-1">
-                        ${cand.bonusSkills.map(s => `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-secondary">${escapeHtml(s)}</span>`).join('')}
-                      </div>
-                    </div>
-                  ` : ''}
+                      <div class="flex flex-wrap gap-1">${cand.bonusSkills.map(s => `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-secondary">${escapeHtml(s)}</span>`).join('')}</div>
+                    </div>` : ''}
                 </div>
               </div>
 
@@ -3491,18 +4148,13 @@ ${resume.text.slice(0, 8000)}`;
                 <p class="text-xs font-bold" style="color: var(--text-primary)">Extracted Resume Evidence</p>
                 ${(cand.keyExperiencePhrases && cand.keyExperiencePhrases.length) ? `
                   <ul class="space-y-1.5 text-[11px] leading-relaxed" style="color: var(--text-secondary)">
-                    ${cand.keyExperiencePhrases.map(p => `
-                      <li class="flex items-start gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span>
-                        <span>${escapeHtml(redactTextForBlindMode(p, cand))}</span>
-                      </li>
-                    `).join('')}
-                  </ul>
-                ` : `<p class="text-xs" style="color: var(--text-muted)">Full text highlights available below.</p>`}
+                    ${cand.keyExperiencePhrases.map(p => `<li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span><span>${escapeHtml(redactTextForBlindMode(p, cand))}</span></li>`).join('')}
+                  </ul>` : `<p class="text-xs" style="color: var(--text-muted)">Full text highlights available below.</p>`}
               </div>
             </div>
           </div>
 
+          <!-- Highlighted Resume Evidence Viewer -->
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
@@ -3517,15 +4169,11 @@ ${resume.text.slice(0, 8000)}`;
             <div id="resume-highlight-viewer" tabindex="0" class="studio-viewer p-4 rounded-xl max-h-[240px] overflow-y-auto text-xs leading-relaxed whitespace-pre-wrap font-mono" style="color: var(--text-primary)">${highlightedHTML}</div>
           </div>
 
+          <!-- Tailored Interview Questions & Recruiter Notes -->
           <div class="space-y-3">
             <h3 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Tailored Interview Questions</h3>
             <ul class="space-y-2">
-              ${(cand.interviewQuestions || []).map((q, i) => `
-                <li class="flex items-start gap-2.5 text-xs studio-subcard p-3 rounded-xl">
-                  <span class="px-1.5 py-0.5 rounded font-mono font-bold text-[10px] pill-secondary shrink-0">Q${i + 1}</span>
-                  <span class="leading-relaxed" style="color: var(--text-primary)">${escapeHtml(q)}</span>
-                </li>
-              `).join('')}
+              ${(cand.interviewQuestions || []).map((q, i) => `<li class="flex items-start gap-2.5 text-xs studio-subcard p-3 rounded-xl"><span class="px-1.5 py-0.5 rounded font-mono font-bold text-[10px] pill-secondary shrink-0">Q${i + 1}</span><span class="leading-relaxed" style="color: var(--text-primary)">${escapeHtml(q)}</span></li>`).join('')}
             </ul>
           </div>
 
@@ -3538,17 +4186,11 @@ ${resume.text.slice(0, 8000)}`;
 
       lucide.createIcons();
       if (!REDUCED_MOTION_QUERY.matches) {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            container.querySelectorAll('.drawer-bar-fill').forEach(el => {
-              el.style.width = `${el.dataset.target}%`;
-            });
-          });
-        });
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          container.querySelectorAll('.drawer-bar-fill').forEach(el => { el.style.width = `${el.dataset.target}%`; });
+        }));
       } else {
-        container.querySelectorAll('.drawer-bar-fill').forEach(el => {
-          el.style.width = `${el.dataset.target}%`;
-        });
+        container.querySelectorAll('.drawer-bar-fill').forEach(el => { el.style.width = `${el.dataset.target}%`; });
       }
     }
 
@@ -3565,8 +4207,7 @@ ${resume.text.slice(0, 8000)}`;
           <div class="w-full h-2 rounded-full overflow-hidden studio-subcard">
             <div class="drawer-bar-fill bar-fill-anim h-full rounded-full" data-target="${score}" style="width: 0%; background: ${cssColor};"></div>
           </div>
-        </div>
-      `;
+        </div>`;
     }
 
     function renderComparePanel(cand, benchmark, benchRankLabel) {
@@ -3581,54 +4222,31 @@ ${resume.text.slice(0, 8000)}`;
       return `
         <div class="studio-subcard rounded-xl p-4 space-y-3" style="border-color: var(--accent-secondary);">
           <div class="flex items-center justify-between">
-            <p class="text-xs font-bold" style="color: var(--text-primary)">
-              Head-to-Head vs ${benchRankLabel}: ${escapeHtml(benchName)}
-            </p>
+            <p class="text-xs font-bold" style="color: var(--text-primary)">Head-to-Head vs ${benchRankLabel}: ${escapeHtml(benchName)}</p>
             <span class="text-[11px] font-mono tabular-nums" style="color: var(--text-muted)">${cand.overallScore}% vs ${benchmark.overallScore}%</span>
           </div>
           <div class="grid grid-cols-4 gap-2 text-center text-[11px]">
-            <div class="p-2 rounded-lg studio-subcard">
-              <p style="color: var(--text-muted)">Overall</p>
-              <p class="font-bold mt-0.5 tabular-nums">${diff(cand.overallScore, benchmark.overallScore)}</p>
-            </div>
-            <div class="p-2 rounded-lg studio-subcard">
-              <p style="color: var(--text-muted)">Skills</p>
-              <p class="font-bold mt-0.5 tabular-nums">${diff(cand.skillsScore, benchmark.skillsScore)}</p>
-            </div>
-            <div class="p-2 rounded-lg studio-subcard">
-              <p style="color: var(--text-muted)">Exp</p>
-              <p class="font-bold mt-0.5 tabular-nums">${diff(cand.experienceScore, benchmark.experienceScore)}</p>
-            </div>
-            <div class="p-2 rounded-lg studio-subcard">
-              <p style="color: var(--text-muted)">Education</p>
-              <p class="font-bold mt-0.5 tabular-nums">${diff(cand.educationScore ?? 78, benchmark.educationScore ?? 78)}</p>
-            </div>
+            <div class="p-2 rounded-lg studio-subcard"><p style="color: var(--text-muted)">Overall</p><p class="font-bold mt-0.5 tabular-nums">${diff(cand.overallScore, benchmark.overallScore)}</p></div>
+            <div class="p-2 rounded-lg studio-subcard"><p style="color: var(--text-muted)">Skills</p><p class="font-bold mt-0.5 tabular-nums">${diff(cand.skillsScore, benchmark.skillsScore)}</p></div>
+            <div class="p-2 rounded-lg studio-subcard"><p style="color: var(--text-muted)">Exp</p><p class="font-bold mt-0.5 tabular-nums">${diff(cand.experienceScore, benchmark.experienceScore)}</p></div>
+            <div class="p-2 rounded-lg studio-subcard"><p style="color: var(--text-muted)">Education</p><p class="font-bold mt-0.5 tabular-nums">${diff(cand.educationScore ?? 78, benchmark.educationScore ?? 78)}</p></div>
           </div>
-        </div>
-      `;
+        </div>`;
     }
 
     function scrollToSkillHighlight(skill) {
-      if (!state.showHighlights) {
-        state.showHighlights = true;
-        renderDrawer();
-      }
+      if (!state.showHighlights) { state.showHighlights = true; renderDrawer(); }
       const viewer = document.getElementById('resume-highlight-viewer');
       if (!viewer) return;
       const targets = Array.from(viewer.querySelectorAll('.hl-skill'));
       const lower = skill.toLowerCase();
       const matchEl = targets.find(el => el.dataset.skill === lower || el.textContent.trim().toLowerCase() === lower);
-
-      if (!matchEl) {
-        showToast(`"${skill}" matched semantically in candidate profile.`, 'info');
-        return;
-      }
+      if (!matchEl) { showToast(`"${skill}" matched semantically in candidate profile.`, 'info'); return; }
 
       viewer.querySelectorAll('.hl-pulse').forEach(el => el.classList.remove('hl-pulse'));
       const viewerRect = viewer.getBoundingClientRect();
       const targetRect = matchEl.getBoundingClientRect();
       const offsetTop = targetRect.top - viewerRect.top + viewer.scrollTop - (viewer.clientHeight / 2) + (targetRect.height / 2);
-
       viewer.scrollTo({ top: Math.max(0, offsetTop), behavior: REDUCED_MOTION_QUERY.matches ? 'auto' : 'smooth' });
       requestAnimationFrame(() => matchEl.classList.add('hl-pulse'));
     }
@@ -3636,30 +4254,24 @@ ${resume.text.slice(0, 8000)}`;
     function buildHighlightedResume(rawText, matchedSkills, keyPhrases, enabled) {
       let html = escapeHtml(rawText);
       if (!enabled) return html;
-
       (keyPhrases || []).forEach(phrase => {
         const clean = phrase.trim();
         if (clean.length < 12) return;
         const escapedPhrase = escapeHtml(clean).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        try {
-          html = html.replace(new RegExp(escapedPhrase, 'gi'), match => `<span class="hl-exp">${match}</span>`);
-        } catch (e) {}
+        try { html = html.replace(new RegExp(escapedPhrase, 'gi'), m => `<span class="hl-exp">${m}</span>`); } catch (e) {}
       });
-
-      const sortedSkills = [...(matchedSkills || [])].sort((a, b) => b.length - a.length);
-      sortedSkills.forEach(skill => {
+      [...(matchedSkills || [])].sort((a, b) => b.length - a.length).forEach(skill => {
         const escapedSkill = escapeHtml(skill).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         try {
           const regex = new RegExp(`(?![^<]*>)(^|[^a-zA-Z0-9])(${escapedSkill})(?=[^a-zA-Z0-9]|$)`, 'gi');
           html = html.replace(regex, (full, prefix, matchedWord) => `${prefix}<span class="hl-skill" data-skill="${escapeHtml(skill.toLowerCase())}">${matchedWord}</span>`);
         } catch (e) {}
       });
-
       return html;
     }
 
     // =========================================================================
-    // 13. EXPORTS (CSV & CANDIDATE JSON)
+    // 14. EXPORTS (CSV & CANDIDATE JSON)
     // =========================================================================
     function exportCandidateJSON(id) {
       const cand = state.results.find(r => r.id === id);
@@ -3672,6 +4284,8 @@ ${resume.text.slice(0, 8000)}`;
         candidateName: displayName,
         roleTitle: cand.roleTitle,
         decision: cand.decision,
+        confidenceScore: cand.confidenceScore,
+        riskLevel: cand.riskLevel,
         scores: {
           overall: cand.overallScore,
           technicalSkills: cand.skillsScore,
@@ -3679,6 +4293,8 @@ ${resume.text.slice(0, 8000)}`;
           experienceRelevance: cand.experienceScore,
           education: cand.educationScore
         },
+        radarDimensions: cand.radarDimensions,
+        scoreDrivers: cand.scoreDrivers,
         yearsExperience: cand.yearsExperience,
         matchedSkills: cand.matchedSkills,
         missingSkills: cand.missingSkills,
@@ -3700,36 +4316,14 @@ ${resume.text.slice(0, 8000)}`;
     }
 
     function exportShortlistCSV() {
-      if (!state.results.length) {
-        showToast('No screening results to export yet.', 'warning');
-        return;
-      }
-
-      const headers = [
-        'Rank', 'Candidate Name', 'Decision', 'Overall Score (%)',
-        'Skills Score (%)', 'Experience Score (%)', 'Education Score (%)', 'Role Alignment (%)',
-        'Experience', 'Matched Skills', 'Missing Skills', 'Recruiter Notes'
-      ];
-
+      if (!state.results.length) { showToast('No screening results to export yet.', 'warning'); return; }
+      const headers = ['Rank', 'Candidate Name', 'Decision', 'Overall Score (%)', 'Confidence (%)', 'Skills Score (%)', 'Experience Score (%)', 'Education Score (%)', 'Role Alignment (%)', 'Experience', 'Matched Skills', 'Missing Skills', 'Recruiter Notes'];
       const rows = state.results.map((r, idx) => [
-        idx + 1,
-        getDisplayName(r, idx),
-        r.decision,
-        r.overallScore,
-        r.skillsScore,
-        r.experienceScore,
-        r.educationScore ?? 78,
-        r.roleAlignmentScore,
-        r.yearsExperience,
-        r.matchedSkills.join('; '),
-        r.missingSkills.join('; '),
-        (r.notes || '').replace(/\n/g, ' ')
+        idx + 1, getDisplayName(r, idx), r.decision, r.overallScore, r.confidenceScore ?? 88,
+        r.skillsScore, r.experienceScore, r.educationScore ?? 78, r.roleAlignmentScore,
+        r.yearsExperience, r.matchedSkills.join('; '), r.missingSkills.join('; '), (r.notes || '').replace(/\n/g, ' ')
       ]);
-
-      const csvContent = [headers, ...rows]
-        .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-        .join('\n');
-
+      const csvContent = [headers, ...rows].map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -3739,7 +4333,6 @@ ${resume.text.slice(0, 8000)}`;
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-
       showToast('Shortlist CSV report downloaded!', 'success');
     }
   </script>

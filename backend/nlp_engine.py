@@ -1,6 +1,6 @@
 """
 Local NLP screening engine using scikit-learn TF-IDF cosine similarity,
-skill taxonomy matching, and regex-based experience extraction.
+expanded skill taxonomy matching, education/experience extraction, and XAI telemetry.
 """
 
 from __future__ import annotations
@@ -12,12 +12,19 @@ from typing import Any
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
+try:
+    from .ai_providers import compute_xai_telemetry
+except ImportError:
+    from ai_providers import compute_xai_telemetry
+
 KNOWN_TECH_SKILLS: list[str] = [
     "Python", "JavaScript", "TypeScript", "React", "Node.js", "Next.js", "Tailwind CSS",
     "FastAPI", "Django", "Flask", "PyTorch", "TensorFlow", "Scikit-learn", "NLP", "LLMs",
     "RAG", "HuggingFace", "SQL", "PostgreSQL", "MongoDB", "Redis", "Docker", "Kubernetes",
-    "AWS", "GCP", "Git", "REST APIs", "Power BI", "Tableau", "Pandas", "NumPy", "Excel",
-    "Statistics", "Data Visualization", "Figma", "HTML", "CSS", "MLflow", "Java", "C++",
+    "AWS", "GCP", "Azure", "Terraform", "Git", "REST APIs", "GraphQL", "Power BI", "Tableau",
+    "Pandas", "NumPy", "Excel", "Statistics", "Data Visualization", "Figma", "HTML", "CSS",
+    "MLflow", "Java", "C++", "C", "Rust", "Go", "RTOS", "Embedded Rust", "Unreal Engine",
+    "Unity", "Behavior Trees", "FHIR", "HL7", "BioBERT", "dbt", "Snowflake", "Apache Spark",
 ]
 
 
@@ -59,10 +66,8 @@ def extract_years_experience(text: str) -> float:
     """Extract years of experience using explicit phrases or date-range heuristics."""
     explicit_matches = re.findall(r"(\d+(?:\.\d+)?)\+?\s*(?:years?|yrs?)", text, re.IGNORECASE)
     if explicit_matches:
-        values = [float(m) for m in explicit_matches]
-        return max(values)
+        return max(float(m) for m in explicit_matches)
 
-    # Fallback: estimate span from YYYY - YYYY / Present ranges
     ranges = re.findall(r"(20\d{2})\s*[-–—]\s*(20\d{2}|present|current)", text, re.IGNORECASE)
     if ranges:
         total = 0.0
@@ -73,8 +78,19 @@ def extract_years_experience(text: str) -> float:
                 total += max(0.5, float(end_yr - start_yr))
         if total > 0:
             return min(total, 15.0)
-
     return 1.0
+
+
+def extract_education_score(text: str) -> tuple[int, str]:
+    """Extract normalized education score and label."""
+    if re.search(r"ph\.?d|doctorate", text, re.IGNORECASE):
+        return 96, "Ph.D. / Doctorate"
+    if re.search(r"m\.?tech|master|m\.?sc|m\.?s\.|mba", text, re.IGNORECASE):
+        return 92, "Master's Degree"
+    if re.search(r"b\.?tech|b\.?e\.|b\.?sc|bachelor|computer science|information technology|data science", text, re.IGNORECASE):
+        stem = bool(re.search(r"computer science|information technology|data science|ai|software|engineering", text, re.IGNORECASE))
+        return (88, "STEM / CS Degree") if stem else (76, "Bachelor's Degree")
+    return 65, "Degree / Diploma"
 
 
 def analyze_with_nlp(
@@ -84,10 +100,10 @@ def analyze_with_nlp(
     jd_text: str,
     priority_skills: list[str],
     weights: dict[str, int],
+    source_type: str = "TEXT",
 ) -> dict[str, Any]:
     """
-    Run deterministic scikit-learn TF-IDF + skill taxonomy + regex analysis.
-    Returns the unified schema consumed by the TalentLens AI frontend.
+    Run deterministic scikit-learn TF-IDF + skill taxonomy + regex analysis + XAI telemetry.
     """
     t0 = time.perf_counter()
     jd_combined = f"{jd_title} {jd_text}".lower()
@@ -127,11 +143,22 @@ def analyze_with_nlp(
 
     tfidf_sim = compute_tfidf_similarity(f"{jd_title}\n{jd_text}", resume_text)
     role_alignment_score = clamp(tfidf_sim * 210, 35, 96)
+    edu_score, edu_label = extract_education_score(resume_text)
 
-    skills_weight = float(weights.get("skills", 60)) / 100.0
-    exp_weight = float(weights.get("exp", 40)) / 100.0
+    w_skills = float(weights.get("skills", 50)) / 100.0
+    if "experience" in weights and "education" in weights:
+        w_exp = float(weights.get("experience", 35)) / 100.0
+        w_edu = float(weights.get("education", 15)) / 100.0
+    else:
+        w_exp = float(weights.get("exp", 40)) / 100.0
+        w_edu = 0.0
+
     exp_combined = (experience_score * 0.5) + (role_alignment_score * 0.5)
-    overall_score = clamp((skills_score * skills_weight) + (exp_combined * exp_weight), 15, 99)
+    overall_score = clamp(
+        (skills_score * w_skills) + (exp_combined * w_exp) + (edu_score * w_edu),
+        15,
+        99,
+    )
 
     impact_pattern = re.compile(
         r"\d+%|\d+k|\d+M|improved|built|architected|developed|designed|automated|reduced",
@@ -169,11 +196,13 @@ def analyze_with_nlp(
 
     elapsed_ms = round((time.perf_counter() - t0) * 1000, 2)
 
-    return {
+    base_result: dict[str, Any] = {
         "overallScore": overall_score,
         "skillsScore": clamp(skills_score, 0, 100),
         "experienceScore": experience_score,
         "roleAlignmentScore": role_alignment_score,
+        "educationScore": edu_score,
+        "educationSummary": edu_label,
         "yearsExperience": years_experience,
         "matchedSkills": matched_skills,
         "missingSkills": missing_skills,
@@ -185,3 +214,12 @@ def analyze_with_nlp(
         "latencyMs": elapsed_ms,
         "engine": "Python NLP (Scikit-learn TF-IDF)",
     }
+
+    xai = compute_xai_telemetry(
+        base_result,
+        target_skills,
+        source_type=source_type,
+        word_count=len(resume_text.split()),
+    )
+    base_result.update(xai)
+    return base_result

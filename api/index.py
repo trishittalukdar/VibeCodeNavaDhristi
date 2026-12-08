@@ -1,11 +1,13 @@
 """
 Vercel Serverless FastAPI entrypoint for Cognivue AI.
-Defines a top-level `app = FastAPI(...)` instance as required by Vercel's FastAPI runtime,
-using lightweight pypdf + pure-Python TF-IDF + google-genai so it fits well under serverless limits.
+Defines a top-level `app = FastAPI(...)` instance as required by Vercel's FastAPI builder,
+reusing `backend.ai_providers` for Multi-Provider AI, Vision OCR, Dynamic Search,
+AI Auto-Fill JD, and Explainable AI telemetry with lightweight pypdf + pure-Python TF-IDF.
 """
 
 from __future__ import annotations
 
+import base64
 import io
 import json
 import math
@@ -20,10 +22,18 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
-from google import genai
-from google.genai import types
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
+
+from backend.ai_providers import (
+    call_ai_json,
+    call_vision_ocr,
+    compute_xai_telemetry,
+    generate_jd_autofill_fallback,
+    generate_search_suggestions_fallback,
+    get_configured_providers_summary,
+    resolve_ai_credentials,
+)
 
 load_dotenv()
 
@@ -40,15 +50,17 @@ KNOWN_TECH_SKILLS = [
     "Python", "JavaScript", "TypeScript", "React", "Node.js", "Next.js", "Tailwind CSS",
     "FastAPI", "Django", "Flask", "PyTorch", "TensorFlow", "Scikit-learn", "NLP", "LLMs",
     "RAG", "HuggingFace", "SQL", "PostgreSQL", "MongoDB", "Redis", "Docker", "Kubernetes",
-    "AWS", "GCP", "Git", "REST APIs", "Power BI", "Tableau", "Pandas", "NumPy", "Excel",
-    "Statistics", "Data Visualization", "Figma", "HTML", "CSS", "MLflow", "Java", "C++",
+    "AWS", "GCP", "Azure", "Terraform", "Git", "REST APIs", "GraphQL", "Power BI", "Tableau",
+    "Pandas", "NumPy", "Excel", "Statistics", "Data Visualization", "Figma", "HTML", "CSS",
+    "MLflow", "Java", "C++", "C", "Rust", "Go", "RTOS", "Embedded Rust", "Unreal Engine",
+    "Unity", "Behavior Trees", "FHIR", "HL7", "BioBERT", "dbt", "Snowflake", "Apache Spark",
 ]
 
 # Top-level FastAPI instance required by Vercel Python / FastAPI builder
 app = FastAPI(
     title="Cognivue AI — Cloud Screening API",
-    version="1.0.0",
-    description="FastAPI + pypdf + TF-IDF + Gemini API backend for Cognivue AI.",
+    version="2.0.0",
+    description="FastAPI + pypdf + Vision OCR + TF-IDF + Multi-Provider AI API for Cognivue AI.",
 )
 
 app.add_middleware(
@@ -61,8 +73,6 @@ app.add_middleware(
 
 
 class GeminiScreeningSchema(BaseModel):
-    """Structured JSON schema enforced on Gemini API responses."""
-
     overallScore: int = Field(ge=0, le=100)
     skillsScore: int = Field(ge=0, le=100)
     experienceScore: int = Field(ge=0, le=100)
@@ -74,6 +84,23 @@ class GeminiScreeningSchema(BaseModel):
     executiveSummary: str
     keyExperiencePhrases: list[str]
     interviewQuestions: list[str]
+
+
+class SearchSuggestRequest(BaseModel):
+    query: str
+    provider: Optional[str] = None
+    api_key: Optional[str] = None
+    model: Optional[str] = None
+    base_url: Optional[str] = None
+
+
+class AutofillJDRequest(BaseModel):
+    role_title: str
+    context_hint: Optional[str] = ""
+    provider: Optional[str] = None
+    api_key: Optional[str] = None
+    model: Optional[str] = None
+    base_url: Optional[str] = None
 
 
 def _clamp(val: float | int, lo: int, hi: int) -> int:
@@ -98,7 +125,7 @@ def _extract_bytes(raw_bytes: bytes, file_name: str) -> tuple[str, str, float]:
     if ext == ".pdf":
         reader = PdfReader(io.BytesIO(raw_bytes))
         text = "\n\n".join((p.extract_text() or "") for p in reader.pages)
-        src = "PDF (pypdf)"
+        src = "PDF (Digital Text)"
     elif ext == ".txt":
         text = raw_bytes.decode("utf-8", errors="ignore")
         src = "TXT"
@@ -154,6 +181,17 @@ def _extract_years(text: str) -> float:
     return 1.0
 
 
+def _extract_education(text: str) -> tuple[int, str]:
+    if re.search(r"ph\.?d|doctorate", text, re.IGNORECASE):
+        return 96, "Ph.D. / Doctorate"
+    if re.search(r"m\.?tech|master|m\.?sc|m\.?s\.|mba", text, re.IGNORECASE):
+        return 92, "Master's Degree"
+    if re.search(r"b\.?tech|b\.?e\.|b\.?sc|bachelor|computer science|information technology|data science", text, re.IGNORECASE):
+        stem = bool(re.search(r"computer science|information technology|data science|ai|software|engineering", text, re.IGNORECASE))
+        return (88, "STEM / CS Degree") if stem else (76, "Bachelor's Degree")
+    return 65, "Degree / Diploma"
+
+
 def _analyze_nlp(
     resume_text: str,
     candidate_name: str,
@@ -161,6 +199,7 @@ def _analyze_nlp(
     jd_text: str,
     priority_skills: list[str],
     weights: dict[str, int],
+    source_type: str = "TEXT",
 ) -> dict[str, Any]:
     t0 = time.perf_counter()
     jd_combined = f"{jd_title} {jd_text}".lower()
@@ -185,10 +224,17 @@ def _analyze_nlp(
 
     sim = _tfidf_cosine(f"{jd_title}\n{jd_text}", resume_text)
     align_score = _clamp(sim * 185, 35, 96)
+    edu_score, edu_label = _extract_education(resume_text)
 
-    sw = float(weights.get("skills", 60)) / 100.0
-    ew = float(weights.get("exp", 40)) / 100.0
-    overall = _clamp((skills_score * sw) + (((exp_score + align_score) * 0.5) * ew), 15, 99)
+    sw = float(weights.get("skills", 50)) / 100.0
+    if "experience" in weights and "education" in weights:
+        ew = float(weights.get("experience", 35)) / 100.0
+        edw = float(weights.get("education", 15)) / 100.0
+    else:
+        ew = float(weights.get("exp", 40)) / 100.0
+        edw = 0.0
+
+    overall = _clamp((skills_score * sw) + (((exp_score + align_score) * 0.5) * ew) + (edu_score * edw), 15, 99)
 
     impact_re = re.compile(
         r"\d+%|\d+k|\d+M|improved|built|architected|developed|designed|automated",
@@ -218,11 +264,13 @@ def _analyze_nlp(
          if len(missing) > 1 else "How do you handle debugging, testing, and code reviews in fast-paced engineering teams?"),
     ]
 
-    return {
+    base = {
         "overallScore": overall,
         "skillsScore": _clamp(skills_score, 0, 100),
         "experienceScore": exp_score,
         "roleAlignmentScore": align_score,
+        "educationScore": edu_score,
+        "educationSummary": edu_label,
         "yearsExperience": years_exp,
         "matchedSkills": matched,
         "missingSkills": missing,
@@ -234,18 +282,12 @@ def _analyze_nlp(
         "latencyMs": round((time.perf_counter() - t0) * 1000, 2),
         "engine": "Python FastAPI (Cloud TF-IDF)",
     }
-
-
-def _get_gemini_client() -> Optional[genai.Client]:
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not api_key or api_key == "your_key_here":
-        return None
-    return genai.Client(api_key=api_key)
+    base.update(compute_xai_telemetry(base, target_skills, source_type=source_type, word_count=len(resume_text.split())))
+    return base
 
 
 @app.get("/", include_in_schema=False)
 def serve_frontend():
-    """Fallback route to serve index.html when not served via Vercel public/ CDN."""
     for candidate in (ROOT_DIR / "public" / "index.html", ROOT_DIR / "index.html"):
         if candidate.exists():
             return FileResponse(candidate)
@@ -254,16 +296,81 @@ def serve_frontend():
 
 @app.get("/api/health")
 def health_check() -> dict[str, Any]:
-    """Health check endpoint used by the frontend to auto-detect the Python backend."""
-    gemini_ready = _get_gemini_client() is not None
+    configured = get_configured_providers_summary()
+    gemini_ready = "gemini" in configured
     return {
         "status": "ok",
         "service": "Cognivue AI Cloud API",
-        "pdfParser": "pypdf (Serverless)",
+        "pdfParser": "pypdf + Vision OCR (Dual-Path)",
         "nlpEngine": "Python TF-IDF Cosine",
+        "dualPathOcr": True,
+        "configuredProviders": configured,
         "geminiConfigured": gemini_ready,
         "geminiModel": GEMINI_MODEL if gemini_ready else None,
     }
+
+
+@app.post("/api/search-suggestions")
+def search_suggestions(req: SearchSuggestRequest) -> dict[str, Any]:
+    query = req.query.strip()
+    if not query:
+        return {"suggestions": [], "engine": "Empty", "latencyMs": 0.0}
+
+    prov, key, _ = resolve_ai_credentials(req.provider, req.api_key, req.base_url)
+    if prov and key:
+        t0 = time.perf_counter()
+        try:
+            sys_p = "You are a technical talent taxonomy AI. Return JSON with key 'suggestions': array of 4 objects, each with {title, domain, relatedVariants (2-3 strings), inferredSkills (6-8 strings), summary}."
+            usr_p = f"Generate dynamic role suggestions and must-have skills for search query: '{query}'."
+            data, eng = call_ai_json(
+                sys_p, usr_p,
+                provider=req.provider, api_key=req.api_key, model_name=req.model, base_url=req.base_url,
+            )
+            if isinstance(data.get("suggestions"), list) and data["suggestions"]:
+                return {
+                    "suggestions": data["suggestions"][:5],
+                    "engine": eng,
+                    "latencyMs": round((time.perf_counter() - t0) * 1000, 2),
+                }
+        except Exception:
+            pass
+
+    return generate_search_suggestions_fallback(query)
+
+
+@app.post("/api/autofill-jd")
+def autofill_jd(req: AutofillJDRequest) -> dict[str, Any]:
+    role = req.role_title.strip()
+    if not role:
+        raise HTTPException(status_code=400, detail="Role title is required.")
+
+    prov, key, _ = resolve_ai_credentials(req.provider, req.api_key, req.base_url)
+    if prov and key:
+        t0 = time.perf_counter()
+        try:
+            sys_p = (
+                "You are a Staff Technical Recruiter. Draft a structured Job Description for the given role prompt. "
+                "Return JSON: {jdTitle, jdText, prioritySkills (6-8 strings), weights: {skills, experience, education} summing to 100, domain}."
+            )
+            usr_p = f"Target Role Prompt: {role}\nContext: {req.context_hint or 'None'}"
+            data, eng = call_ai_json(
+                sys_p, usr_p,
+                provider=req.provider, api_key=req.api_key, model_name=req.model, base_url=req.base_url,
+            )
+            w = data.get("weights", {})
+            sk = _clamp(w.get("skills", 50), 15, 80)
+            ex = _clamp(w.get("experience", 35), 10, 75)
+            ed = max(0, min(50, 100 - sk - ex))
+            if sk + ex + ed != 100:
+                ex = 100 - sk - ed
+            data["weights"] = {"skills": sk, "experience": ex, "education": ed, "exp": ex + ed}
+            data["engine"] = eng
+            data["latencyMs"] = round((time.perf_counter() - t0) * 1000, 2)
+            return data
+        except Exception:
+            pass
+
+    return generate_jd_autofill_fallback(role, req.context_hint or "")
 
 
 @app.post("/api/screen")
@@ -271,19 +378,24 @@ async def screen_resumes(
     jd_title: str = Form("Target Role"),
     jd_text: str = Form(...),
     priority_skills: str = Form("[]"),
-    weights: str = Form('{"skills": 60, "exp": 40}'),
+    weights: str = Form('{"skills": 50, "experience": 35, "education": 15, "exp": 50}'),
     use_local_nlp: bool = Form(False),
     text_resumes: str = Form("[]"),
+    vision_resumes: str = Form("[]"),
+    ai_provider: str = Form("auto"),
+    ai_api_key: str = Form(""),
+    ai_model: str = Form(""),
+    ai_base_url: str = Form(""),
     files: list[UploadFile] = File(default=[]),
 ) -> dict[str, Any]:
-    """Screen uploaded PDF/TXT files and inline resumes via Python TF-IDF and Gemini API."""
     t0 = time.perf_counter()
     if not jd_text.strip():
         raise HTTPException(status_code=400, detail="Job description text is required.")
 
     parsed_skills = json.loads(priority_skills) if priority_skills else []
-    parsed_weights = json.loads(weights) if weights else {"skills": 60, "exp": 40}
+    parsed_weights = json.loads(weights) if weights else {"skills": 50, "exp": 50}
     inline_resumes = json.loads(text_resumes) if text_resumes else []
+    vision_items = json.loads(vision_resumes) if vision_resumes else []
 
     candidates: list[dict[str, Any]] = []
     for upload in files:
@@ -303,6 +415,31 @@ async def screen_resumes(
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    for item in vision_items:
+        pages_b64 = item.get("pagesBase64") or []
+        fname = str(item.get("fileName", "Scanned_Resume.pdf"))
+        png_bytes = [
+            base64.b64decode(p.split(",", 1)[-1])
+            for p in pages_b64 if isinstance(p, str) and p
+        ]
+        if not png_bytes:
+            continue
+        t_ocr = time.perf_counter()
+        try:
+            ocr_text, _ = call_vision_ocr(
+                png_bytes, fname, provider=ai_provider, api_key=ai_api_key, base_url=ai_base_url
+            )
+            candidates.append({
+                "id": item.get("id"),
+                "fileName": fname,
+                "candidateName": str(item.get("candidateName") or _infer_name(ocr_text, fname)),
+                "text": ocr_text,
+                "sourceType": "PDF (Vision OCR)",
+                "parseMs": round((time.perf_counter() - t_ocr) * 1000, 2),
+            })
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"Vision OCR failed for '{fname}': {exc}") from exc
+
     for item in inline_resumes:
         text = str(item.get("text", "")).strip()
         if len(text) < 20:
@@ -320,39 +457,44 @@ async def screen_resumes(
     if not candidates:
         raise HTTPException(status_code=400, detail="No valid resumes provided.")
 
-    client = None if use_local_nlp else _get_gemini_client()
+    prov, key, _ = (None, None, None) if use_local_nlp else resolve_ai_credentials(ai_provider, ai_api_key, ai_base_url)
     results = []
-    used_gemini = False
+    ai_engine_name = None
 
     for cand in candidates:
         nlp_res = _analyze_nlp(
-            cand["text"], cand["candidateName"], jd_title, jd_text, parsed_skills, parsed_weights
+            cand["text"], cand["candidateName"], jd_title, jd_text, parsed_skills, parsed_weights, cand["sourceType"]
         )
         final = nlp_res
-        if client is not None:
+        if prov and key:
             try:
                 g_t0 = time.perf_counter()
-                prompt = (
+                sys_p = "Unbiased technical recruiter. Return ONLY valid JSON."
+                usr_p = (
                     f"JOB TITLE: {jd_title}\nPRIORITY SKILLS: {', '.join(parsed_skills)}\n"
-                    f"WEIGHTS: Skills {parsed_weights.get('skills', 60)}%, Exp {parsed_weights.get('exp', 40)}%\n\n"
-                    f"JOB DESCRIPTION:\n{jd_text}\n\nRESUME ({cand['candidateName']}):\n{cand['text'][:8000]}"
+                    f"WEIGHTS: Skills {parsed_weights.get('skills', 50)}%, Experience {parsed_weights.get('experience', 35)}%, Education {parsed_weights.get('education', 15)}%\n\n"
+                    f"JOB DESCRIPTION:\n{jd_text}\n\nRESUME ({cand['candidateName']}):\n{cand['text'][:8000]}\n\n"
+                    "Return JSON keys: overallScore, skillsScore, experienceScore, roleAlignmentScore, yearsExperience, "
+                    "matchedSkills, missingSkills, bonusSkills, executiveSummary, keyExperiencePhrases, interviewQuestions."
                 )
-                resp = client.models.generate_content(
-                    model=GEMINI_MODEL,
-                    contents=prompt,
-                    config=types.GenerateContentConfig(
-                        system_instruction="Unbiased technical recruiter. Return ONLY valid JSON.",
-                        response_mime_type="application/json",
-                        response_schema=GeminiScreeningSchema,
-                        temperature=0.2,
-                    ),
+                parsed, eng = call_ai_json(
+                    sys_p, usr_p,
+                    provider=prov, api_key=key, model_name=ai_model, base_url=ai_base_url,
+                    response_schema=GeminiScreeningSchema,
                 )
-                parsed = json.loads(resp.text)
+                parsed["overallScore"] = _clamp(parsed.get("overallScore", 0), 0, 100)
+                parsed["skillsScore"] = _clamp(parsed.get("skillsScore", 0), 0, 100)
+                parsed["experienceScore"] = _clamp(parsed.get("experienceScore", 0), 0, 100)
+                parsed["roleAlignmentScore"] = _clamp(parsed.get("roleAlignmentScore", 0), 0, 100)
                 parsed["tfidfSimilarity"] = nlp_res["tfidfSimilarity"]
+                edu_sc, edu_lbl = _extract_education(cand["text"])
+                parsed["educationScore"] = parsed.get("educationScore", edu_sc)
+                parsed["educationSummary"] = edu_lbl
                 parsed["latencyMs"] = round((time.perf_counter() - g_t0) * 1000, 2)
-                parsed["engine"] = f"Python FastAPI + Gemini ({GEMINI_MODEL})"
+                parsed["engine"] = f"Python FastAPI + {eng}"
+                parsed.update(compute_xai_telemetry(parsed, parsed_skills, source_type=cand["sourceType"], word_count=len(cand["text"].split())))
                 final = parsed
-                used_gemini = True
+                ai_engine_name = parsed["engine"]
             except Exception:
                 final = nlp_res
 
@@ -368,7 +510,7 @@ async def screen_resumes(
 
     results.sort(key=lambda r: r["overallScore"], reverse=True)
     return {
-        "engineUsed": "Python FastAPI + Gemini" if used_gemini else "Python FastAPI + Cloud TF-IDF",
+        "engineUsed": ai_engine_name or "Python FastAPI + Cloud TF-IDF",
         "totalLatencyMs": round((time.perf_counter() - t0) * 1000, 2),
         "count": len(results),
         "results": results,
