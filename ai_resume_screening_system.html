@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TalentLens AI — AI Resume Screening System (VIBE CODE 1.0)</title>
+  <title>TalentLens AI — Enterprise Resume Screening &amp; Talent Intelligence</title>
 
-  <!-- Google Fonts: Inter -->
+  <!-- Google Fonts: Plus Jakarta Sans, Inter, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -18,15 +18,16 @@
         extend: {
           fontFamily: {
             sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
           },
           colors: {
-            brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
-            }
+            obsidian: '#090D16',
+            elevated: '#111827',
+            sapphire: '#3B82F6',
+            emeraldMatch: '#10B981',
+            amberPartial: '#F59E0B',
+            roseGap: '#EF4444',
           }
         }
       }
@@ -36,400 +37,867 @@
   <!-- Lucide Icons via CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- PDF.js via CDN for real in-browser PDF text extraction -->
+  <!-- PDF.js via CDN for in-browser PDF extraction fallback -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <style>
-    body {
+    /* =====================================================================
+       1. DESIGN TOKENS — ENTERPRISE DARK (DEFAULT) & CRISP LIGHT MODE
+       ===================================================================== */
+    :root,
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #090D16;
+      --bg-card: rgba(17, 24, 39, 0.84);
+      --bg-card-solid: #111827;
+      --bg-nav: rgba(9, 13, 22, 0.82);
+      --bg-input: rgba(9, 13, 22, 0.72);
+      --bg-subtle: rgba(255, 255, 255, 0.035);
+      --bg-subtle-hover: rgba(255, 255, 255, 0.065);
+      --bg-viewer: rgba(7, 10, 18, 0.86);
+
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(59, 130, 246, 0.42);
+      --inner-edge: rgba(255, 255, 255, 0.06);
+      --shadow-card: 0 18px 40px -20px rgba(0, 0, 0, 0.72);
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+
+      --accent-blue: #3B82F6;
+      --accent-emerald: #10B981;
+      --accent-amber: #F59E0B;
+      --accent-rose: #EF4444;
+
+      --pill-emerald-bg: rgba(16, 185, 129, 0.13);
+      --pill-emerald-fg: #34D399;
+      --pill-emerald-bd: rgba(16, 185, 129, 0.28);
+
+      --pill-rose-bg: rgba(239, 68, 68, 0.13);
+      --pill-rose-fg: #FCA5A5;
+      --pill-rose-bd: rgba(239, 68, 68, 0.28);
+
+      --pill-amber-bg: rgba(245, 158, 11, 0.14);
+      --pill-amber-fg: #FCD34D;
+      --pill-amber-bd: rgba(245, 158, 11, 0.28);
+
+      --pill-blue-bg: rgba(59, 130, 246, 0.14);
+      --pill-blue-fg: #93C5FD;
+      --pill-blue-bd: rgba(59, 130, 246, 0.28);
+
+      --hl-skill-bg: rgba(16, 185, 129, 0.20);
+      --hl-skill-fg: #6EE7B7;
+      --hl-skill-bd: #10B981;
+      --hl-exp-bg: rgba(59, 130, 246, 0.20);
+      --hl-exp-fg: #BFDBFE;
+      --hl-exp-bd: #3B82F6;
+
+      --skeleton-tone: rgba(148, 163, 184, 0.12);
+      --skeleton-highlight: rgba(255, 255, 255, 0.10);
+      --spotlight-opacity: 0.9;
+      --scrollbar-thumb: rgba(148, 163, 184, 0.24);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg-canvas: #F8FAFC;
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --bg-card-solid: #FFFFFF;
+      --bg-nav: rgba(248, 250, 252, 0.86);
+      --bg-input: #FFFFFF;
+      --bg-subtle: rgba(15, 23, 42, 0.035);
+      --bg-subtle-hover: rgba(59, 130, 246, 0.05);
+      --bg-viewer: #F1F5F9;
+
+      --border-hairline: rgba(15, 23, 42, 0.09);
+      --border-hover: rgba(59, 130, 246, 0.40);
+      --inner-edge: rgba(255, 255, 255, 0.9);
+      --shadow-card: 0 12px 30px -16px rgba(15, 23, 42, 0.12);
+
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+
+      --accent-blue: #2563EB;
+      --accent-emerald: #059669;
+      --accent-amber: #D97706;
+      --accent-rose: #DC2626;
+
+      --pill-emerald-bg: #ECFDF5;
+      --pill-emerald-fg: #065F46;
+      --pill-emerald-bd: #A7F3D0;
+
+      --pill-rose-bg: #FEF2F2;
+      --pill-rose-fg: #991B1B;
+      --pill-rose-bd: #FECACA;
+
+      --pill-amber-bg: #FFFBEB;
+      --pill-amber-fg: #92400E;
+      --pill-amber-bd: #FDE68A;
+
+      --pill-blue-bg: #EFF6FF;
+      --pill-blue-fg: #1E40AF;
+      --pill-blue-bd: #BFDBFE;
+
+      --hl-skill-bg: #D1FAE5;
+      --hl-skill-fg: #065F46;
+      --hl-skill-bd: #10B981;
+      --hl-exp-bg: #DBEAFE;
+      --hl-exp-fg: #1E3A8A;
+      --hl-exp-bd: #3B82F6;
+
+      --skeleton-tone: rgba(15, 23, 42, 0.07);
+      --skeleton-highlight: rgba(255, 255, 255, 0.75);
+      --spotlight-opacity: 0.45;
+      --scrollbar-thumb: rgba(100, 116, 139, 0.30);
+    }
+
+    /* =====================================================================
+       2. TYPOGRAPHY, RADIAL SPOTLIGHT & SCROLLBARS
+       ===================================================================== */
+    html, body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      transition: background-color 200ms ease, color 200ms ease;
     }
 
-    /* Custom subtle scrollbars */
-    ::-webkit-scrollbar {
-      width: 6px;
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 2px;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(59, 130, 246, 0.5); }
+
+    /* Subtle Linear/Vercel radial spotlight behind workspace header */
+    .hero-spotlight {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: var(--spotlight-opacity);
+      background:
+        radial-gradient(60% 42% at 50% -6%, rgba(59, 130, 246, 0.18), transparent 72%),
+        radial-gradient(36% 28% at 84% 12%, rgba(16, 185, 129, 0.09), transparent 70%),
+        radial-gradient(32% 28% at 14% 24%, rgba(99, 102, 241, 0.10), transparent 70%);
+    }
+
+    .subtle-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, var(--border-hairline) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--border-hairline) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 75% 50% at 50% 0%, #000 15%, transparent 90%);
+      opacity: 0.45;
+    }
+
+    /* =====================================================================
+       3. ELEVATED SURFACES, HOVER ELEVATION & CONTROLS
+       ===================================================================== */
+    .saas-nav {
+      background: var(--bg-nav);
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .saas-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card), inset 0 1px 0 var(--inner-edge);
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 200ms ease;
+    }
+    .saas-card-interactive:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+
+    .saas-subcard {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .saas-input {
+      background: var(--bg-input);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .saas-input::placeholder { color: var(--text-muted); }
+    .saas-input:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+      outline: none;
+    }
+
+    .saas-viewer {
+      background: var(--bg-viewer);
+      border: 1px solid var(--border-hairline);
+      scroll-behavior: smooth;
+    }
+
+    /* Sleek Enterprise Range Sliders */
+    input[type="range"].saas-slider {
+      -webkit-appearance: none;
+      appearance: none;
       height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #f1f5f9;
       border-radius: 9999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      cursor: pointer;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
+    input[type="range"].saas-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
       border-radius: 9999px;
+      background: #3B82F6;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.45);
+      cursor: grab;
+      transition: transform 150ms ease;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
+    input[type="range"].saas-slider.slider-emerald::-webkit-slider-thumb { background: #10B981; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.45); }
+    input[type="range"].saas-slider.slider-amber::-webkit-slider-thumb { background: #F59E0B; box-shadow: 0 2px 8px rgba(245, 158, 11, 0.45); }
+    input[type="range"].saas-slider::-webkit-slider-thumb:hover { transform: scale(1.14); }
+    input[type="range"].saas-slider::-moz-range-thumb {
+      width: 16px; height: 16px; border-radius: 9999px;
+      background: #3B82F6; border: 2px solid #FFFFFF; cursor: grab;
     }
 
-    /* Highlighted resume text styles */
+    /* Semantic Pills */
+    .pill-emerald { background: var(--pill-emerald-bg); color: var(--pill-emerald-fg); border: 1px solid var(--pill-emerald-bd); }
+    .pill-rose { background: var(--pill-rose-bg); color: var(--pill-rose-fg); border: 1px solid var(--pill-rose-bd); }
+    .pill-amber { background: var(--pill-amber-bg); color: var(--pill-amber-fg); border: 1px solid var(--pill-amber-bd); }
+    .pill-blue { background: var(--pill-blue-bg); color: var(--pill-blue-fg); border: 1px solid var(--pill-blue-bd); }
+
+    /* Highlighted Resume Tokens */
     .hl-skill {
-      background-color: #d1fae5;
-      color: #065f46;
-      padding: 1px 4px;
+      background-color: var(--hl-skill-bg);
+      color: var(--hl-skill-fg);
+      padding: 1px 5px;
       border-radius: 4px;
       font-weight: 600;
-      border-bottom: 1.5px solid #34d399;
+      border-bottom: 1.5px solid var(--hl-skill-bd);
     }
     .hl-exp {
-      background-color: #e0e7ff;
-      color: #3730a3;
-      padding: 1px 4px;
+      background-color: var(--hl-exp-bg);
+      color: var(--hl-exp-fg);
+      padding: 1px 5px;
       border-radius: 4px;
       font-weight: 500;
-      border-bottom: 1.5px solid #818cf8;
+      border-bottom: 1.5px solid var(--hl-exp-bd);
+    }
+    .hl-pulse {
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.45);
+      border-radius: 5px;
     }
 
     /* Drag & drop active state */
     .dropzone-active {
-      border-color: #4f46e5 !important;
-      background-color: #eef2ff !important;
+      border-color: var(--accent-blue) !important;
+      background: rgba(59, 130, 246, 0.09) !important;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
     }
 
-    /* Smooth fade-in animation */
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+    /* =====================================================================
+       4. SHIMMER SKELETON LOADERS & RADIAL GAUGE ANIMATIONS
+       ===================================================================== */
+    .skeleton-block {
+      background-color: var(--skeleton-tone);
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
     }
-    .animate-fade-in {
-      animation: fadeIn 0.25s ease-out forwards;
+    @media (prefers-reduced-motion: no-preference) {
+      .skeleton-block::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent 0%, var(--skeleton-highlight) 50%, transparent 100%);
+        transform: translate3d(-100%, 0, 0);
+        animation: shimmerSlide 1.5s linear infinite;
+      }
+    }
+    @keyframes shimmerSlide {
+      0% { transform: translate3d(-100%, 0, 0); }
+      100% { transform: translate3d(100%, 0, 0); }
+    }
+
+    .radial-ring-arc {
+      transition: stroke-dashoffset 750ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bar-fill-anim {
+      transition: width 650ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =====================================================================
+       5. SLIDE-OVER CANDIDATE DRAWER (<dialog>) & ENGINE MODAL
+       ===================================================================== */
+    dialog.saas-modal {
+      background: var(--bg-card-solid);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 28px 65px -16px rgba(0, 0, 0, 0.72);
+    }
+    dialog.saas-modal::backdrop {
+      background: rgba(3, 7, 18, 0.68);
+      backdrop-filter: blur(4px);
+    }
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+    dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    dialog.slide-drawer {
+      margin: 0 0 0 auto;
+      inset: 0 0 0 auto;
+      height: 100dvh;
+      max-height: 100dvh;
+      width: min(680px, 100vw);
+      max-width: 100vw;
+      border-radius: 0;
+      border-left: 1px solid var(--border-hairline);
+      background: var(--bg-card-solid);
+      color: var(--text-primary);
+      padding: 0;
+      box-shadow: -24px 0 60px -15px rgba(0, 0, 0, 0.68);
+      overflow-y: auto;
+      opacity: 0;
+      transform: translate3d(28px, 0, 0);
+      transition:
+        opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        display 240ms allow-discrete,
+        overlay 240ms allow-discrete;
+    }
+    dialog.slide-drawer[open] {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    @starting-style {
+      dialog.slide-drawer[open] {
+        opacity: 0;
+        transform: translate3d(28px, 0, 0);
+      }
+    }
+    dialog.slide-drawer::backdrop {
+      background: rgba(3, 7, 18, 0.68);
+      backdrop-filter: blur(4px);
+      transition: opacity 220ms ease, display 220ms allow-discrete, overlay 220ms allow-discrete;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      dialog.slide-drawer,
+      dialog.slide-drawer::backdrop {
+        transition: none;
+        transform: none;
+      }
+    }
+
+    @media print {
+      header, aside, #toast-container, .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      dialog.slide-drawer { position: static !important; width: 100% !important; height: auto !important; box-shadow: none !important; border: none !important; }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-500/25 selection:text-blue-200 relative">
 
-  <!-- ==================== TOP NAVIGATION & STEPPER ==================== -->
-  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
-        <!-- Brand & Tech Stack Badge -->
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm shadow-indigo-200">
-              <i data-lucide="scan-search" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <div class="flex items-center gap-2">
-                <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">TalentLens AI</h1>
-                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
-                  VIBE CODE 1.0
-                </span>
-              </div>
-              <p class="text-[11px] font-medium text-slate-500 tracking-wide">
-                NLP &bull; PDF Parser &bull; AI API
-              </p>
-            </div>
+  <!-- Ambient Spotlight & Hairline Grid -->
+  <div class="hero-spotlight" aria-hidden="true"></div>
+  <div class="subtle-grid" aria-hidden="true"></div>
+
+  <!-- ==================== STICKY COMMAND NAVBAR ==================== -->
+  <header class="sticky top-0 z-40 saas-nav">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Mark -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/25 shrink-0">
+          <i data-lucide="scan-search" class="w-4.5 h-4.5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate" style="color: var(--text-primary)">TalentLens AI</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold pill-blue">
+              VIBE CODE 1.0
+            </span>
           </div>
+          <p class="text-[11px] truncate hidden sm:block" style="color: var(--text-muted)">
+            NLP &bull; Python FastAPI &bull; PDF/DOCX Parser &bull; Gemini AI
+          </p>
+        </div>
+      </div>
 
-          <!-- Mobile Reset Button -->
-          <button id="btn-reset-mobile" class="md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
-            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
-          </button>
+      <!-- Command Actions -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Live Backend Status Indicator Pill -->
+        <button type="button" id="backend-status-btn" onclick="openEngineModal()" title="Configure Backend & AI Engine"
+                class="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium saas-subcard hover:border-blue-500/40 transition cursor-pointer">
+          <span id="backend-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="backend-status-text" class="font-mono text-[11px] hidden md:inline">Engine: Browser Fallback</span>
+          <span class="font-mono text-[11px] md:hidden">Engine</span>
+        </button>
+
+        <!-- Screening Mode Indicator Pill -->
+        <div id="header-mode-badge" class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-semibold pill-emerald">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span id="header-mode-text">Gemini AI + NLP</span>
         </div>
 
-        <!-- 3-Step Indicator -->
-        <nav aria-label="Screening Progress" class="flex items-center justify-center gap-1 sm:gap-2">
-          <button onclick="goToStep(1)" id="step-pill-1" class="step-pill flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold transition">
-            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold">01</span>
-            <span>Ingest</span>
-          </button>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300"></i>
-          <button onclick="goToStep(2)" id="step-pill-2" class="step-pill flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold transition" disabled>
-            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold">02</span>
-            <span>Screen</span>
-          </button>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300"></i>
-          <button onclick="goToStep(3)" id="step-pill-3" class="step-pill flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold transition" disabled>
-            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold">03</span>
-            <span>Human Review</span>
-          </button>
-        </nav>
+        <!-- Instant Live Presentation Demo Loader -->
+        <button type="button" onclick="loadDemoResumesAndJD()"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 transition cursor-pointer"
+                style="color: var(--pill-blue-fg)">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Load Demo Resumes &amp; JD</span>
+          <span class="sm:hidden">Demo</span>
+        </button>
 
-        <!-- Desktop Engine Mode Indicator -->
-        <div class="hidden md:flex items-center gap-2">
-          <div id="header-mode-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span id="header-mode-text">Gemini AI + NLP</span>
-          </div>
-        </div>
+        <!-- Light/Dark Theme Toggle -->
+        <button type="button" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle Light or Dark Theme"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold saas-subcard hover:border-blue-500/40 transition cursor-pointer"
+                style="color: var(--text-primary)">
+          <i id="theme-toggle-icon" data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="theme-toggle-label" class="hidden lg:inline">Light</span>
+        </button>
+
+        <!-- Workspace Reset -->
+        <button id="btn-reset-mobile" type="button" title="Reset workspace"
+                class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-medium saas-subcard hover:border-rose-500/40 transition cursor-pointer"
+                style="color: var(--text-secondary)">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+        </button>
       </div>
     </div>
   </header>
 
   <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <div id="toast-container" aria-live="polite" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- ==================== MAIN CONTENT AREA ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-
-    <!-- ===================================================================== -->
-    <!-- STEP 1: INGEST (READ RESUMES & JOB DESCRIPTION)                       -->
-    <!-- ===================================================================== -->
-    <section id="view-step-1" class="animate-fade-in space-y-6">
-      <!-- Intro Banner -->
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h2 class="text-2xl font-bold text-slate-900 tracking-tight">01. Read Resumes &amp; Job Description</h2>
-          <p class="text-sm text-slate-500 mt-1">
-            Define the target role, customize priority skills, and upload candidate PDF/TXT resumes for AI-assisted screening.
-          </p>
-        </div>
-        <!-- Engine Mode Toggle -->
-        <div class="flex items-center gap-3 bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-sm self-start sm:self-auto">
-          <div class="flex flex-col">
-            <span class="text-xs font-semibold text-slate-800">Fast Local NLP Mode</span>
-            <span class="text-[11px] text-slate-500">Offline TF-IDF + Regex fallback</span>
+  <!-- ==================== ENGINE DIAGNOSTICS & SETTINGS MODAL ==================== -->
+  <dialog id="engine-modal" closedby="any" class="saas-modal rounded-2xl p-0 max-w-lg w-[92vw]" aria-labelledby="engine-modal-title">
+    <div class="p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl pill-blue flex items-center justify-center">
+            <i data-lucide="server" class="w-4 h-4"></i>
           </div>
-          <label class="relative inline-flex items-center cursor-pointer">
-            <input type="checkbox" id="toggle-local-nlp" class="sr-only peer" />
-            <div class="w-10 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
-          </label>
+          <div>
+            <h3 id="engine-modal-title" class="text-sm font-bold" style="color: var(--text-primary)">Engine &amp; Backend Diagnostics</h3>
+            <p class="text-[11px]" style="color: var(--text-secondary)">Auto-connects to FastAPI `/api/*` or falls back to in-browser PDF.js + TF-IDF</p>
+          </div>
+        </div>
+        <button type="button" onclick="document.getElementById('engine-modal').close()" class="p-1.5 rounded-lg saas-subcard" style="color: var(--text-secondary)" aria-label="Close modal">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="saas-subcard rounded-xl p-3.5 space-y-2 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span style="color: var(--text-secondary)">FastAPI Backend Status</span>
+          <span id="modal-backend-state" class="font-mono font-semibold text-amber-400">Checking...</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span style="color: var(--text-secondary)">Active Endpoint</span>
+          <span id="modal-backend-url" class="font-mono text-[11px] truncate max-w-[240px]" style="color: var(--text-muted)">Auto-detect</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span style="color: var(--text-secondary)">PDF Parser</span>
+          <span id="modal-pdf-parser" class="font-mono" style="color: var(--text-primary)">PDF.js (Browser)</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span style="color: var(--text-secondary)">NLP Similarity</span>
+          <span id="modal-nlp-engine" class="font-mono" style="color: var(--text-primary)">Local TF-IDF Cosine</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span style="color: var(--text-secondary)">Backend Gemini Key</span>
+          <span id="modal-gemini-state" class="font-mono" style="color: var(--text-muted)">Offline / N/A</span>
         </div>
       </div>
 
-      <!-- Two-Column Grid: Left = JD & Weights, Right = Resume Upload -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Fast Local NLP Mode Toggle -->
+      <div class="flex items-center justify-between saas-subcard rounded-xl p-3">
+        <div>
+          <p class="text-xs font-semibold" style="color: var(--text-primary)">Fast Local NLP Mode</p>
+          <p class="text-[11px]" style="color: var(--text-muted)">Force deterministic TF-IDF + Regex scoring without LLM calls</p>
+        </div>
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input type="checkbox" id="toggle-local-nlp" class="sr-only peer" />
+          <div class="w-10 h-5 bg-slate-500/30 border border-slate-400/30 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+        </label>
+      </div>
 
-        <!-- LEFT PANEL: JOB DESCRIPTION -->
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col gap-5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+      <div class="space-y-1.5">
+        <label for="custom-backend-url" class="block text-xs font-semibold" style="color: var(--text-secondary)">
+          Optional Custom FastAPI Backend URL (session-only)
+        </label>
+        <input id="custom-backend-url" type="url" placeholder="e.g., http://localhost:8000 or https://your-api.vercel.app" class="w-full px-3.5 py-2 rounded-lg text-xs font-mono saas-input" />
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="session-gemini-key" class="block text-xs font-semibold" style="color: var(--text-secondary)">
+          Optional Browser Gemini API Key (session-only, never stored)
+        </label>
+        <input id="session-gemini-key" type="password" placeholder="Paste key for direct browser Gemini calls (optional)..." class="w-full px-3.5 py-2 rounded-lg text-xs font-mono saas-input" />
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2">
+        <button type="button" onclick="probeBackendHealth(true)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold saas-subcard hover:border-blue-500/40 transition" style="color: var(--text-primary)">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Re-check API
+        </button>
+        <button type="button" onclick="saveSessionKey()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition">
+          Save &amp; Close
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ==================== CANDIDATE DEEP-DIVE SLIDE-OVER DRAWER ==================== -->
+  <dialog id="candidate-drawer" closedby="any" class="slide-drawer" aria-labelledby="drawer-candidate-name">
+    <div id="candidate-drawer-content" class="min-h-full flex flex-col">
+      <!-- Dynamically populated -->
+    </div>
+  </dialog>
+
+  <!-- ==================== TWO-COLUMN ENTERPRISE WORKSPACE ==================== -->
+  <main class="relative z-10 flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-[38%_minmax(0,1fr)] gap-6 items-start">
+
+      <!-- =================================================================== -->
+      <!-- LEFT CONTROL PANEL (38% width on desktop)                           -->
+      <!-- =================================================================== -->
+      <aside class="min-w-0 space-y-5 lg:sticky lg:top-[5.25rem]">
+
+        <!-- 1. JOB DESCRIPTION STUDIO -->
+        <section class="saas-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg pill-blue flex items-center justify-center">
                 <i data-lucide="briefcase" class="w-4 h-4"></i>
               </div>
-              <h3 class="text-base font-bold text-slate-900">Job Description (JD)</h3>
+              <div>
+                <h2 class="text-sm font-bold tracking-tight" style="color: var(--text-primary)">Job Description Studio</h2>
+                <p class="text-[11px]" style="color: var(--text-muted)">Define role benchmarks &amp; weights</p>
+              </div>
             </div>
-            <!-- Sample JD Pills -->
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-[11px] font-medium text-slate-400 mr-1">Samples:</span>
-              <button type="button" onclick="loadSampleJD('aiml')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 transition">
-                AI/ML Engineer
-              </button>
-              <button type="button" onclick="loadSampleJD('fullstack')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 transition">
-                Full-Stack Dev
-              </button>
-              <button type="button" onclick="loadSampleJD('data')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 transition">
-                Data Analyst
-              </button>
+
+            <!-- Role Presets Dropdown -->
+            <div class="relative">
+              <label for="jd-preset-select" class="sr-only">Role Presets</label>
+              <select id="jd-preset-select" onchange="if(this.value) loadSampleJD(this.value)"
+                      class="px-2.5 py-1.5 rounded-lg text-xs font-semibold saas-input cursor-pointer">
+                <option value="aiml">Preset: AI/ML Engineer</option>
+                <option value="fullstack">Preset: Full-Stack Dev</option>
+                <option value="data">Preset: Data Analyst</option>
+              </select>
             </div>
           </div>
 
-          <!-- Role Title Input -->
+          <!-- Target Role Title -->
           <div>
-            <label for="jd-title" class="block text-xs font-semibold text-slate-700 mb-1.5">Target Role Title</label>
-            <input id="jd-title" type="text" placeholder="e.g., AI/ML Software Engineer" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition" />
+            <label for="jd-title" class="block text-[11px] font-semibold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary)">Target Role Title</label>
+            <input id="jd-title" type="text" placeholder="e.g., AI/ML Software Engineer" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm saas-input" />
           </div>
 
-          <!-- JD Textarea -->
-          <div>
-            <label for="jd-text" class="block text-xs font-semibold text-slate-700 mb-1.5">Role Requirements &amp; Responsibilities</label>
-            <textarea id="jd-text" rows="6" placeholder="Paste the full job description here..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition resize-y"></textarea>
-          </div>
-
-          <!-- Priority Skills Tag Editor -->
+          <!-- JD Textarea + Live Char/Keyword Counter -->
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <label for="skill-input" class="text-xs font-semibold text-slate-700">Priority Must-Have Skills</label>
-              <span class="text-[11px] text-slate-400">Press Enter to add</span>
+              <label for="jd-text" class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-secondary)">Role Requirements</label>
+              <span id="jd-metrics-counter" class="text-[11px] font-mono tabular-nums" style="color: var(--text-muted)">0 chars &bull; 0 keywords</span>
             </div>
-            <div class="flex gap-2 mb-2.5">
-              <input id="skill-input" type="text" placeholder="Add a skill (e.g., Python, PyTorch, NLP)..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
-              <button type="button" onclick="addPrioritySkillFromInput()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+            <textarea id="jd-text" rows="5" oninput="updateJDCounter()" placeholder="Paste the full job description here..."
+                      class="w-full px-3 py-2.5 rounded-lg text-xs sm:text-sm leading-relaxed saas-input resize-y"></textarea>
+          </div>
+
+          <!-- Priority Skills Editor -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="skill-input" class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-secondary)">Priority Must-Have Skills</label>
+              <span class="text-[10px] font-mono" style="color: var(--text-muted)">Enter ↵</span>
+            </div>
+            <div class="flex gap-2">
+              <input id="skill-input" type="text" placeholder="Add skill (e.g., PyTorch, FastAPI)..." class="flex-1 px-3 py-1.5 rounded-lg text-xs saas-input" />
+              <button type="button" onclick="addPrioritySkillFromInput()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">
                 Add
               </button>
             </div>
-            <div id="priority-skills-container" class="flex flex-wrap gap-1.5 min-h-[32px]"></div>
+            <div id="priority-skills-container" class="flex flex-wrap gap-1.5 min-h-[28px]"></div>
           </div>
 
-          <!-- Scoring Weights -->
-          <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Adjustable Weight Sliders (Skills %, Experience %, Education % = 100%) -->
+          <div class="pt-3 border-t space-y-3" style="border-color: var(--border-hairline);">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-secondary)">Scoring Weights</span>
+              <span class="text-[11px] font-mono tabular-nums font-semibold pill-emerald px-2 py-0.5 rounded-md">Sum: 100%</span>
+            </div>
+
+            <!-- Skills Match % -->
             <div>
-              <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
-                <span>Skills Weight</span>
-                <span id="weight-skills-val" class="text-indigo-600">60%</span>
+              <div class="flex justify-between text-xs mb-1">
+                <span style="color: var(--text-secondary)">Skills Match</span>
+                <span id="weight-skills-val" class="font-mono font-bold tabular-nums text-blue-400">50%</span>
               </div>
-              <input id="weight-skills" type="range" min="20" max="80" step="5" value="60" oninput="syncWeights('skills')" class="w-full accent-indigo-600 cursor-pointer" />
+              <input id="weight-skills" type="range" min="15" max="80" step="5" value="50" oninput="syncWeights('skills')" class="w-full saas-slider" />
             </div>
+
+            <!-- Experience % -->
             <div>
-              <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
-                <span>Experience &amp; Role Fit Weight</span>
-                <span id="weight-exp-val" class="text-emerald-600">40%</span>
+              <div class="flex justify-between text-xs mb-1">
+                <span style="color: var(--text-secondary)">Experience</span>
+                <span id="weight-exp-val" class="font-mono font-bold tabular-nums text-emerald-400">35%</span>
               </div>
-              <input id="weight-exp" type="range" min="20" max="80" step="5" value="40" oninput="syncWeights('exp')" class="w-full accent-emerald-600 cursor-pointer" />
-            </div>
-          </div>
-        </div>
-
-        <!-- RIGHT PANEL: RESUME UPLOADER -->
-        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col justify-between gap-5">
-          <div class="space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                  <i data-lucide="file-text" class="w-4 h-4"></i>
-                </div>
-                <h3 class="text-base font-bold text-slate-900">Candidate Resumes</h3>
-              </div>
-              <span id="resume-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
-                0 files
-              </span>
+              <input id="weight-exp" type="range" min="10" max="75" step="5" value="35" oninput="syncWeights('exp')" class="w-full saas-slider slider-emerald" />
             </div>
 
-            <!-- Drag & Drop Zone -->
-            <div id="dropzone" class="relative border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center hover:border-indigo-400 hover:bg-slate-50/80 transition cursor-pointer">
-              <input id="file-input" type="file" accept=".pdf,.txt" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-              <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3">
-                <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+            <!-- Education % -->
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span style="color: var(--text-secondary)">Education</span>
+                <span id="weight-edu-val" class="font-mono font-bold tabular-nums text-amber-400">15%</span>
               </div>
-              <p class="text-sm font-semibold text-slate-800">Drop PDF or TXT resumes here</p>
-              <p class="text-xs text-slate-500 mt-1">or click to browse &bull; Real-time PDF.js text extraction</p>
+              <input id="weight-edu" type="range" min="0" max="50" step="5" value="15" oninput="syncWeights('edu')" class="w-full saas-slider slider-amber" />
             </div>
 
-            <!-- Instant Demo Button -->
-            <button type="button" onclick="loadSampleResumes()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/80 text-indigo-700 text-xs font-semibold transition">
-              <i data-lucide="sparkles" class="w-4 h-4"></i>
-              Load Sample Resumes (4 Realistic Candidates)
-            </button>
-
-            <!-- Uploaded Resumes List -->
-            <div class="space-y-2 max-h-[260px] overflow-y-auto pr-1" id="resume-list">
-              <div class="text-center py-8 text-xs text-slate-400">
-                No resumes queued yet. Upload PDFs or load sample candidates above.
-              </div>
+            <!-- Stacked Allocation Bar -->
+            <div class="w-full h-1.5 rounded-full overflow-hidden flex saas-subcard">
+              <div id="weight-bar-skills" class="h-full bg-blue-500 transition-all duration-200" style="width: 50%"></div>
+              <div id="weight-bar-exp" class="h-full bg-emerald-500 transition-all duration-200" style="width: 35%"></div>
+              <div id="weight-bar-edu" class="h-full bg-amber-500 transition-all duration-200" style="width: 15%"></div>
             </div>
           </div>
+        </section>
 
-          <!-- Primary Action CTA -->
-          <div class="pt-4 border-t border-slate-100">
-            <button id="btn-start-screening" type="button" onclick="startScreening()" class="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-semibold shadow-md shadow-indigo-200 transition">
-              <i data-lucide="cpu" class="w-4 h-4"></i>
-              <span>Run AI &amp; NLP Screening</span>
-              <i data-lucide="arrow-right" class="w-4 h-4"></i>
-            </button>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- STEP 2: SCREENING ENGINE (PROGRESS & LIVE STATUS)                     -->
-    <!-- ===================================================================== -->
-    <section id="view-step-2" class="hidden animate-fade-in max-w-3xl mx-auto py-8">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
-        <div class="text-center space-y-2">
-          <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto">
-            <i data-lucide="brain-circuit" class="w-7 h-7 animate-pulse"></i>
-          </div>
-          <h2 class="text-xl font-bold text-slate-900">02. Comparing Skills &amp; Experience</h2>
-          <p id="screening-status-subtitle" class="text-sm text-slate-500">
-            Initializing NLP pipeline and semantic matching engine...
-          </p>
-        </div>
-
-        <!-- Overall Progress Bar -->
-        <div class="space-y-2">
-          <div class="flex justify-between text-xs font-semibold">
-            <span id="screening-stage-label" class="text-indigo-600">Extracting text &amp; tokens</span>
-            <span id="screening-percent" class="text-slate-700">0%</span>
-          </div>
-          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-            <div id="screening-progress-bar" class="h-full bg-gradient-to-r from-indigo-600 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-          </div>
-        </div>
-
-        <!-- Per-Candidate Live Status Cards -->
-        <div id="screening-live-list" class="space-y-2.5 pt-2"></div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- STEP 3: HUMAN REVIEW DASHBOARD                                        -->
-    <!-- ===================================================================== -->
-    <section id="view-step-3" class="hidden animate-fade-in space-y-6">
-
-      <!-- Dashboard Header & Actions -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div class="flex items-center gap-2">
-            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">03. Human Review Dashboard</h2>
-            <span id="review-engine-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
-              Gemini AI
+        <!-- 2. MULTI-RESUME DROPZONE & PRIMARY CTA -->
+        <section class="saas-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg pill-emerald flex items-center justify-center">
+                <i data-lucide="files" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h2 class="text-sm font-bold tracking-tight" style="color: var(--text-primary)">Candidate Resumes</h2>
+                <p class="text-[11px]" style="color: var(--text-muted)">PDF, DOCX, or TXT batch upload</p>
+              </div>
+            </div>
+            <span id="resume-count-badge" class="px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold tabular-nums saas-subcard" style="color: var(--text-primary)">
+              0 files
             </span>
           </div>
-          <p id="review-role-subtitle" class="text-sm text-slate-500 mt-0.5">
-            Target Role: AI/ML Software Engineer
-          </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="goToStep(1)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
-            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Edit Inputs
-          </button>
-          <button onclick="exportShortlistCSV()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Shortlist CSV
-          </button>
-        </div>
-      </div>
 
-      <!-- KPI Summary Strip -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <p class="text-xs font-medium text-slate-500">Candidates Screened</p>
-          <p id="kpi-total" class="text-2xl font-bold text-slate-900 mt-1">0</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <p class="text-xs font-medium text-slate-500">Top Match Score</p>
-          <p id="kpi-top-score" class="text-2xl font-bold text-indigo-600 mt-1">0%</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <p class="text-xs font-medium text-slate-500">Shortlisted</p>
-          <p id="kpi-shortlisted" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <p class="text-xs font-medium text-slate-500">Avg. Skills Match</p>
-          <p id="kpi-avg-skills" class="text-2xl font-bold text-slate-900 mt-1">0%</p>
-        </div>
-      </div>
-
-      <!-- Master-Detail Split View -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-        <!-- LEFT: CANDIDATE RANKING LEADERBOARD -->
-        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-          <div class="p-4 border-b border-slate-100 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold text-slate-900">Ranked Leaderboard</h3>
-              <span class="text-[11px] font-medium text-slate-400">Sorted by Match %</span>
+          <!-- Drag & Drop Upload Zone -->
+          <div id="dropzone" class="relative border border-dashed rounded-xl p-5 text-center transition cursor-pointer saas-subcard hover:border-blue-500/60" style="border-color: var(--border-hover);">
+            <input id="file-input" type="file" accept=".pdf,.docx,.txt" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+            <div class="w-10 h-10 rounded-xl pill-blue flex items-center justify-center mx-auto mb-2.5">
+              <i data-lucide="upload-cloud" class="w-5 h-5"></i>
             </div>
-            <!-- Filter Pills -->
-            <div class="flex flex-wrap gap-1.5" id="filter-pills">
-              <button onclick="setFilter('all')" data-filter="all" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white transition">All</button>
-              <button onclick="setFilter('Shortlisted')" data-filter="Shortlisted" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Shortlisted</button>
-              <button onclick="setFilter('Hold')" data-filter="Hold" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Hold</button>
-              <button onclick="setFilter('Rejected')" data-filter="Rejected" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Rejected</button>
+            <p class="text-xs font-semibold" style="color: var(--text-primary)">Drop PDF, DOCX, or TXT resumes here</p>
+            <p class="text-[11px] mt-0.5" style="color: var(--text-muted)">or click to browse &bull; Multi-file batch parsing</p>
+          </div>
+
+          <!-- Upload Progress Bar (shown during file ingestion) -->
+          <div id="upload-progress-wrap" class="hidden space-y-1.5">
+            <div class="flex justify-between text-[11px] font-mono">
+              <span id="upload-progress-label" style="color: var(--text-secondary)">Parsing files...</span>
+              <span id="upload-progress-pct" class="tabular-nums" style="color: var(--accent-blue)">0%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full overflow-hidden saas-subcard">
+              <div id="upload-progress-bar" class="h-full bg-blue-500 transition-all duration-200" style="width: 0%"></div>
             </div>
           </div>
 
-          <!-- Leaderboard List -->
-          <div id="leaderboard-list" class="divide-y divide-slate-100 max-h-[680px] overflow-y-auto"></div>
+          <!-- Queued Resumes List -->
+          <div id="resume-list" class="space-y-2 max-h-[210px] overflow-y-auto pr-1">
+            <div class="text-center py-6 text-xs" style="color: var(--text-muted)">
+              No resumes queued yet. Upload files or click <span class="font-semibold" style="color: var(--text-secondary)">Load Demo Resumes &amp; JD</span> above.
+            </div>
+          </div>
+
+          <!-- Primary Gradient CTA -->
+          <button id="btn-start-screening" type="button" onclick="startScreening()"
+                  class="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-600 hover:brightness-110 active:scale-[0.99] text-white text-sm font-bold shadow-lg shadow-blue-600/25 transition cursor-pointer">
+            <i id="btn-screen-icon" data-lucide="cpu" class="w-4 h-4"></i>
+            <span id="btn-screen-text">Screen &amp; Rank Candidates</span>
+            <i id="btn-screen-arrow" data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </section>
+
+      </aside>
+
+      <!-- =================================================================== -->
+      <!-- RIGHT ANALYTICS & LEADERBOARD STAGE (62% width on desktop)          -->
+      <!-- =================================================================== -->
+      <section class="min-w-0 space-y-5">
+
+        <!-- 1. EXECUTIVE KPI STRIP (4 CARDS) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+          <div class="saas-card saas-card-interactive rounded-2xl p-4">
+            <div class="flex items-center justify-between">
+              <p class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted)">Screened</p>
+              <i data-lucide="users" class="w-4 h-4 text-blue-400"></i>
+            </div>
+            <p id="kpi-total" class="text-2xl font-bold font-mono tabular-nums mt-2" style="color: var(--text-primary)">0</p>
+            <p class="text-[11px] mt-0.5" style="color: var(--text-muted)">Total candidates</p>
+          </div>
+
+          <div class="saas-card saas-card-interactive rounded-2xl p-4">
+            <div class="flex items-center justify-between">
+              <p class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted)">Top Match</p>
+              <i data-lucide="trophy" class="w-4 h-4 text-emerald-400"></i>
+            </div>
+            <p id="kpi-top-score" class="text-2xl font-bold font-mono tabular-nums mt-2 text-emerald-400">0%</p>
+            <p class="text-[11px] mt-0.5" style="color: var(--text-muted)">Highest ATS fit</p>
+          </div>
+
+          <div class="saas-card saas-card-interactive rounded-2xl p-4">
+            <div class="flex items-center justify-between">
+              <p class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted)">Pool Fit Avg</p>
+              <i data-lucide="activity" class="w-4 h-4 text-blue-400"></i>
+            </div>
+            <p id="kpi-avg-skills" class="text-2xl font-bold font-mono tabular-nums mt-2 text-blue-400">0%</p>
+            <p class="text-[11px] mt-0.5" style="color: var(--text-muted)">Mean match score</p>
+          </div>
+
+          <div class="saas-card saas-card-interactive rounded-2xl p-4">
+            <div class="flex items-center justify-between">
+              <p class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted)">Shortlisted</p>
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+            </div>
+            <p id="kpi-shortlisted" class="text-2xl font-bold font-mono tabular-nums mt-2 text-emerald-400">0</p>
+            <p class="text-[11px] mt-0.5" style="color: var(--text-muted)">&gt;75% or approved</p>
+          </div>
         </div>
 
-        <!-- RIGHT: DETAILED CANDIDATE INSPECTOR -->
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-6" id="candidate-inspector">
-          <!-- Populated dynamically when a candidate is selected -->
+        <!-- 2. SHIMMER SKELETON LOADER (VISIBLE WHILE SCREENING) -->
+        <p id="screening-aria-status" class="sr-only" role="status"></p>
+        <div id="screening-skeleton" class="hidden saas-card rounded-2xl p-5 space-y-4" aria-busy="true" aria-hidden="true">
+          <div class="flex items-center justify-between">
+            <div class="space-y-1.5">
+              <div class="skeleton-block h-4 w-52"></div>
+              <div class="skeleton-block h-3 w-72"></div>
+            </div>
+            <div class="skeleton-block h-6 w-24 rounded-full"></div>
+          </div>
+          <div class="space-y-3 pt-2">
+            <div class="saas-subcard rounded-xl p-4 flex items-center justify-between gap-4">
+              <div class="space-y-2 flex-1">
+                <div class="skeleton-block h-4 w-44"></div>
+                <div class="skeleton-block h-3 w-64"></div>
+                <div class="flex gap-2 pt-1">
+                  <div class="skeleton-block h-5 w-16 rounded-md"></div>
+                  <div class="skeleton-block h-5 w-16 rounded-md"></div>
+                  <div class="skeleton-block h-5 w-20 rounded-md"></div>
+                </div>
+              </div>
+              <div class="skeleton-block w-14 h-14 rounded-full shrink-0"></div>
+            </div>
+            <div class="saas-subcard rounded-xl p-4 flex items-center justify-between gap-4">
+              <div class="space-y-2 flex-1">
+                <div class="skeleton-block h-4 w-40"></div>
+                <div class="skeleton-block h-3 w-56"></div>
+                <div class="flex gap-2 pt-1">
+                  <div class="skeleton-block h-5 w-16 rounded-md"></div>
+                  <div class="skeleton-block h-5 w-16 rounded-md"></div>
+                </div>
+              </div>
+              <div class="skeleton-block w-14 h-14 rounded-full shrink-0"></div>
+            </div>
+            <div class="saas-subcard rounded-xl p-4 flex items-center justify-between gap-4">
+              <div class="space-y-2 flex-1">
+                <div class="skeleton-block h-4 w-48"></div>
+                <div class="skeleton-block h-3 w-60"></div>
+              </div>
+              <div class="skeleton-block w-14 h-14 rounded-full shrink-0"></div>
+            </div>
+          </div>
         </div>
 
-      </div>
-    </section>
+        <!-- 3. RANKED CANDIDATE LEADERBOARD STAGE -->
+        <div id="leaderboard-panel" class="saas-card rounded-2xl overflow-hidden">
+          <!-- Leaderboard Toolbar -->
+          <div class="p-4 sm:p-5 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="border-color: var(--border-hairline);">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base font-bold tracking-tight" style="color: var(--text-primary)">Ranked Candidate Leaderboard</h2>
+                <span id="review-engine-pill" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold pill-blue">
+                  Ready
+                </span>
+                <span id="review-latency-pill" class="hidden px-2 py-0.5 rounded-md text-[10px] font-mono tabular-nums saas-subcard" style="color: var(--text-secondary)">
+                  0 ms
+                </span>
+              </div>
+              <p id="review-role-subtitle" class="text-xs mt-0.5" style="color: var(--text-muted)">
+                Configure a JD &amp; upload resumes on the left, then click Screen &amp; Rank Candidates.
+              </p>
+            </div>
 
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- Filter Pills -->
+              <div class="flex items-center gap-1 p-1 rounded-lg saas-subcard" id="filter-pills">
+                <button type="button" onclick="setFilter('all')" data-filter="all" class="filter-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600 text-white transition">All</button>
+                <button type="button" onclick="setFilter('Shortlisted')" data-filter="Shortlisted" class="filter-btn px-2.5 py-1 rounded-md text-xs font-medium transition" style="color: var(--text-secondary)">Shortlisted</button>
+                <button type="button" onclick="setFilter('Hold')" data-filter="Hold" class="filter-btn px-2.5 py-1 rounded-md text-xs font-medium transition" style="color: var(--text-secondary)">Hold</button>
+                <button type="button" onclick="setFilter('Rejected')" data-filter="Rejected" class="filter-btn px-2.5 py-1 rounded-md text-xs font-medium transition" style="color: var(--text-secondary)">Rejected</button>
+              </div>
+
+              <button type="button" onclick="exportShortlistCSV()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold saas-subcard hover:border-emerald-500/40 transition" style="color: var(--text-primary)">
+                <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>Export CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Leaderboard Rows / Empty State -->
+          <div id="leaderboard-list" class="divide-y" style="border-color: var(--border-hairline);">
+            <div class="px-6 py-16 text-center space-y-4">
+              <div class="w-12 h-12 rounded-2xl pill-blue flex items-center justify-center mx-auto">
+                <i data-lucide="radar" class="w-6 h-6"></i>
+              </div>
+              <div class="max-w-md mx-auto space-y-1.5">
+                <h3 class="text-sm font-bold" style="color: var(--text-primary)">Executive Talent Pipeline Ready</h3>
+                <p class="text-xs leading-relaxed" style="color: var(--text-secondary)">
+                  Load the 4 realistic sample candidates and JD in one click or drop your own PDF/DOCX resumes to inspect ranked scores, skill gaps, and AI executive summaries.
+                </p>
+              </div>
+              <button type="button" onclick="loadDemoResumesAndJD()"
+                      class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white shadow-md shadow-blue-600/20 transition cursor-pointer">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                Load Demo Resumes &amp; JD
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div>
   </main>
 
   <!-- ==================== FOOTER ==================== -->
-  <footer class="border-t border-slate-200 bg-white py-4 mt-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <p>TalentLens AI &mdash; Human-in-the-Loop Resume Screening System</p>
-      <p>Built for <span class="font-semibold text-slate-700">VIBE CODE 1.0</span> &bull; Transparent AI Scoring</p>
+  <footer class="relative z-10 border-t py-4 mt-8 saas-nav" style="border-color: var(--border-hairline);">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs" style="color: var(--text-muted)">
+      <p>TalentLens AI &mdash; Enterprise Human-in-the-Loop Resume Screening</p>
+      <p>Built for <span class="font-semibold" style="color: var(--text-primary)">VIBE CODE 1.0</span> &bull; Transparent Scoring &amp; Evidence</p>
     </div>
   </footer>
 
@@ -440,22 +908,44 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
+    const IS_LOCAL_HOST =
+      window.location.protocol === 'file:' ||
+      window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1';
+    const IS_STATIC_GITHUB_PAGES = window.location.hostname.endsWith('github.io');
+    const REDUCED_MOTION_QUERY = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function getBackendBaseUrl() {
+      const custom = (state?.customBackendUrl || sessionStorage.getItem('talentlens_backend_url') || '').trim();
+      if (custom) return custom.replace(/\/+$/, '');
+      if (IS_LOCAL_HOST) return 'http://localhost:8000';
+      if (IS_STATIC_GITHUB_PAGES) return '';
+      return window.location.origin;
+    }
+
     // =========================================================================
     // 1. APPLICATION STATE & SAMPLE DATA
     // =========================================================================
     const state = {
-      currentStep: 1,
+      theme: 'dark',
       jdTitle: '',
       jdText: '',
       prioritySkills: [],
-      weights: { skills: 60, exp: 40 },
+      weights: { skills: 50, experience: 35, education: 15, exp: 50 },
       localNlpMode: false,
-      resumes: [],       // { id, fileName, candidateName, text, sourceType }
+      backendAvailable: false,
+      backendInfo: null,
+      customBackendUrl: sessionStorage.getItem('talentlens_backend_url') || '',
+      sessionGeminiKey: '',
+      resumes: [],       // { id, fileName, candidateName, roleTitle, text, sourceType, fileSizeBytes, rawFile? }
       results: [],       // Screened candidate objects
       selectedId: null,
       activeFilter: 'all',
       showHighlights: true,
-      lastEngineUsed: 'Gemini AI'
+      compareTop: false,
+      lastEngineUsed: 'Ready',
+      totalLatencyMs: 0,
+      isScreening: false
     };
 
     const SAMPLE_JDS = {
@@ -470,7 +960,7 @@ Responsibilities:
 - Work with SQL/NoSQL databases and collaborate with product teams to deliver measurable accuracy improvements.
 Requirements:
 - 2+ years of hands-on experience in Python and Machine Learning/NLP.
-- Strong software engineering fundamentals, Git workflows, and REST API design.`
+- B.Tech / B.S. in Computer Science or related technical field.`
       },
       fullstack: {
         title: 'Full-Stack React & Python Developer',
@@ -503,6 +993,7 @@ Requirements:
       {
         fileName: 'Aarav_Sharma_AIML.pdf',
         candidateName: 'Aarav Sharma',
+        fileSizeBytes: 248320,
         text: `AARAV SHARMA
 AI/ML Software Engineer | Bengaluru, India | aarav.sharma@example.com
 
@@ -528,6 +1019,7 @@ B.Tech in Computer Science & Engineering`
       {
         fileName: 'Priya_Sen_FullStack_ML.pdf',
         candidateName: 'Priya Sen',
+        fileSizeBytes: 194560,
         text: `PRIYA SEN
 Full-Stack & Applied AI Developer | Kolkata, India | priya.sen@example.com
 
@@ -553,6 +1045,7 @@ B.Tech in Information Technology`
       {
         fileName: 'Rohan_Das_DataAnalyst.pdf',
         candidateName: 'Rohan Das',
+        fileSizeBytes: 176128,
         text: `ROHAN DAS
 Data Analyst & BI Specialist | Siliguri, India | rohan.das@example.com
 
@@ -577,6 +1070,7 @@ B.Sc. in Data Science & Statistics`
       {
         fileName: 'Meera_Nair_Frontend_Fresher.pdf',
         candidateName: 'Meera Nair',
+        fileSizeBytes: 142336,
         text: `MEERA NAIR
 Frontend Web Developer | Kochi, India | meera.nair@example.com
 
@@ -601,17 +1095,164 @@ B.Tech in Electronics & Communication`
     ];
 
     // =========================================================================
-    // 2. INITIALIZATION & UI HELPERS
+    // 2. INITIALIZATION, THEME & LIGHT-DISMISS DIALOG FALLBACK
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
       lucide.createIcons();
       loadSampleJD('aiml', true);
-      updateStepperUI();
       setupEventListeners();
+      setupDialogFallbacks();
+      probeBackendHealth(false);
     });
 
+    function initTheme() {
+      const saved = localStorage.getItem('talentlens_theme');
+      applyTheme(saved === 'light' ? 'light' : 'dark');
+    }
+
+    function toggleTheme() {
+      const next = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      localStorage.setItem('talentlens_theme', next);
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      const icon = document.getElementById('theme-toggle-icon');
+      const label = document.getElementById('theme-toggle-label');
+      if (icon && label) {
+        if (theme === 'light') {
+          icon.setAttribute('data-lucide', 'moon');
+          icon.className = 'w-3.5 h-3.5 text-blue-600';
+          label.textContent = 'Dark';
+        } else {
+          icon.setAttribute('data-lucide', 'sun');
+          icon.className = 'w-3.5 h-3.5 text-amber-400';
+          label.textContent = 'Light';
+        }
+        lucide.createIcons();
+      }
+    }
+
+    function setupDialogFallbacks() {
+      // Backdrop light-dismiss fallback for browsers without closedby="any"
+      ['candidate-drawer', 'engine-modal'].forEach(id => {
+        const dlg = document.getElementById(id);
+        if (!dlg) return;
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+          dlg.addEventListener('click', (event) => {
+            if (event.target !== dlg) return;
+            const rect = dlg.getBoundingClientRect();
+            const inside = rect.top <= event.clientY && event.clientY <= rect.bottom &&
+                           rect.left <= event.clientX && event.clientX <= rect.right;
+            if (!inside) dlg.close();
+          });
+        }
+      });
+    }
+
+    // =========================================================================
+    // 3. BACKEND AUTO-DETECTION BRIDGE
+    // =========================================================================
+    async function probeBackendHealth(showFeedback = false) {
+      const baseUrl = getBackendBaseUrl();
+      if (!baseUrl) {
+        state.backendAvailable = false;
+        state.backendInfo = null;
+        updateBackendStatusUI();
+        if (showFeedback) showToast('Static hosting detected — using In-Browser PDF.js + TF-IDF NLP.', 'info');
+        return;
+      }
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 1400);
+
+      try {
+        const res = await fetch(`${baseUrl}/api/health`, { method: 'GET', signal: controller.signal });
+        clearTimeout(timeoutId);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        state.backendAvailable = data.status === 'ok';
+        state.backendInfo = data;
+        updateBackendStatusUI();
+        if (showFeedback) showToast('Connected to FastAPI backend.', 'success');
+      } catch (err) {
+        clearTimeout(timeoutId);
+        state.backendAvailable = false;
+        state.backendInfo = null;
+        updateBackendStatusUI();
+        if (showFeedback) showToast('FastAPI backend offline — using Browser Fallback (PDF.js + TF-IDF).', 'info');
+      }
+    }
+
+    function updateBackendStatusUI() {
+      const dot = document.getElementById('backend-status-dot');
+      const text = document.getElementById('backend-status-text');
+      const modalState = document.getElementById('modal-backend-state');
+      const modalUrl = document.getElementById('modal-backend-url');
+      const modalPdf = document.getElementById('modal-pdf-parser');
+      const modalNlp = document.getElementById('modal-nlp-engine');
+      const modalGemini = document.getElementById('modal-gemini-state');
+
+      if (modalUrl) modalUrl.textContent = getBackendBaseUrl() || 'Static / Browser Only';
+
+      if (state.backendAvailable) {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        if (text) text.textContent = 'API: Connected (FastAPI)';
+        if (modalState) {
+          modalState.textContent = 'Connected (Online)';
+          modalState.className = 'font-mono font-semibold text-emerald-400';
+        }
+        if (modalPdf) modalPdf.textContent = state.backendInfo?.pdfParser || 'PyMuPDF (fitz)';
+        if (modalNlp) modalNlp.textContent = state.backendInfo?.nlpEngine || 'scikit-learn TF-IDF';
+        if (modalGemini) {
+          const ready = Boolean(state.backendInfo?.geminiConfigured);
+          modalGemini.textContent = ready ? `Configured (${state.backendInfo.geminiModel})` : 'Not set (NLP Fallback)';
+          modalGemini.className = ready ? 'font-mono text-emerald-400' : 'font-mono text-amber-400';
+        }
+      } else {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        if (text) text.textContent = 'Engine: Browser Fallback';
+        if (modalState) {
+          modalState.textContent = 'Browser Mode (Active)';
+          modalState.className = 'font-mono font-semibold text-amber-400';
+        }
+        if (modalPdf) modalPdf.textContent = 'PDF.js / DOCX / TXT';
+        if (modalNlp) modalNlp.textContent = 'Local TF-IDF Cosine';
+        if (modalGemini) {
+          modalGemini.textContent = state.sessionGeminiKey ? 'Session Key Active' : 'Offline Fallback';
+          modalGemini.className = state.sessionGeminiKey ? 'font-mono text-blue-400' : 'font-mono text-slate-400';
+        }
+      }
+    }
+
+    function openEngineModal() {
+      probeBackendHealth(false);
+      document.getElementById('session-gemini-key').value = state.sessionGeminiKey;
+      document.getElementById('custom-backend-url').value = state.customBackendUrl;
+      document.getElementById('engine-modal').showModal();
+      lucide.createIcons();
+    }
+
+    function saveSessionKey() {
+      const val = document.getElementById('session-gemini-key').value.trim();
+      const customUrl = document.getElementById('custom-backend-url').value.trim().replace(/\/+$/, '');
+      state.sessionGeminiKey = val;
+      state.customBackendUrl = customUrl;
+      if (customUrl) sessionStorage.setItem('talentlens_backend_url', customUrl);
+      else sessionStorage.removeItem('talentlens_backend_url');
+      probeBackendHealth(Boolean(customUrl));
+      updateBackendStatusUI();
+      document.getElementById('engine-modal').close();
+      if (val) showToast('Session Gemini API key updated in memory.', 'info');
+    }
+
+    // =========================================================================
+    // 4. EVENT LISTENERS & TOASTS
+    // =========================================================================
     function setupEventListeners() {
-      // Skill input Enter key
       document.getElementById('skill-input').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
@@ -619,30 +1260,35 @@ B.Tech in Electronics & Communication`
         }
       });
 
-      // Local NLP toggle
       document.getElementById('toggle-local-nlp').addEventListener('change', (e) => {
         state.localNlpMode = e.target.checked;
         const badge = document.getElementById('header-mode-badge');
         const text = document.getElementById('header-mode-text');
+        const dot = badge.querySelector('span');
         if (state.localNlpMode) {
-          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200';
+          badge.className = 'hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-semibold pill-amber';
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
           text.textContent = 'Fast Local NLP';
         } else {
-          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+          badge.className = 'hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-semibold pill-emerald';
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
           text.textContent = 'Gemini AI + NLP';
         }
       });
 
-      // Mobile reset
       document.getElementById('btn-reset-mobile').addEventListener('click', () => {
         state.resumes = [];
         state.results = [];
+        state.selectedId = null;
         renderResumeList();
-        goToStep(1);
+        updateKPIs();
+        renderLeaderboardEmpty();
+        document.getElementById('review-engine-pill').textContent = 'Ready';
+        document.getElementById('review-latency-pill').classList.add('hidden');
+        document.getElementById('review-role-subtitle').textContent = 'Configure a JD & upload resumes on the left, then click Screen & Rank Candidates.';
         showToast('Workspace reset.', 'info');
       });
 
-      // Drag and drop handlers
       const dropzone = document.getElementById('dropzone');
       const fileInput = document.getElementById('file-input');
 
@@ -659,33 +1305,31 @@ B.Tech in Electronics & Communication`
         });
       });
       dropzone.addEventListener('drop', (e) => {
-        const files = Array.from(e.dataTransfer.files || []);
-        handleUploadedFiles(files);
+        handleUploadedFiles(Array.from(e.dataTransfer.files || []));
       });
       fileInput.addEventListener('change', (e) => {
-        const files = Array.from(e.target.files || []);
-        handleUploadedFiles(files);
+        handleUploadedFiles(Array.from(e.target.files || []));
         e.target.value = '';
       });
     }
 
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
-      const colors = {
-        info: 'bg-slate-900 text-white border-slate-800',
-        success: 'bg-emerald-600 text-white border-emerald-500',
-        warning: 'bg-amber-600 text-white border-amber-500',
-        error: 'bg-rose-600 text-white border-rose-500'
+      const styles = {
+        info: 'bg-slate-900/95 text-slate-100 border-slate-700',
+        success: 'bg-emerald-600/95 text-white border-emerald-400/40',
+        warning: 'bg-amber-600/95 text-white border-amber-400/40',
+        error: 'bg-rose-600/95 text-white border-rose-400/40'
       };
       const el = document.createElement('div');
-      el.className = `pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-xl border shadow-lg text-xs font-medium animate-fade-in ${colors[type] || colors.info}`;
+      el.className = `pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-xl border backdrop-blur-md shadow-xl text-xs font-medium ${styles[type] || styles.info}`;
       el.innerHTML = `<span>${escapeHtml(message)}</span>`;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => el.remove(), 250);
-      }, 3200);
+        el.style.transition = 'opacity 220ms ease';
+        setTimeout(() => el.remove(), 230);
+      }, 3400);
     }
 
     function escapeHtml(str) {
@@ -697,61 +1341,50 @@ B.Tech in Electronics & Communication`
         .replace(/'/g, '&#039;');
     }
 
-    function goToStep(stepNum) {
-      state.currentStep = stepNum;
-      document.getElementById('view-step-1').classList.toggle('hidden', stepNum !== 1);
-      document.getElementById('view-step-2').classList.toggle('hidden', stepNum !== 2);
-      document.getElementById('view-step-3').classList.toggle('hidden', stepNum !== 3);
-      updateStepperUI();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      lucide.createIcons();
-    }
-
-    function updateStepperUI() {
-      [1, 2, 3].forEach(num => {
-        const pill = document.getElementById(`step-pill-${num}`);
-        const badge = pill.querySelector('span');
-        const isActive = state.currentStep === num;
-        const isCompleted = state.currentStep > num || (num === 3 && state.results.length > 0);
-
-        pill.disabled = (num === 2) || (num === 3 && state.results.length === 0);
-
-        if (isActive) {
-          pill.className = 'step-pill flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white shadow-sm transition';
-          badge.className = 'w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold bg-white/20 text-white';
-        } else if (isCompleted) {
-          pill.className = 'step-pill flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition cursor-pointer';
-          badge.className = 'w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold bg-emerald-600 text-white';
-        } else {
-          pill.className = 'step-pill flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-400 transition';
-          badge.className = 'w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold bg-slate-200 text-slate-500';
-        }
-      });
+    function escapeAttr(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     }
 
     // =========================================================================
-    // 3. STEP 1: JD & RESUME INGESTION (PDF.js + TXT)
+    // 5. JOB DESCRIPTION STUDIO & WEIGHT BALANCER (SKILLS + EXP + EDU = 100%)
     // =========================================================================
     function loadSampleJD(key, silent = false) {
       const sample = SAMPLE_JDS[key];
       if (!sample) return;
       document.getElementById('jd-title').value = sample.title;
       document.getElementById('jd-text').value = sample.text;
+      const select = document.getElementById('jd-preset-select');
+      if (select) select.value = key;
       state.prioritySkills = [...sample.skills];
       renderPrioritySkills();
+      updateJDCounter();
       if (!silent) showToast(`Loaded "${sample.title}" Job Description.`, 'info');
+    }
+
+    function loadDemoResumesAndJD() {
+      loadSampleJD('aiml', true);
+      loadSampleResumes(true);
+      showToast('Loaded AI/ML Engineer JD & 4 realistic sample resumes — click "Screen & Rank Candidates"!', 'success');
+    }
+
+    function updateJDCounter() {
+      const txt = document.getElementById('jd-text').value || '';
+      const chars = txt.length;
+      const kwCount = KNOWN_TECH_SKILLS.filter(s => new RegExp(`(^|[^a-z0-9])${s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`, 'i').test(txt)).length;
+      const el = document.getElementById('jd-metrics-counter');
+      if (el) el.textContent = `${chars.toLocaleString()} chars • ${kwCount} keywords`;
     }
 
     function renderPrioritySkills() {
       const container = document.getElementById('priority-skills-container');
       if (state.prioritySkills.length === 0) {
-        container.innerHTML = `<span class="text-xs text-slate-400 italic">No priority skills added yet.</span>`;
+        container.innerHTML = `<span class="text-xs italic" style="color: var(--text-muted)">No priority skills added yet.</span>`;
         return;
       }
       container.innerHTML = state.prioritySkills.map((skill, idx) => `
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold pill-blue">
           ${escapeHtml(skill)}
-          <button type="button" onclick="removePrioritySkill(${idx})" class="hover:text-indigo-950 focus:outline-none" aria-label="Remove ${escapeHtml(skill)}">&times;</button>
+          <button type="button" onclick="removePrioritySkill(${idx})" class="hover:text-rose-400 transition font-bold ml-0.5" aria-label="Remove ${escapeHtml(skill)}">&times;</button>
         </span>
       `).join('');
     }
@@ -775,49 +1408,105 @@ B.Tech in Electronics & Communication`
     function syncWeights(changed) {
       const sInput = document.getElementById('weight-skills');
       const eInput = document.getElementById('weight-exp');
+      const edInput = document.getElementById('weight-edu');
+
+      let s = parseInt(sInput.value, 10);
+      let e = parseInt(eInput.value, 10);
+      let ed = parseInt(edInput.value, 10);
+
+      // Rebalance the other two sliders in 5% increments so total strictly equals 100%
       if (changed === 'skills') {
-        const sVal = parseInt(sInput.value, 10);
-        eInput.value = 100 - sVal;
+        const rem = 100 - s;
+        const sumOther = e + ed || 1;
+        e = Math.min(75, Math.max(10, Math.round((e / sumOther) * rem / 5) * 5));
+        ed = rem - e;
+        if (ed < 0) { ed = 0; e = rem; }
+        if (ed > 50) { ed = 50; e = rem - 50; }
+      } else if (changed === 'exp') {
+        const rem = 100 - e;
+        const sumOther = s + ed || 1;
+        s = Math.min(80, Math.max(15, Math.round((s / sumOther) * rem / 5) * 5));
+        ed = rem - s;
+        if (ed < 0) { ed = 0; s = rem; }
+        if (ed > 50) { ed = 50; s = rem - 50; }
       } else {
-        const eVal = parseInt(eInput.value, 10);
-        sInput.value = 100 - eVal;
+        const rem = 100 - ed;
+        const sumOther = s + e || 1;
+        s = Math.min(80, Math.max(15, Math.round((s / sumOther) * rem / 5) * 5));
+        e = rem - s;
+        if (e < 10) { e = 10; s = rem - 10; }
       }
-      state.weights.skills = parseInt(sInput.value, 10);
-      state.weights.exp = parseInt(eInput.value, 10);
-      document.getElementById('weight-skills-val').textContent = `${state.weights.skills}%`;
-      document.getElementById('weight-exp-val').textContent = `${state.weights.exp}%`;
+
+      sInput.value = s;
+      eInput.value = e;
+      edInput.value = ed;
+
+      state.weights = { skills: s, experience: e, education: ed, exp: e + ed };
+      document.getElementById('weight-skills-val').textContent = `${s}%`;
+      document.getElementById('weight-exp-val').textContent = `${e}%`;
+      document.getElementById('weight-edu-val').textContent = `${ed}%`;
+      document.getElementById('weight-bar-skills').style.width = `${s}%`;
+      document.getElementById('weight-bar-exp').style.width = `${e}%`;
+      document.getElementById('weight-bar-edu').style.width = `${ed}%`;
     }
 
+    // =========================================================================
+    // 6. MULTI-RESUME INGESTION (PDF.js + DOCX ZIP/XML + TXT)
+    // =========================================================================
     async function handleUploadedFiles(files) {
       if (!files.length) return;
+      const progWrap = document.getElementById('upload-progress-wrap');
+      const progBar = document.getElementById('upload-progress-bar');
+      const progPct = document.getElementById('upload-progress-pct');
+      const progLbl = document.getElementById('upload-progress-label');
+
+      progWrap.classList.remove('hidden');
       let addedCount = 0;
 
-      for (const file of files) {
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const pct = Math.round(((i + 0.5) / files.length) * 100);
+        progBar.style.width = `${pct}%`;
+        progPct.textContent = `${pct}%`;
+        progLbl.textContent = `Parsing ${file.name}...`;
+
         const ext = file.name.split('.').pop().toLowerCase();
-        if (ext !== 'pdf' && ext !== 'txt') {
-          showToast(`Skipped "${file.name}" — only PDF and TXT supported.`, 'warning');
+        if (ext !== 'pdf' && ext !== 'txt' && ext !== 'docx') {
+          showToast(`Skipped "${file.name}" — supported formats: PDF, DOCX, TXT.`, 'warning');
           continue;
         }
+
         try {
           let extractedText = '';
           if (ext === 'pdf') {
             extractedText = await extractTextFromPDF(file);
+          } else if (ext === 'docx') {
+            extractedText = await extractTextFromDOCX(file);
           } else {
             extractedText = await file.text();
           }
 
           if (!extractedText || extractedText.trim().length < 20) {
-            showToast(`Could not extract enough text from "${file.name}".`, 'warning');
-            continue;
+            if (state.backendAvailable && ext === 'pdf') {
+              extractedText = '[Pending server-side PyMuPDF extraction]';
+            } else {
+              showToast(`Could not extract readable text from "${file.name}".`, 'warning');
+              continue;
+            }
           }
 
           const candidateName = inferCandidateName(extractedText, file.name);
+          const roleTitle = inferCandidateRole(extractedText);
+
           state.resumes.push({
             id: 'res_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
             fileName: file.name,
             candidateName,
+            roleTitle,
             text: extractedText.trim(),
-            sourceType: ext.toUpperCase()
+            sourceType: ext.toUpperCase(),
+            fileSizeBytes: file.size || extractedText.length,
+            rawFile: ext === 'docx' ? null : file // Send extracted DOCX text cleanly to backend too
           });
           addedCount++;
         } catch (err) {
@@ -826,9 +1515,13 @@ B.Tech in Electronics & Communication`
         }
       }
 
+      progBar.style.width = '100%';
+      progPct.textContent = '100%';
+      setTimeout(() => progWrap.classList.add('hidden'), 450);
+
       if (addedCount > 0) {
         renderResumeList();
-        showToast(`Parsed ${addedCount} resume${addedCount > 1 ? 's' : ''} successfully.`, 'success');
+        showToast(`Parsed ${addedCount} resume${addedCount > 1 ? 's' : ''} cleanly.`, 'success');
       }
     }
 
@@ -839,23 +1532,80 @@ B.Tech in Electronics & Communication`
       for (let i = 1; i <= pdf.numPages; i++) {
         const page = await pdf.getPage(i);
         const content = await page.getTextContent();
-        const strings = content.items.map(item => item.str);
-        fullText += strings.join(' ') + '\n\n';
+        fullText += content.items.map(item => item.str).join(' ') + '\n\n';
       }
       return fullText;
     }
 
-    function inferCandidateName(text, fileName) {
-      const firstLine = (text.split('\n').find(l => l.trim().length > 2) || '').trim();
-      if (firstLine && firstLine.length <= 40 && /^[A-Za-z\s.'-]+$/.test(firstLine)) {
-        return firstLine
-          .toLowerCase()
-          .replace(/\b\w/g, c => c.toUpperCase());
+    async function extractTextFromDOCX(file) {
+      const buf = new Uint8Array(await file.arrayBuffer());
+      const view = new DataView(buf.buffer);
+      let offset = 0;
+
+      // Scan ZIP local file headers for word/document.xml
+      while (offset + 30 < buf.length) {
+        if (view.getUint32(offset, true) !== 0x04034b50) break;
+        const method = view.getUint16(offset + 8, true);
+        const compSize = view.getUint32(offset + 18, true);
+        const nameLen = view.getUint16(offset + 26, true);
+        const extraLen = view.getUint16(offset + 28, true);
+        const nameBytes = buf.subarray(offset + 30, offset + 30 + nameLen);
+        const entryName = new TextDecoder().decode(nameBytes);
+        const dataStart = offset + 30 + nameLen + extraLen;
+        const dataEnd = dataStart + compSize;
+
+        if (entryName === 'word/document.xml' && compSize > 0) {
+          const slice = buf.subarray(dataStart, dataEnd);
+          let xmlText = '';
+          if (method === 0) {
+            xmlText = new TextDecoder().decode(slice);
+          } else if (method === 8 && 'DecompressionStream' in window) {
+            const ds = new DecompressionStream('deflate-raw');
+            const stream = new Blob([slice]).stream().pipeThrough(ds);
+            xmlText = await new Response(stream).text();
+          }
+          if (xmlText) {
+            const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+            const paragraphs = Array.from(doc.getElementsByTagName('w:p'));
+            return paragraphs
+              .map(p => Array.from(p.getElementsByTagName('w:t')).map(t => t.textContent).join(''))
+              .filter(Boolean)
+              .join('\n');
+          }
+        }
+        if (compSize === 0 && (view.getUint16(offset + 6, true) & 0x08)) break;
+        offset = dataEnd;
       }
-      return fileName.replace(/\.(pdf|txt)$/i, '').replace(/[_-]+/g, ' ').trim();
+      throw new Error('Could not read DOCX word/document.xml');
     }
 
-    function loadSampleResumes() {
+    function inferCandidateName(text, fileName) {
+      const firstLine = (text.split('\n').find(l => l.trim().length > 2) || '').trim();
+      if (firstLine && firstLine.length <= 42 && /^[A-Za-z\s.'-]+$/.test(firstLine)) {
+        return firstLine.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+      }
+      return fileName.replace(/\.(pdf|docx|txt)$/i, '').replace(/[_-]+/g, ' ').trim();
+    }
+
+    function inferCandidateRole(text) {
+      const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+      if (lines.length >= 2 && lines[1].length <= 80 && !lines[1].includes('@')) {
+        return lines[1].split('|')[0].trim();
+      }
+      if (lines.length >= 2 && lines[1].includes('|')) {
+        return lines[1].split('|')[0].trim();
+      }
+      return 'Technical Candidate';
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '—';
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function loadSampleResumes(silent = false) {
       let added = 0;
       SAMPLE_RESUMES.forEach(sample => {
         if (!state.resumes.some(r => r.fileName === sample.fileName)) {
@@ -863,17 +1613,18 @@ B.Tech in Electronics & Communication`
             id: 'res_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
             fileName: sample.fileName,
             candidateName: sample.candidateName,
+            roleTitle: inferCandidateRole(sample.text),
             text: sample.text,
-            sourceType: 'SAMPLE PDF'
+            sourceType: 'SAMPLE PDF',
+            fileSizeBytes: sample.fileSizeBytes,
+            rawFile: null
           });
           added++;
         }
       });
       renderResumeList();
-      if (added > 0) {
-        showToast(`Loaded ${added} sample candidate resumes.`, 'success');
-      } else {
-        showToast('Sample resumes are already loaded.', 'info');
+      if (!silent) {
+        showToast(added > 0 ? `Loaded ${added} sample candidate resumes.` : 'Sample resumes are already loaded.', added > 0 ? 'success' : 'info');
       }
     }
 
@@ -889,25 +1640,28 @@ B.Tech in Electronics & Communication`
 
       if (state.resumes.length === 0) {
         list.innerHTML = `
-          <div class="text-center py-8 text-xs text-slate-400">
-            No resumes queued yet. Upload PDFs or load sample candidates above.
+          <div class="text-center py-6 text-xs" style="color: var(--text-muted)">
+            No resumes queued yet. Upload files or click <span class="font-semibold" style="color: var(--text-secondary)">Load Demo Resumes &amp; JD</span> above.
           </div>`;
         return;
       }
 
       list.innerHTML = state.resumes.map(res => `
-        <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 transition">
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-indigo-600 shrink-0">
+        <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl saas-subcard transition hover:border-blue-500/35">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-lg pill-blue flex items-center justify-center shrink-0">
               <i data-lucide="file-check-2" class="w-4 h-4"></i>
             </div>
             <div class="min-w-0">
-              <p class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(res.candidateName)}</p>
-              <p class="text-[11px] text-slate-500 truncate">${escapeHtml(res.fileName)} &bull; ${res.text.split(/\s+/).length} words</p>
+              <div class="flex items-center gap-1.5">
+                <p class="text-xs font-semibold truncate" style="color: var(--text-primary)">${escapeHtml(res.candidateName)}</p>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold pill-emerald">${escapeHtml(res.sourceType)}</span>
+              </div>
+              <p class="text-[11px] font-mono tabular-nums truncate" style="color: var(--text-muted)">${escapeHtml(res.fileName)} &bull; ${formatBytes(res.fileSizeBytes)}</p>
             </div>
           </div>
-          <button type="button" onclick="removeResume('${res.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" aria-label="Remove resume">
-            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <button type="button" onclick="removeResume('${res.id}')" class="p-1.5 rounded-lg hover:bg-rose-500/15 hover:text-rose-400 transition" style="color: var(--text-muted)" aria-label="Remove ${escapeHtml(res.fileName)}">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
           </button>
         </div>
       `).join('');
@@ -915,9 +1669,41 @@ B.Tech in Electronics & Communication`
     }
 
     // =========================================================================
-    // 4. STEP 2: AI & LOCAL NLP SCREENING ENGINE
+    // 7. SCREENING PIPELINE (SHIMMER SKELETON + FASTAPI /api/screen + FALLBACK)
     // =========================================================================
+    function setScreeningLoading(loading) {
+      state.isScreening = loading;
+      const btn = document.getElementById('btn-start-screening');
+      const icon = document.getElementById('btn-screen-icon');
+      const text = document.getElementById('btn-screen-text');
+      const arrow = document.getElementById('btn-screen-arrow');
+      const skeleton = document.getElementById('screening-skeleton');
+      const board = document.getElementById('leaderboard-panel');
+      const ariaStatus = document.getElementById('screening-aria-status');
+
+      btn.disabled = loading;
+      if (loading) {
+        icon.setAttribute('data-lucide', 'loader-2');
+        icon.classList.add('animate-spin');
+        text.textContent = 'Analyzing & Ranking Candidates...';
+        arrow.classList.add('hidden');
+        skeleton.classList.remove('hidden');
+        board.classList.add('hidden');
+        if (ariaStatus) ariaStatus.textContent = 'Screening resumes and ranking candidates.';
+      } else {
+        icon.setAttribute('data-lucide', 'cpu');
+        icon.classList.remove('animate-spin');
+        text.textContent = 'Screen & Rank Candidates';
+        arrow.classList.remove('hidden');
+        skeleton.classList.add('hidden');
+        board.classList.remove('hidden');
+        if (ariaStatus) ariaStatus.textContent = '';
+      }
+      lucide.createIcons();
+    }
+
     async function startScreening() {
+      if (state.isScreening) return;
       state.jdTitle = document.getElementById('jd-title').value.trim() || 'Target Role';
       state.jdText = document.getElementById('jd-text').value.trim();
 
@@ -926,129 +1712,157 @@ B.Tech in Electronics & Communication`
         return;
       }
       if (state.resumes.length === 0) {
-        showToast('Please upload at least one resume or load sample resumes.', 'warning');
+        showToast('Please upload at least one resume or click "Load Demo Resumes & JD".', 'warning');
         return;
       }
 
-      goToStep(2);
+      setScreeningLoading(true);
       state.results = [];
+      const pipelineStart = performance.now();
 
-      const liveList = document.getElementById('screening-live-list');
-      liveList.innerHTML = state.resumes.map(r => `
-        <div id="live-card-${r.id}" class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
-          <div class="flex items-center gap-3">
-            <div class="w-7 h-7 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xs font-bold" id="live-icon-${r.id}">
-              <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-            </div>
-            <div>
-              <p class="text-xs font-semibold text-slate-900">${escapeHtml(r.candidateName)}</p>
-              <p class="text-[11px] text-slate-500" id="live-status-${r.id}">Queued for analysis...</p>
-            </div>
-          </div>
-          <span class="text-xs font-bold text-slate-400" id="live-score-${r.id}">--</span>
-        </div>
-      `).join('');
-      lucide.createIcons();
+      try {
+        await probeBackendHealth(false);
+        if (state.backendAvailable) {
+          try {
+            await runPythonBackendPipeline(pipelineStart);
+            return;
+          } catch (err) {
+            console.warn('FastAPI backend error, falling back to browser NLP:', err);
+            showToast('Backend timeout/unavailable — seamlessly switched to Browser NLP.', 'warning');
+            state.backendAvailable = false;
+            updateBackendStatusUI();
+          }
+        }
+        await runBrowserPipeline(pipelineStart);
+      } finally {
+        setScreeningLoading(false);
+      }
+    }
 
-      const total = state.resumes.length;
+    async function runPythonBackendPipeline(pipelineStart) {
+      const baseUrl = getBackendBaseUrl();
+      if (!baseUrl) throw new Error('No backend URL configured');
+
+      const formData = new FormData();
+      formData.append('jd_title', state.jdTitle);
+      formData.append('jd_text', state.jdText);
+      formData.append('priority_skills', JSON.stringify(state.prioritySkills));
+      formData.append('weights', JSON.stringify(state.weights));
+      formData.append('use_local_nlp', String(state.localNlpMode));
+
+      const inlineResumes = [];
+      state.resumes.forEach(res => {
+        if (res.rawFile) {
+          formData.append('files', res.rawFile, res.fileName);
+        } else {
+          inlineResumes.push({
+            id: res.id,
+            fileName: res.fileName,
+            candidateName: res.candidateName,
+            text: res.text,
+            sourceType: res.sourceType
+          });
+        }
+      });
+      formData.append('text_resumes', JSON.stringify(inlineResumes));
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 30000);
+      const response = await fetch(`${baseUrl}/api/screen`, {
+        method: 'POST',
+        body: formData,
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+      if (!response.ok) throw new Error(`Backend HTTP ${response.status}`);
+
+      const payload = await response.json();
+      const backendResults = payload.results || [];
+
+      state.results = backendResults.map((item, idx) => {
+        const origin = state.resumes.find(r => (item.id && r.id === item.id) || r.fileName === item.fileName);
+        const eduInfo = extractEducationScore(item.text || origin?.text || '', state.jdText);
+        return {
+          ...item,
+          id: item.id || origin?.id || `res_py_${Date.now()}_${idx}`,
+          roleTitle: origin?.roleTitle || inferCandidateRole(item.text || ''),
+          educationScore: item.educationScore ?? eduInfo.score,
+          educationSummary: eduInfo.label,
+          decision: 'Pending',
+          notes: ''
+        };
+      });
+
+      state.lastEngineUsed = payload.engineUsed || 'Python FastAPI';
+      state.totalLatencyMs = Math.round(payload.totalLatencyMs || (performance.now() - pipelineStart));
+      finalizeResults();
+    }
+
+    async function runBrowserPipeline(pipelineStart) {
       let usedGemini = false;
 
-      for (let i = 0; i < total; i++) {
+      for (let i = 0; i < state.resumes.length; i++) {
         const res = state.resumes[i];
-        const statusEl = document.getElementById(`live-status-${res.id}`);
-        const iconEl = document.getElementById(`live-icon-${res.id}`);
-        const scoreEl = document.getElementById(`live-score-${res.id}`);
-
-        updateProgress(
-          Math.round((i / total) * 100),
-          state.localNlpMode ? `Running Local NLP on ${res.candidateName}...` : `Analyzing ${res.candidateName} with Gemini AI...`,
-          `Comparing skills, experience, and role alignment (${i + 1}/${total})`
-        );
-
-        statusEl.textContent = state.localNlpMode ? 'Computing TF-IDF & skill matches...' : 'Running semantic AI evaluation...';
-        iconEl.className = 'w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center animate-spin';
-        iconEl.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5"></i>`;
-        lucide.createIcons();
-
+        const t0 = performance.now();
         let analysis = null;
-        if (!state.localNlpMode) {
+
+        if (!state.localNlpMode && state.sessionGeminiKey) {
           try {
             analysis = await analyzeWithGeminiAPI(res, state.jdTitle, state.jdText, state.prioritySkills, state.weights);
+            analysis.tfidfSimilarity = Number(computeCosineSimilarity(state.jdText, res.text).toFixed(4));
             usedGemini = true;
           } catch (err) {
-            console.warn('Gemini API unavailable, falling back to Local NLP:', err);
-            statusEl.textContent = 'AI API unavailable — using Local NLP fallback...';
+            console.warn('Gemini API fallback to Local NLP:', err);
             analysis = analyzeWithLocalNLP(res, state.jdTitle, state.jdText, state.prioritySkills, state.weights);
           }
         } else {
-          // Small delay for smooth visual feedback
-          await new Promise(r => setTimeout(r, 280));
+          await new Promise(r => setTimeout(r, 140));
           analysis = analyzeWithLocalNLP(res, state.jdTitle, state.jdText, state.prioritySkills, state.weights);
         }
 
+        const eduInfo = extractEducationScore(res.text, state.jdText);
         state.results.push({
           ...res,
           ...analysis,
-          decision: 'Pending', // Pending | Shortlisted | Hold | Rejected
+          educationScore: analysis.educationScore ?? eduInfo.score,
+          educationSummary: eduInfo.label,
+          latencyMs: analysis.latencyMs || Math.round(performance.now() - t0),
+          decision: 'Pending',
           notes: ''
         });
-
-        iconEl.className = 'w-7 h-7 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center';
-        iconEl.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i>`;
-        statusEl.textContent = `Completed • ${analysis.matchedSkills.length} skills matched`;
-        scoreEl.textContent = `${analysis.overallScore}%`;
-        scoreEl.className = 'text-xs font-bold text-indigo-600';
-        lucide.createIcons();
       }
 
-      updateProgress(100, 'Screening complete!', 'Ranking candidates and preparing Human Review Dashboard...');
       state.lastEngineUsed = usedGemini ? 'Gemini AI API' : 'Fast Local NLP';
+      state.totalLatencyMs = Math.round(performance.now() - pipelineStart);
+      finalizeResults();
+    }
 
-      // Sort descending by Overall Score
+    function finalizeResults() {
       state.results.sort((a, b) => b.overallScore - a.overallScore);
       state.selectedId = state.results[0]?.id || null;
       state.activeFilter = 'all';
-
-      await new Promise(r => setTimeout(r, 450));
       renderDashboard();
-      goToStep(3);
+      showToast(`Screened & ranked ${state.results.length} candidates in ${state.totalLatencyMs} ms.`, 'success');
     }
 
-    function updateProgress(percent, stageText, subtitleText) {
-      document.getElementById('screening-progress-bar').style.width = `${percent}%`;
-      document.getElementById('screening-percent').textContent = `${percent}%`;
-      document.getElementById('screening-stage-label').textContent = stageText;
-      document.getElementById('screening-status-subtitle').textContent = subtitleText;
-    }
-
-    // -------------------------------------------------------------------------
-    // GEMINI API SEMANTIC SCREENING (with exponential backoff)
-    // -------------------------------------------------------------------------
+    // =========================================================================
+    // 8. GEMINI API & DETERMINISTIC LOCAL NLP ENGINE
+    // =========================================================================
     async function analyzeWithGeminiAPI(resume, jdTitle, jdText, prioritySkills, weights) {
-      const apiKey = ""; // Automatically provided in Canvas runtime
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const apiKey = state.sessionGeminiKey || '';
+      if (!apiKey) throw new Error('No browser Gemini API key');
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-      const systemPrompt = `You are an unbiased, expert technical recruiter and HR-Tech NLP engine.
-Evaluate the candidate's resume strictly against the provided Job Description and Priority Skills.
-Be fair, evidence-based, and concise. Return ONLY valid JSON matching the requested schema.`;
-
+      const systemPrompt = `You are an unbiased, expert technical recruiter. Evaluate the resume strictly against the JD and Priority Skills. Return ONLY valid JSON.`;
       const userPrompt = `JOB TITLE: ${jdTitle}
 PRIORITY SKILLS: ${prioritySkills.join(', ') || 'Extract from JD'}
-SCORING WEIGHTS: Skills ${weights.skills}%, Experience & Role Fit ${weights.exp}%
+WEIGHTS: Skills ${weights.skills}%, Experience ${weights.experience}%, Education ${weights.education}%
 
 JOB DESCRIPTION:
 ${jdText}
 
-CANDIDATE RESUME (${resume.candidateName}):
-${resume.text.slice(0, 8000)}
-
-Instructions:
-1. Compute integer scores (0-100) for skillsScore, experienceScore, roleAlignmentScore, and weighted overallScore.
-2. List matchedSkills (skills from JD/priority found in resume), missingSkills (required skills absent), and bonusSkills (valuable extra technical skills).
-3. Estimate yearsExperience (string, e.g., "3.5 yrs" or "1 yr").
-4. Write a concise 2-3 sentence executiveSummary for a human reviewer.
-5. List 2-3 keyExperiencePhrases (exact short phrases from the resume proving relevant impact) for visual highlighting.
-6. Provide 3 tailored interviewQuestions targeting the candidate's gaps or verifying key claims.`;
+RESUME (${resume.candidateName}):
+${resume.text.slice(0, 8000)}`;
 
       const payload = {
         contents: [{ parts: [{ text: userPrompt }] }],
@@ -1079,43 +1893,23 @@ Instructions:
         }
       };
 
-      const delays = [1000, 2000, 4000];
-      let lastError = null;
-
-      for (let attempt = 0; attempt <= delays.length; attempt++) {
-        try {
-          const response = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-          }
-          const data = await response.json();
-          const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!rawJson) throw new Error('Empty AI response');
-          const parsed = JSON.parse(rawJson);
-
-          // Clamp scores safely
-          parsed.overallScore = clamp(parsed.overallScore, 0, 100);
-          parsed.skillsScore = clamp(parsed.skillsScore, 0, 100);
-          parsed.experienceScore = clamp(parsed.experienceScore, 0, 100);
-          parsed.roleAlignmentScore = clamp(parsed.roleAlignmentScore, 0, 100);
-          return parsed;
-        } catch (err) {
-          lastError = err;
-          if (attempt < delays.length) {
-            await new Promise(r => setTimeout(r, delays[attempt]));
-          }
-        }
-      }
-      throw lastError;
+      const res = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawJson) throw new Error('Empty AI response');
+      const parsed = JSON.parse(rawJson);
+      parsed.overallScore = clamp(parsed.overallScore, 0, 100);
+      parsed.skillsScore = clamp(parsed.skillsScore, 0, 100);
+      parsed.experienceScore = clamp(parsed.experienceScore, 0, 100);
+      parsed.roleAlignmentScore = clamp(parsed.roleAlignmentScore, 0, 100);
+      return parsed;
     }
 
-    // -------------------------------------------------------------------------
-    // DETERMINISTIC LOCAL NLP FALLBACK (TF-IDF Cosine + Skill Taxonomy + Regex)
-    // -------------------------------------------------------------------------
     const KNOWN_TECH_SKILLS = [
       'Python', 'JavaScript', 'TypeScript', 'React', 'Node.js', 'Next.js', 'Tailwind CSS',
       'FastAPI', 'Django', 'Flask', 'PyTorch', 'TensorFlow', 'Scikit-learn', 'NLP', 'LLMs',
@@ -1124,11 +1918,20 @@ Instructions:
       'Statistics', 'Data Visualization', 'Figma', 'HTML', 'CSS', 'MLflow', 'Java', 'C++'
     ];
 
-    function analyzeWithLocalNLP(resume, jdTitle, jdText, prioritySkills, weights) {
-      const resumeLower = resume.text.toLowerCase();
-      const jdLower = (jdTitle + ' ' + jdText).toLowerCase();
+    function extractEducationScore(text, jdText) {
+      const lower = text.toLowerCase();
+      if (/ph\.?d|doctorate/i.test(lower)) return { score: 96, label: 'Ph.D. / Doctorate' };
+      if (/m\.?tech|master|m\.?sc|m\.?s\.|mba/i.test(lower)) return { score: 92, label: "Master's Degree" };
+      if (/b\.?tech|b\.?e\.|b\.?sc|bachelor|computer science|information technology|data science/i.test(lower)) {
+        const csMatch = /computer science|information technology|data science|ai|software/i.test(lower);
+        return { score: csMatch ? 88 : 76, label: csMatch ? 'STEM / CS Degree' : "Bachelor's Degree" };
+      }
+      return { score: 65, label: 'Degree / Diploma' };
+    }
 
-      // Determine target skills
+    function analyzeWithLocalNLP(resume, jdTitle, jdText, prioritySkills, weights) {
+      const t0 = performance.now();
+      const jdLower = (jdTitle + ' ' + jdText).toLowerCase();
       const targetSkills = prioritySkills.length > 0
         ? prioritySkills
         : KNOWN_TECH_SKILLS.filter(s => jdLower.includes(s.toLowerCase()));
@@ -1139,43 +1942,36 @@ Instructions:
       targetSkills.forEach(skill => {
         const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const regex = new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i');
-        if (regex.test(resume.text)) {
-          matchedSkills.push(skill);
-        } else {
-          missingSkills.push(skill);
-        }
+        if (regex.test(resume.text)) matchedSkills.push(skill);
+        else missingSkills.push(skill);
       });
 
       const bonusSkills = KNOWN_TECH_SKILLS.filter(skill => {
-        const inTarget = targetSkills.some(t => t.toLowerCase() === skill.toLowerCase());
-        if (inTarget) return false;
+        if (targetSkills.some(t => t.toLowerCase() === skill.toLowerCase())) return false;
         const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i').test(resume.text);
       }).slice(0, 6);
 
-      // Skills Score
-      const skillsScore = targetSkills.length > 0
-        ? Math.round((matchedSkills.length / targetSkills.length) * 100)
-        : 65;
-
-      // Experience Extraction via Regex
+      const skillsScore = targetSkills.length > 0 ? Math.round((matchedSkills.length / targetSkills.length) * 100) : 65;
       const expMatch = resume.text.match(/(\d+(?:\.\d+)?)\+?\s*(?:years?|yrs?)/i);
       const yrs = expMatch ? parseFloat(expMatch[1]) : 1.0;
       const yearsExperience = `${yrs} yr${yrs === 1 ? '' : 's'}`;
       const experienceScore = clamp(Math.round(50 + Math.min(yrs, 5) * 10), 40, 98);
+      const sim = computeCosineSimilarity(jdText, resume.text);
+      const roleAlignmentScore = clamp(Math.round(sim * 165), 35, 96);
+      const eduInfo = extractEducationScore(resume.text, jdText);
 
-      // Role Alignment via Cosine Similarity of word frequencies
-      const roleAlignmentScore = clamp(Math.round(computeCosineSimilarity(jdText, resume.text) * 165), 35, 96);
-
-      // Weighted Overall Score
       const expCombined = (experienceScore * 0.5) + (roleAlignmentScore * 0.5);
+      const wSkills = (weights.skills ?? 50) / 100;
+      const wExp = (weights.experience ?? 35) / 100;
+      const wEdu = (weights.education ?? 15) / 100;
+
       const overallScore = clamp(
-        Math.round((skillsScore * (weights.skills / 100)) + (expCombined * (weights.exp / 100))),
+        Math.round((skillsScore * wSkills) + (expCombined * wExp) + (eduInfo.score * wEdu)),
         15,
         99
       );
 
-      // Extract impact phrases (sentences with numbers/percentages)
       const lines = resume.text.split(/\n+/).map(l => l.trim()).filter(l => l.length > 25 && /\d+%|\d+k|\d+M|improved|built|architected|developed/i.test(l));
       const keyExperiencePhrases = lines.slice(0, 3).map(l => l.replace(/^[-•*]\s*/, '').slice(0, 90));
 
@@ -1200,13 +1996,16 @@ Instructions:
         skillsScore,
         experienceScore,
         roleAlignmentScore,
+        educationScore: eduInfo.score,
         yearsExperience,
         matchedSkills,
         missingSkills,
         bonusSkills,
         executiveSummary,
         keyExperiencePhrases,
-        interviewQuestions
+        interviewQuestions,
+        tfidfSimilarity: Number(sim.toFixed(4)),
+        latencyMs: Math.max(1, Math.round(performance.now() - t0))
       };
     }
 
@@ -1238,26 +2037,47 @@ Instructions:
     }
 
     // =========================================================================
-    // 5. STEP 3: HUMAN REVIEW DASHBOARD
+    // 9. EXECUTIVE DASHBOARD, KPI COUNT-UP & LEADERBOARD
     // =========================================================================
     function renderDashboard() {
-      document.getElementById('review-role-subtitle').textContent = `Target Role: ${state.jdTitle}`;
+      document.getElementById('review-role-subtitle').textContent = `Target Role: ${state.jdTitle} • ${state.results.length} candidates ranked`;
       document.getElementById('review-engine-pill').textContent = state.lastEngineUsed;
+      const latPill = document.getElementById('review-latency-pill');
+      latPill.textContent = `${state.totalLatencyMs} ms`;
+      latPill.classList.remove('hidden');
+
       updateKPIs();
       renderLeaderboard();
-      renderInspector();
+    }
+
+    function animateValue(el, target, suffix = '') {
+      if (!el) return;
+      if (REDUCED_MOTION_QUERY.matches) {
+        el.textContent = `${target}${suffix}`;
+        return;
+      }
+      const start = parseInt(el.textContent, 10) || 0;
+      const duration = 520;
+      const t0 = performance.now();
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = `${Math.round(start + (target - start) * eased)}${suffix}`;
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
     }
 
     function updateKPIs() {
       const total = state.results.length;
       const topScore = total ? Math.max(...state.results.map(r => r.overallScore)) : 0;
-      const shortlisted = state.results.filter(r => r.decision === 'Shortlisted').length;
-      const avgSkills = total ? Math.round(state.results.reduce((acc, r) => acc + r.skillsScore, 0) / total) : 0;
+      const avgFit = total ? Math.round(state.results.reduce((acc, r) => acc + r.overallScore, 0) / total) : 0;
+      const shortlisted = state.results.filter(r => r.decision === 'Shortlisted' || (r.decision === 'Pending' && r.overallScore >= 75)).length;
 
-      document.getElementById('kpi-total').textContent = total;
-      document.getElementById('kpi-top-score').textContent = `${topScore}%`;
-      document.getElementById('kpi-shortlisted').textContent = shortlisted;
-      document.getElementById('kpi-avg-skills').textContent = `${avgSkills}%`;
+      animateValue(document.getElementById('kpi-total'), total);
+      animateValue(document.getElementById('kpi-top-score'), topScore, '%');
+      animateValue(document.getElementById('kpi-avg-skills'), avgFit, '%');
+      animateValue(document.getElementById('kpi-shortlisted'), shortlisted);
     }
 
     function setFilter(filterVal) {
@@ -1265,83 +2085,148 @@ Instructions:
       document.querySelectorAll('.filter-btn').forEach(btn => {
         const active = btn.dataset.filter === filterVal;
         btn.className = active
-          ? 'filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white transition'
-          : 'filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+          ? 'filter-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600 text-white transition'
+          : 'filter-btn px-2.5 py-1 rounded-md text-xs font-medium transition';
+        btn.style.color = active ? '#ffffff' : 'var(--text-secondary)';
       });
       renderLeaderboard();
     }
 
+    function renderLeaderboardEmpty() {
+      document.getElementById('leaderboard-list').innerHTML = `
+        <div class="px-6 py-16 text-center space-y-4">
+          <div class="w-12 h-12 rounded-2xl pill-blue flex items-center justify-center mx-auto">
+            <i data-lucide="radar" class="w-6 h-6"></i>
+          </div>
+          <div class="max-w-md mx-auto space-y-1.5">
+            <h3 class="text-sm font-bold" style="color: var(--text-primary)">Executive Talent Pipeline Ready</h3>
+            <p class="text-xs leading-relaxed" style="color: var(--text-secondary)">
+              Load the 4 realistic sample candidates and JD in one click or drop your own PDF/DOCX resumes to inspect ranked scores, skill gaps, and AI executive summaries.
+            </p>
+          </div>
+          <button type="button" onclick="loadDemoResumesAndJD()"
+                  class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white shadow-md shadow-blue-600/20 transition cursor-pointer">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            Load Demo Resumes &amp; JD
+          </button>
+        </div>`;
+      lucide.createIcons();
+    }
+
+    function getScoreTone(score) {
+      if (score >= 75) return { stroke: '#10B981', pill: 'pill-emerald', text: 'text-emerald-400' };
+      if (score >= 55) return { stroke: '#F59E0B', pill: 'pill-amber', text: 'text-amber-400' };
+      return { stroke: '#EF4444', pill: 'pill-rose', text: 'text-rose-400' };
+    }
+
+    function getDecisionBadge(decision) {
+      if (decision === 'Shortlisted') return `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold pill-emerald">Shortlisted</span>`;
+      if (decision === 'Hold') return `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold pill-amber">Hold</span>`;
+      if (decision === 'Rejected') return `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold pill-rose">Rejected</span>`;
+      return '';
+    }
+
     function renderLeaderboard() {
       const list = document.getElementById('leaderboard-list');
+      if (!state.results.length) {
+        renderLeaderboardEmpty();
+        return;
+      }
+
       const filtered = state.activeFilter === 'all'
         ? state.results
         : state.results.filter(r => r.decision === state.activeFilter);
 
       if (filtered.length === 0) {
-        list.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">No candidates match this filter.</div>`;
+        list.innerHTML = `<div class="p-10 text-center text-xs" style="color: var(--text-muted)">No candidates match the "${escapeHtml(state.activeFilter)}" filter.</div>`;
         return;
       }
 
-      list.innerHTML = filtered.map((cand, idx) => {
-        const isSelected = cand.id === state.selectedId;
-        const scoreColor = cand.overallScore >= 80 ? 'text-emerald-600 bg-emerald-50 border-emerald-200'
-          : cand.overallScore >= 60 ? 'text-indigo-600 bg-indigo-50 border-indigo-200'
-          : 'text-amber-600 bg-amber-50 border-amber-200';
+      const radius = 22;
+      const circumference = 2 * Math.PI * radius;
 
-        const decisionBadge = getDecisionBadge(cand.decision);
+      list.innerHTML = filtered.map((cand, idx) => {
+        const globalRank = state.results.findIndex(r => r.id === cand.id) + 1;
+        const tone = getScoreTone(cand.overallScore);
+        const offset = (circumference * (1 - cand.overallScore / 100)).toFixed(2);
+        const rankStyle = globalRank === 1 ? 'pill-emerald' : globalRank === 2 ? 'pill-blue' : 'saas-subcard';
 
         return `
-          <div onclick="selectCandidate('${cand.id}')" class="p-4 cursor-pointer transition ${isSelected ? 'bg-indigo-50/60 border-l-4 border-l-indigo-600' : 'hover:bg-slate-50 border-l-4 border-l-transparent'}">
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="text-[11px] font-bold text-slate-400">#${idx + 1}</span>
-                  <h4 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(cand.candidateName)}</h4>
-                  ${decisionBadge}
-                </div>
-                <p class="text-[11px] text-slate-500 mt-0.5 truncate">${escapeHtml(cand.yearsExperience)} exp &bull; ${cand.matchedSkills.length} matched skills</p>
+          <div onclick="openCandidateDrawer('${cand.id}')"
+               class="p-4 sm:p-5 cursor-pointer transition hover:bg-blue-500/[0.04] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+               style="border-color: var(--border-hairline);">
+            <div class="flex items-start gap-3.5 min-w-0 flex-1">
+              <!-- Rank Badge -->
+              <div class="w-8 h-8 rounded-lg ${rankStyle} flex items-center justify-center font-mono text-xs font-bold tabular-nums shrink-0 mt-0.5" style="color: var(--text-primary)">
+                #${globalRank}
               </div>
-              <div class="px-2.5 py-1 rounded-xl border text-xs font-extrabold shrink-0 ${scoreColor}">
-                ${cand.overallScore}%
+
+              <div class="min-w-0 flex-1 space-y-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-sm font-bold truncate" style="color: var(--text-primary)">${escapeHtml(cand.candidateName)}</h3>
+                  ${getDecisionBadge(cand.decision)}
+                </div>
+
+                <p class="text-xs truncate" style="color: var(--text-secondary)">
+                  ${escapeHtml(cand.roleTitle || 'Technical Candidate')}
+                  <span class="mx-1.5 opacity-40">&bull;</span>
+                  <span class="font-mono tabular-nums">${escapeHtml(cand.yearsExperience)} exp</span>
+                </p>
+
+                <!-- Color-coded Matched (Emerald) & Missing (Rose) Skill Pills -->
+                <div class="flex flex-wrap gap-1.5 pt-0.5">
+                  ${cand.matchedSkills.slice(0, 5).map(s => `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold pill-emerald">${escapeHtml(s)}</span>`).join('')}
+                  ${cand.matchedSkills.length > 5 ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-mono saas-subcard" style="color: var(--text-muted)">+${cand.matchedSkills.length - 5}</span>` : ''}
+                  ${cand.missingSkills.slice(0, 3).map(s => `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold pill-rose">-${escapeHtml(s)}</span>`).join('')}
+                </div>
               </div>
             </div>
 
-            <!-- Mini Breakdown Bars -->
-            <div class="grid grid-cols-3 gap-2 mt-3">
-              ${miniBar('Skills', cand.skillsScore, 'bg-emerald-500')}
-              ${miniBar('Experience', cand.experienceScore, 'bg-indigo-500')}
-              ${miniBar('Alignment', cand.roleAlignmentScore, 'bg-violet-500')}
+            <!-- Right Cluster: Radial Progress Ring + View Deep Analysis CTA -->
+            <div class="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+              <div class="relative w-14 h-14 flex items-center justify-center" title="Overall ATS Match: ${cand.overallScore}%">
+                <svg class="w-14 h-14 -rotate-90" viewBox="0 0 54 54">
+                  <circle cx="27" cy="27" r="${radius}" fill="none" stroke="currentColor" stroke-width="4.5" class="opacity-15" style="color: var(--text-secondary)" />
+                  <circle cx="27" cy="27" r="${radius}" fill="none" stroke="${tone.stroke}" stroke-width="4.5" stroke-linecap="round"
+                          stroke-dasharray="${circumference.toFixed(2)}" stroke-dashoffset="${REDUCED_MOTION_QUERY.matches ? offset : circumference.toFixed(2)}"
+                          data-target-offset="${offset}" class="leaderboard-ring radial-ring-arc" />
+                </svg>
+                <span class="absolute text-xs font-mono font-bold tabular-nums" style="color: var(--text-primary)">${cand.overallScore}%</span>
+              </div>
+
+              <button type="button" onclick="event.stopPropagation(); openCandidateDrawer('${cand.id}')"
+                      class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold saas-subcard hover:border-blue-500/50 transition cursor-pointer"
+                      style="color: var(--text-primary)">
+                <span>View Deep Analysis</span>
+                <i data-lucide="panel-right-open" class="w-3.5 h-3.5 text-blue-400"></i>
+              </button>
             </div>
           </div>
         `;
       }).join('');
+
+      lucide.createIcons();
+
+      if (!REDUCED_MOTION_QUERY.matches) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            document.querySelectorAll('.leaderboard-ring').forEach(circle => {
+              circle.style.strokeDashoffset = circle.dataset.targetOffset;
+            });
+          });
+        });
+      }
     }
 
-    function miniBar(label, score, colorClass) {
-      return `
-        <div>
-          <div class="flex justify-between text-[10px] font-medium text-slate-500 mb-0.5">
-            <span>${label}</span>
-            <span class="text-slate-700 font-semibold">${score}%</span>
-          </div>
-          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-            <div class="h-full ${colorClass} rounded-full" style="width: ${score}%"></div>
-          </div>
-        </div>
-      `;
-    }
-
-    function getDecisionBadge(decision) {
-      if (decision === 'Shortlisted') return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700">Shortlisted</span>`;
-      if (decision === 'Hold') return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-700">Hold</span>`;
-      if (decision === 'Rejected') return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700">Rejected</span>`;
-      return '';
-    }
-
-    function selectCandidate(id) {
+    // =========================================================================
+    // 10. CANDIDATE DEEP-DIVE SLIDE-OVER DRAWER
+    // =========================================================================
+    function openCandidateDrawer(id) {
       state.selectedId = id;
-      renderLeaderboard();
-      renderInspector();
+      state.compareTop = false;
+      renderDrawer();
+      const drawer = document.getElementById('candidate-drawer');
+      if (!drawer.open) drawer.showModal();
     }
 
     function setDecision(id, decision) {
@@ -1350,8 +2235,13 @@ Instructions:
       cand.decision = decision;
       updateKPIs();
       renderLeaderboard();
-      renderInspector();
+      renderDrawer();
       showToast(`Marked ${cand.candidateName} as ${decision}.`, decision === 'Shortlisted' ? 'success' : 'info');
+    }
+
+    function toggleCompareWithTop() {
+      state.compareTop = !state.compareTop;
+      renderDrawer();
     }
 
     function updateRecruiterNotes(id, value) {
@@ -1361,124 +2251,310 @@ Instructions:
 
     function toggleHighlights() {
       state.showHighlights = !state.showHighlights;
-      renderInspector();
+      renderDrawer();
     }
 
-    function renderInspector() {
-      const container = document.getElementById('candidate-inspector');
-      const cand = state.results.find(r => r.id === state.selectedId);
+    function buildSummaryBullets(cand) {
+      const raw = (cand.executiveSummary || '').split(/(?<=[.!?])\s+/).filter(Boolean);
+      const b1 = raw[0] || `${cand.candidateName} aligns with ${cand.matchedSkills.length} required skills and ${cand.yearsExperience} of experience.`;
+      const b2 = raw[1] || `Semantic JD similarity measured at ${cand.roleAlignmentScore}% with ${cand.experienceScore}% experience relevance.`;
+      const b3 = cand.missingSkills.length
+        ? `Primary gaps to probe: ${cand.missingSkills.slice(0, 3).join(', ')}.`
+        : 'Covers all required priority skills with strong production evidence.';
+      return [b1, b2, b3];
+    }
 
-      if (!cand) {
-        container.innerHTML = `<div class="py-16 text-center text-sm text-slate-400">Select a candidate from the leaderboard to inspect details.</div>`;
+    function renderDrawer() {
+      const cand = state.results.find(r => r.id === state.selectedId);
+      const container = document.getElementById('candidate-drawer-content');
+      if (!cand) return;
+
+      const rank = state.results.findIndex(r => r.id === cand.id) + 1;
+      const topBenchmark = rank === 1 ? state.results[1] : state.results[0];
+      const tone = getScoreTone(cand.overallScore);
+      const bullets = buildSummaryBullets(cand);
+      const highlightedHTML = buildHighlightedResume(cand.text, cand.matchedSkills, cand.keyExperiencePhrases, state.showHighlights);
+
+      container.innerHTML = `
+        <!-- Sticky Drawer Header -->
+        <div class="sticky top-0 z-20 px-6 py-4 border-b flex items-start justify-between gap-4 saas-nav" style="border-color: var(--border-hairline);">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold tabular-nums pill-blue">Rank #${rank}</span>
+              <h2 id="drawer-candidate-name" class="text-lg font-extrabold tracking-tight truncate" style="color: var(--text-primary)">${escapeHtml(cand.candidateName)}</h2>
+              ${getDecisionBadge(cand.decision)}
+            </div>
+            <p class="text-xs mt-1 truncate" style="color: var(--text-secondary)">
+              ${escapeHtml(cand.roleTitle || 'Technical Candidate')} &bull;
+              <span class="font-mono tabular-nums">${escapeHtml(cand.yearsExperience)} exp</span> &bull;
+              <span class="font-mono">${escapeHtml(cand.fileName)}</span>
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span class="px-3 py-1 rounded-lg text-sm font-mono font-bold tabular-nums ${tone.pill}">${cand.overallScore}%</span>
+            <button type="button" onclick="document.getElementById('candidate-drawer').close()" autofocus
+                    class="p-2 rounded-lg saas-subcard hover:border-blue-500/40 transition cursor-pointer" style="color: var(--text-secondary)" aria-label="Close analysis drawer">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Drawer Body -->
+        <div class="p-6 space-y-6 flex-1">
+
+          <!-- Action Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b no-print" style="border-color: var(--border-hairline);">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="setDecision('${cand.id}', 'Shortlisted')"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${cand.decision === 'Shortlisted' ? 'bg-emerald-600 text-white' : 'pill-emerald hover:brightness-110'}">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i> Shortlist Candidate
+              </button>
+              <button type="button" onclick="setDecision('${cand.id}', 'Hold')"
+                      class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${cand.decision === 'Hold' ? 'bg-amber-500 text-slate-950' : 'pill-amber hover:brightness-110'}">
+                Hold
+              </button>
+              <button type="button" onclick="setDecision('${cand.id}', 'Rejected')"
+                      class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${cand.decision === 'Rejected' ? 'bg-rose-600 text-white' : 'pill-rose hover:brightness-110'}">
+                Reject
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${topBenchmark ? `
+                <button type="button" onclick="toggleCompareWithTop()"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${state.compareTop ? 'bg-blue-600 text-white' : 'saas-subcard hover:border-blue-500/40'}"
+                        style="${state.compareTop ? '' : 'color: var(--text-primary)'}">
+                  <i data-lucide="git-compare" class="w-3.5 h-3.5"></i>
+                  <span>${rank === 1 ? 'Compare with #2' : 'Compare with #1 Candidate'}</span>
+                </button>
+              ` : ''}
+              <button type="button" onclick="exportCandidateJSON('${cand.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold saas-subcard hover:border-blue-500/40 transition cursor-pointer" style="color: var(--text-primary)">
+                <i data-lucide="file-json" class="w-3.5 h-3.5 text-blue-400"></i> JSON
+              </button>
+              <button type="button" onclick="window.print()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold saas-subcard hover:border-blue-500/40 transition cursor-pointer" style="color: var(--text-primary)">
+                <i data-lucide="printer" class="w-3.5 h-3.5 text-emerald-400"></i> Print
+              </button>
+            </div>
+          </div>
+
+          <!-- Optional Compare Panel -->
+          ${state.compareTop && topBenchmark ? renderComparePanel(cand, topBenchmark, rank === 1 ? '#2' : '#1') : ''}
+
+          <!-- AI Executive Summary (3-Bullet Recruiter Takeaway) -->
+          <div class="saas-subcard rounded-xl p-4 space-y-2.5">
+            <div class="flex items-center gap-2 text-xs font-bold" style="color: var(--accent-blue)">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>AI Executive Summary (3-Bullet Takeaway)</span>
+            </div>
+            <ul class="space-y-1.5 text-xs leading-relaxed" style="color: var(--text-primary)">
+              ${bullets.map(b => `
+                <li class="flex items-start gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-blue-400 mt-1.5 shrink-0"></span>
+                  <span>${escapeHtml(b)}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+
+          <!-- Score Breakdown Bars -->
+          <div class="space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Score Breakdown</h3>
+            <div class="saas-subcard rounded-xl p-4 space-y-3">
+              ${drawerMetricBar('Technical Skills', cand.skillsScore, 'bg-emerald-500')}
+              ${drawerMetricBar('Semantic JD Similarity', cand.roleAlignmentScore, 'bg-blue-500', cand.tfidfSimilarity !== undefined ? `TF-IDF: ${cand.tfidfSimilarity}` : '')}
+              ${drawerMetricBar('Experience Relevance', cand.experienceScore, 'bg-indigo-500', cand.yearsExperience)}
+              ${drawerMetricBar('Education', cand.educationScore ?? 78, 'bg-amber-500', cand.educationSummary || '')}
+            </div>
+          </div>
+
+          <!-- Skill Gap Matrix: Required JD Skills vs Extracted Resume Evidence -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Skill Gap Matrix</h3>
+              <span class="text-[11px] font-mono" style="color: var(--accent-blue)">Click matched skills to jump to evidence ↓</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Required JD Skills Coverage -->
+              <div class="saas-subcard rounded-xl p-4 space-y-3">
+                <p class="text-xs font-bold" style="color: var(--text-primary)">Required JD Skills</p>
+                <div class="space-y-2">
+                  <div class="flex flex-wrap gap-1.5">
+                    ${cand.matchedSkills.map(s => `
+                      <button type="button" onclick="scrollToSkillHighlight('${escapeAttr(s)}')"
+                              class="px-2 py-0.5 rounded-md text-[11px] font-semibold pill-emerald cursor-pointer hover:brightness-110 transition">
+                        ✓ ${escapeHtml(s)}
+                      </button>
+                    `).join('')}
+                    ${cand.missingSkills.map(s => `
+                      <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold pill-rose">
+                        ✕ ${escapeHtml(s)}
+                      </span>
+                    `).join('')}
+                  </div>
+                  ${cand.bonusSkills?.length ? `
+                    <div class="pt-2 border-t" style="border-color: var(--border-hairline);">
+                      <p class="text-[10px] font-mono uppercase mb-1.5" style="color: var(--text-muted)">Bonus Capabilities</p>
+                      <div class="flex flex-wrap gap-1">
+                        ${cand.bonusSkills.map(s => `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold pill-blue">${escapeHtml(s)}</span>`).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+
+              <!-- Extracted Resume Evidence -->
+              <div class="saas-subcard rounded-xl p-4 space-y-2.5">
+                <p class="text-xs font-bold" style="color: var(--text-primary)">Extracted Resume Evidence</p>
+                ${(cand.keyExperiencePhrases && cand.keyExperiencePhrases.length) ? `
+                  <ul class="space-y-1.5 text-[11px] leading-relaxed" style="color: var(--text-secondary)">
+                    ${cand.keyExperiencePhrases.map(p => `
+                      <li class="flex items-start gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 shrink-0"></span>
+                        <span>${escapeHtml(p)}</span>
+                      </li>
+                    `).join('')}
+                  </ul>
+                ` : `<p class="text-xs" style="color: var(--text-muted)">Full text highlights available below.</p>`}
+              </div>
+            </div>
+          </div>
+
+          <!-- Highlighted Resume Evidence Viewer -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Resume Evidence Viewer</h3>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold pill-emerald">Skill</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold pill-blue">Impact</span>
+              </div>
+              <button type="button" onclick="toggleHighlights()" class="text-xs font-semibold hover:underline cursor-pointer" style="color: var(--accent-blue)">
+                ${state.showHighlights ? 'Hide Highlights' : 'Show Highlights'}
+              </button>
+            </div>
+            <div id="resume-highlight-viewer" tabindex="0" class="saas-viewer p-4 rounded-xl max-h-[240px] overflow-y-auto text-xs leading-relaxed whitespace-pre-wrap font-mono" style="color: var(--text-primary)">${highlightedHTML}</div>
+          </div>
+
+          <!-- Tailored Interview Questions & Recruiter Notes -->
+          <div class="space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Tailored Interview Questions</h3>
+            <ul class="space-y-2">
+              ${(cand.interviewQuestions || []).map((q, i) => `
+                <li class="flex items-start gap-2.5 text-xs saas-subcard p-3 rounded-xl">
+                  <span class="px-1.5 py-0.5 rounded font-mono font-bold text-[10px] pill-blue shrink-0">Q${i + 1}</span>
+                  <span class="leading-relaxed" style="color: var(--text-primary)">${escapeHtml(q)}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+
+          <div class="space-y-1.5 no-print">
+            <label for="recruiter-notes-input" class="block text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Recruiter Notes</label>
+            <textarea id="recruiter-notes-input" rows="2" oninput="updateRecruiterNotes('${cand.id}', this.value)" placeholder="Add review notes before CSV/JSON export..." class="w-full px-3 py-2 rounded-xl text-xs saas-input">${escapeHtml(cand.notes)}</textarea>
+          </div>
+        </div>
+      `;
+
+      lucide.createIcons();
+      if (!REDUCED_MOTION_QUERY.matches) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            container.querySelectorAll('.drawer-bar-fill').forEach(el => {
+              el.style.width = `${el.dataset.target}%`;
+            });
+          });
+        });
+      } else {
+        container.querySelectorAll('.drawer-bar-fill').forEach(el => {
+          el.style.width = `${el.dataset.target}%`;
+        });
+      }
+    }
+
+    function drawerMetricBar(label, score, barColor, meta = '') {
+      return `
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1">
+            <div class="flex items-center gap-2">
+              <span class="font-medium" style="color: var(--text-primary)">${label}</span>
+              ${meta ? `<span class="text-[10px] font-mono" style="color: var(--text-muted)">(${escapeHtml(meta)})</span>` : ''}
+            </div>
+            <span class="font-mono font-bold tabular-nums" style="color: var(--text-primary)">${score}%</span>
+          </div>
+          <div class="w-full h-2 rounded-full overflow-hidden saas-subcard">
+            <div class="drawer-bar-fill bar-fill-anim h-full ${barColor} rounded-full" data-target="${score}" style="width: 0%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderComparePanel(cand, benchmark, benchRankLabel) {
+      const diff = (a, b) => {
+        const d = a - b;
+        if (d > 0) return `<span class="text-emerald-400 font-mono">+${d}%</span>`;
+        if (d < 0) return `<span class="text-rose-400 font-mono">${d}%</span>`;
+        return `<span class="font-mono" style="color: var(--text-muted)">0%</span>`;
+      };
+      return `
+        <div class="saas-subcard rounded-xl p-4 border-blue-500/30 space-y-3">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold" style="color: var(--text-primary)">
+              Head-to-Head vs ${benchRankLabel}: ${escapeHtml(benchmark.candidateName)}
+            </p>
+            <span class="text-[11px] font-mono tabular-nums" style="color: var(--text-muted)">${cand.overallScore}% vs ${benchmark.overallScore}%</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2 text-center text-[11px]">
+            <div class="p-2 rounded-lg saas-subcard">
+              <p style="color: var(--text-muted)">Overall</p>
+              <p class="font-bold mt-0.5 tabular-nums">${diff(cand.overallScore, benchmark.overallScore)}</p>
+            </div>
+            <div class="p-2 rounded-lg saas-subcard">
+              <p style="color: var(--text-muted)">Skills</p>
+              <p class="font-bold mt-0.5 tabular-nums">${diff(cand.skillsScore, benchmark.skillsScore)}</p>
+            </div>
+            <div class="p-2 rounded-lg saas-subcard">
+              <p style="color: var(--text-muted)">Exp</p>
+              <p class="font-bold mt-0.5 tabular-nums">${diff(cand.experienceScore, benchmark.experienceScore)}</p>
+            </div>
+            <div class="p-2 rounded-lg saas-subcard">
+              <p style="color: var(--text-muted)">Education</p>
+              <p class="font-bold mt-0.5 tabular-nums">${diff(cand.educationScore ?? 78, benchmark.educationScore ?? 78)}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function scrollToSkillHighlight(skill) {
+      if (!state.showHighlights) {
+        state.showHighlights = true;
+        renderDrawer();
+      }
+      const viewer = document.getElementById('resume-highlight-viewer');
+      if (!viewer) return;
+      const targets = Array.from(viewer.querySelectorAll('.hl-skill'));
+      const lower = skill.toLowerCase();
+      const matchEl = targets.find(el => el.dataset.skill === lower || el.textContent.trim().toLowerCase() === lower);
+
+      if (!matchEl) {
+        showToast(`"${skill}" matched semantically in candidate profile.`, 'info');
         return;
       }
 
-      const highlightedResumeHTML = buildHighlightedResume(cand.text, cand.matchedSkills, cand.keyExperiencePhrases, state.showHighlights);
+      viewer.querySelectorAll('.hl-pulse').forEach(el => el.classList.remove('hl-pulse'));
+      const viewerRect = viewer.getBoundingClientRect();
+      const targetRect = matchEl.getBoundingClientRect();
+      const offsetTop = targetRect.top - viewerRect.top + viewer.scrollTop - (viewer.clientHeight / 2) + (targetRect.height / 2);
 
-      container.innerHTML = `
-        <!-- Inspector Header -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
-          <div>
-            <div class="flex items-center gap-2.5">
-              <h3 class="text-xl font-bold text-slate-900">${escapeHtml(cand.candidateName)}</h3>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-600 text-white">${cand.overallScore}% Match</span>
-            </div>
-            <p class="text-xs text-slate-500 mt-1">${escapeHtml(cand.fileName)} &bull; Estimated Experience: <span class="font-semibold text-slate-700">${escapeHtml(cand.yearsExperience)}</span></p>
-          </div>
-
-          <!-- Human-in-the-Loop Decision Buttons -->
-          <div class="flex items-center gap-1.5">
-            <button onclick="setDecision('${cand.id}', 'Shortlisted')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${cand.decision === 'Shortlisted' ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50'}">
-              Shortlist
-            </button>
-            <button onclick="setDecision('${cand.id}', 'Hold')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${cand.decision === 'Hold' ? 'bg-amber-500 text-white border-amber-500 shadow-sm' : 'bg-white text-amber-700 border-amber-200 hover:bg-amber-50'}">
-              Hold
-            </button>
-            <button onclick="setDecision('${cand.id}', 'Rejected')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${cand.decision === 'Rejected' ? 'bg-rose-600 text-white border-rose-600 shadow-sm' : 'bg-white text-rose-700 border-rose-200 hover:bg-rose-50'}">
-              Reject
-            </button>
-          </div>
-        </div>
-
-        <!-- AI Executive Summary -->
-        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
-          <div class="flex items-center gap-2 text-xs font-bold text-slate-800 mb-1.5">
-            <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600"></i>
-            <span>AI Executive Summary for Human Review</span>
-          </div>
-          <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(cand.executiveSummary)}</p>
-        </div>
-
-        <!-- Skills Matrix -->
-        <div class="space-y-3">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Skill Alignment Matrix</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <!-- Matched -->
-            <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
-              <p class="text-[11px] font-bold text-emerald-800 mb-2">Matched Skills (${cand.matchedSkills.length})</p>
-              <div class="flex flex-wrap gap-1.5">
-                ${cand.matchedSkills.length ? cand.matchedSkills.map(s => `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-800">${escapeHtml(s)}</span>`).join('') : '<span class="text-xs text-slate-400">None</span>'}
-              </div>
-            </div>
-            <!-- Missing -->
-            <div class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-100">
-              <p class="text-[11px] font-bold text-amber-800 mb-2">Gaps / Missing (${cand.missingSkills.length})</p>
-              <div class="flex flex-wrap gap-1.5">
-                ${cand.missingSkills.length ? cand.missingSkills.map(s => `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-100 text-amber-800">${escapeHtml(s)}</span>`).join('') : '<span class="text-xs text-emerald-700 font-medium">No major gaps!</span>'}
-              </div>
-            </div>
-            <!-- Bonus -->
-            <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-100">
-              <p class="text-[11px] font-bold text-indigo-800 mb-2">Bonus Skills (${cand.bonusSkills.length})</p>
-              <div class="flex flex-wrap gap-1.5">
-                ${cand.bonusSkills.length ? cand.bonusSkills.map(s => `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-100 text-indigo-800">${escapeHtml(s)}</span>`).join('') : '<span class="text-xs text-slate-400">None detected</span>'}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Interactive Highlighted Resume View -->
-        <div class="space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Highlighted Resume View</h4>
-              <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Green = Skill</span>
-              <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">Blue = Impact</span>
-            </div>
-            <button type="button" onclick="toggleHighlights()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition">
-              ${state.showHighlights ? 'Hide Highlights' : 'Show Highlights'}
-            </button>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 max-h-[260px] overflow-y-auto text-xs text-slate-700 leading-relaxed whitespace-pre-wrap font-mono">${highlightedResumeHTML}</div>
-        </div>
-
-        <!-- Tailored Interview Questions -->
-        <div class="space-y-2">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Suggested Interview Questions</h4>
-          <ul class="space-y-2">
-            ${(cand.interviewQuestions || []).map((q, i) => `
-              <li class="flex items-start gap-2.5 text-xs text-slate-700 bg-white p-3 rounded-xl border border-slate-200">
-                <span class="w-5 h-5 rounded-full bg-indigo-50 text-indigo-700 font-bold flex items-center justify-center shrink-0 text-[10px]">Q${i + 1}</span>
-                <span class="leading-relaxed">${escapeHtml(q)}</span>
-              </li>
-            `).join('')}
-          </ul>
-        </div>
-
-        <!-- Recruiter Notes -->
-        <div class="space-y-1.5">
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">Recruiter Notes</label>
-          <textarea rows="2" oninput="updateRecruiterNotes('${cand.id}', this.value)" placeholder="Add human review notes before exporting..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">${escapeHtml(cand.notes)}</textarea>
-        </div>
-      `;
-      lucide.createIcons();
+      viewer.scrollTo({ top: Math.max(0, offsetTop), behavior: REDUCED_MOTION_QUERY.matches ? 'auto' : 'smooth' });
+      requestAnimationFrame(() => matchEl.classList.add('hl-pulse'));
     }
 
     function buildHighlightedResume(rawText, matchedSkills, keyPhrases, enabled) {
       let html = escapeHtml(rawText);
       if (!enabled) return html;
 
-      // Highlight key experience phrases first
       (keyPhrases || []).forEach(phrase => {
         const clean = phrase.trim();
         if (clean.length < 12) return;
@@ -1488,14 +2564,12 @@ Instructions:
         } catch (e) {}
       });
 
-      // Highlight matched skills
       const sortedSkills = [...(matchedSkills || [])].sort((a, b) => b.length - a.length);
       sortedSkills.forEach(skill => {
         const escapedSkill = escapeHtml(skill).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         try {
-          // Avoid replacing inside HTML tags
-          const regex = new RegExp(`(?![^<]*>)\\b(${escapedSkill})\\b`, 'gi');
-          html = html.replace(regex, `<span class="hl-skill">$1</span>`);
+          const regex = new RegExp(`(?![^<]*>)(^|[^a-zA-Z0-9])(${escapedSkill})(?=[^a-zA-Z0-9]|$)`, 'gi');
+          html = html.replace(regex, (full, prefix, matchedWord) => `${prefix}<span class="hl-skill" data-skill="${escapeHtml(skill.toLowerCase())}">${matchedWord}</span>`);
         } catch (e) {}
       });
 
@@ -1503,17 +2577,53 @@ Instructions:
     }
 
     // =========================================================================
-    // 6. CSV EXPORT
+    // 11. EXPORTS (CSV & CANDIDATE JSON)
     // =========================================================================
+    function exportCandidateJSON(id) {
+      const cand = state.results.find(r => r.id === id);
+      if (!cand) return;
+      const report = {
+        targetRole: state.jdTitle,
+        generatedAt: new Date().toISOString(),
+        candidateName: cand.candidateName,
+        roleTitle: cand.roleTitle,
+        decision: cand.decision,
+        scores: {
+          overall: cand.overallScore,
+          technicalSkills: cand.skillsScore,
+          semanticJDSimilarity: cand.roleAlignmentScore,
+          experienceRelevance: cand.experienceScore,
+          education: cand.educationScore
+        },
+        yearsExperience: cand.yearsExperience,
+        matchedSkills: cand.matchedSkills,
+        missingSkills: cand.missingSkills,
+        bonusSkills: cand.bonusSkills,
+        executiveSummary: cand.executiveSummary,
+        interviewQuestions: cand.interviewQuestions,
+        recruiterNotes: cand.notes
+      };
+      const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${cand.candidateName.replace(/[^a-z0-9]/gi, '_')}_TalentLens_Report.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Exported JSON report for ${cand.candidateName}.`, 'success');
+    }
+
     function exportShortlistCSV() {
       if (!state.results.length) {
-        showToast('No screening results to export.', 'warning');
+        showToast('No screening results to export yet.', 'warning');
         return;
       }
 
       const headers = [
         'Rank', 'Candidate Name', 'Decision', 'Overall Score (%)',
-        'Skills Score (%)', 'Experience Score (%)', 'Role Alignment (%)',
+        'Skills Score (%)', 'Experience Score (%)', 'Education Score (%)', 'Role Alignment (%)',
         'Experience', 'Matched Skills', 'Missing Skills', 'Recruiter Notes'
       ];
 
@@ -1524,6 +2634,7 @@ Instructions:
         r.overallScore,
         r.skillsScore,
         r.experienceScore,
+        r.educationScore ?? 78,
         r.roleAlignmentScore,
         r.yearsExperience,
         r.matchedSkills.join('; '),
