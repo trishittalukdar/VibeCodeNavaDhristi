@@ -939,6 +939,47 @@
 
   <!-- ==================== TWO-COLUMN WORKSPACE ==================== -->
   <main class="relative z-10 flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- 3-STEP JUDGE FLOW BANNER (VIBE CODE 1.0 THEME 04) -->
+    <section id="judge-flow-banner" aria-label="3-Step AI Resume Screening Workflow"
+             class="spotlight-card wiggle-card rounded-2xl p-3.5 sm:p-4 mb-5 stagger-in" data-wiggle-depth="0.45" style="--stagger-delay: 40ms;">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 flex-1">
+          <button type="button" onclick="document.getElementById('jd-title').focus()" id="flow-step-1"
+                  class="flex items-center gap-3 p-2.5 rounded-xl studio-subcard text-left transition hover:border-[var(--accent-primary)] cursor-pointer">
+            <span id="flow-badge-1" class="px-2 py-1 rounded-lg text-[10px] font-mono font-bold shrink-0 pill-primary">Step 01</span>
+            <div class="min-w-0">
+              <p class="text-xs font-bold truncate" style="color: var(--text-primary)">Read Resumes &amp; JD</p>
+              <p id="flow-sub-1" class="text-[11px] truncate" style="color: var(--text-secondary)">Add Job Description &amp; upload PDFs</p>
+            </div>
+          </button>
+
+          <div id="flow-step-2" class="flex items-center gap-3 p-2.5 rounded-xl studio-subcard text-left">
+            <span id="flow-badge-2" class="px-2 py-1 rounded-lg text-[10px] font-mono font-bold shrink-0 studio-subcard" style="color: var(--text-secondary)">Step 02</span>
+            <div class="min-w-0">
+              <p class="text-xs font-bold truncate" style="color: var(--text-primary)">Compare Skills &amp; Exp</p>
+              <p id="flow-sub-2" class="text-[11px] truncate" style="color: var(--text-secondary)">NLP + AI skill &amp; exp match</p>
+            </div>
+          </div>
+
+          <div id="flow-step-3" class="flex items-center gap-3 p-2.5 rounded-xl studio-subcard text-left">
+            <span id="flow-badge-3" class="px-2 py-1 rounded-lg text-[10px] font-mono font-bold shrink-0 studio-subcard" style="color: var(--text-secondary)">Step 03</span>
+            <div class="min-w-0">
+              <p class="text-xs font-bold truncate" style="color: var(--text-primary)">Highlight for Human Review</p>
+              <p id="flow-sub-3" class="text-[11px] truncate" style="color: var(--text-secondary)">Proof snippets &bull; No auto-reject</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="hidden xl:flex items-center gap-2 px-3 py-2 rounded-xl pill-emerald shrink-0">
+          <i data-lucide="user-check" class="w-4 h-4 shrink-0"></i>
+          <div class="leading-tight">
+            <p class="text-[10px] font-mono font-bold uppercase tracking-wider">Human-in-the-Loop</p>
+            <p class="text-[11px] font-medium">Recruiter makes the final call</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <div class="grid grid-cols-1 lg:grid-cols-[38%_minmax(0,1fr)] gap-6 items-start">
 
       <!-- =================================================================== -->
@@ -1179,11 +1220,11 @@
 
           <div class="spotlight-card tilt-card wiggle-card rounded-2xl p-4 sm:p-5" data-wiggle-depth="0.85">
             <div class="flex items-center justify-between">
-              <p class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--text-muted)">Shortlisted</p>
+              <p class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--text-muted)">Human Shortlist</p>
               <i data-lucide="check-circle-2" class="w-4 h-4" style="color: var(--accent-emerald)"></i>
             </div>
             <p id="kpi-shortlisted" class="font-editorial text-4xl sm:text-[42px] leading-none tabular-nums mt-2.5" style="color: var(--accent-emerald)">0</p>
-            <p id="kpi-threshold-sub" class="text-[11px] mt-1.5" style="color: var(--text-secondary)">&ge;75% or approved</p>
+            <p id="kpi-threshold-sub" class="text-[11px] mt-1.5" style="color: var(--text-secondary)">Human approved (0 auto-rejected)</p>
           </div>
         </div>
 
@@ -1243,14 +1284,14 @@
           </div>
         </div>
 
-        <!-- 3. RIGHT STAGE VIEW SWITCHER (LEADERBOARD vs SKILL & ROLE MAP) -->
+        <!-- 3. HUMAN REVIEW & HIGHLIGHTED MATCHES STAGE -->
         <div id="leaderboard-panel" class="spotlight-card wiggle-card rounded-2xl overflow-hidden stagger-in" data-wiggle-depth="0.4" style="--stagger-delay: 200ms;">
-          <!-- Stage Header & View Switcher Tabs -->
+          <!-- Stage Header & Human Review Actions -->
           <div class="p-4 sm:p-5 border-b space-y-3" style="border-color: var(--border-hairline);">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <h2 class="font-editorial text-2xl leading-none" style="color: var(--text-primary)">Talent Intelligence Stage</h2>
+                  <h2 class="font-editorial text-2xl leading-none" style="color: var(--text-primary)">Highlighted Matches</h2>
                   <span id="review-engine-pill" class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-secondary">
                     Ready
                   </span>
@@ -1259,25 +1300,16 @@
                   </span>
                 </div>
                 <p id="review-role-subtitle" class="text-xs mt-1" style="color: var(--text-muted)">
-                  Enter a job listing &amp; upload resumes on the left, or launch the studio demo.
+                  Enter a job listing &amp; upload resumes on the left, then review highlighted skills &amp; proof to decide.
                 </p>
               </div>
 
-              <!-- View Switcher + Blind Mode + Export CSV -->
+              <!-- Human-in-the-Loop Badge + Blind Mode + Export CSV -->
               <div class="flex flex-wrap items-center gap-2">
-                <div class="inline-flex items-center p-1 rounded-lg studio-subcard" role="tablist" aria-label="Stage view">
-                  <button type="button" id="tab-btn-leaderboard" role="tab" aria-selected="true" onclick="switchStageView('leaderboard')"
-                          class="px-2.5 py-1 rounded-md text-xs font-semibold transition cursor-pointer"
-                          style="background: var(--text-primary); color: var(--bg-canvas);">
-                    Leaderboard
-                  </button>
-                  <button type="button" id="tab-btn-graph" role="tab" aria-selected="false" onclick="switchStageView('graph')"
-                          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition cursor-pointer"
-                          style="color: var(--text-secondary);">
-                    <i data-lucide="network" class="w-3.5 h-3.5"></i>
-                    <span>Skill &amp; Role Map</span>
-                  </button>
-                </div>
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-semibold pill-emerald">
+                  <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                  <span>No Auto-Reject</span>
+                </span>
 
                 <button type="button" id="btn-blind-toggle" onclick="setBlindMode(!state.settings.blindMode)"
                         title="Anonymize candidate names & personal info for bias-free review"
@@ -1341,10 +1373,6 @@
             </div>
           </div>
 
-          <!-- VIEW B: INTERACTIVE SKILL & ROLE EXPLORATION GRAPH -->
-          <div id="view-skill-graph" class="hidden p-4 sm:p-5 space-y-5">
-            <!-- Dynamically populated by renderSkillRoleGraph() -->
-          </div>
         </div>
 
       </section>
@@ -1398,7 +1426,7 @@
 
     const state = {
       settings: { ...DEFAULT_SETTINGS },
-      stageView: 'leaderboard', // 'leaderboard' | 'graph'
+      drawerTab: 'evidence',
       jdTitle: '',
       jdText: '',
       prioritySkills: [],
@@ -1985,10 +2013,9 @@ B.Tech in Electronics & Communication`
 
       const thrRange = document.getElementById('setting-threshold-range');
       const thrVal = document.getElementById('setting-threshold-val');
-      const thrSub = document.getElementById('kpi-threshold-sub');
       if (thrRange) thrRange.value = s.shortlistThreshold;
       if (thrVal) thrVal.textContent = `${s.shortlistThreshold}%`;
-      if (thrSub) thrSub.innerHTML = `&ge;${s.shortlistThreshold}% or approved`;
+      if (typeof updateKPIs === 'function') updateKPIs();
 
       const denSel = document.getElementById('setting-density');
       if (denSel) denSel.value = s.density;
@@ -2031,7 +2058,11 @@ B.Tech in Electronics & Communication`
       state.settings.shortlistThreshold = parseInt(val, 10) || 75;
       persistSettings();
       applyAllSettings();
-      if (state.results.length) { updateKPIs(); renderLeaderboard(); if (state.stageView === 'graph') renderSkillRoleGraph(); }
+      if (state.results.length) {
+        updateKPIs();
+        renderLeaderboard();
+        if (document.getElementById('candidate-drawer').open) renderDrawer();
+      }
     }
 
     function setDensity(density) { state.settings.density = density; persistSettings(); applyAllSettings(); }
@@ -2042,7 +2073,6 @@ B.Tech in Electronics & Communication`
       applyAllSettings();
       if (state.results.length) {
         renderLeaderboard();
-        if (state.stageView === 'graph') renderSkillRoleGraph();
         if (document.getElementById('candidate-drawer').open) renderDrawer();
       }
       showToast(state.settings.blindMode ? 'Blind Screening enabled — identities masked.' : 'Blind Screening disabled.', 'info');
@@ -2679,7 +2709,7 @@ Requirements:
           syncWeights('skills');
         }
         updateJDCounter();
-        if (state.stageView === 'graph') renderSkillRoleGraph();
+        if (document.getElementById('candidate-drawer').open) renderDrawer();
         showToast(`AI Auto-Filled JD & skills via ${data.engine || 'Web AI'}!`, 'success');
       } finally {
         btn.disabled = false;
@@ -2694,6 +2724,7 @@ Requirements:
     // 8. EVENT LISTENERS & TOASTS
     // =========================================================================
     function setupEventListeners() {
+      document.getElementById('jd-title').addEventListener('input', updatePipelineBanner);
       document.getElementById('skill-input').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') { e.preventDefault(); addPrioritySkillFromInput(); }
       });
@@ -2744,10 +2775,9 @@ Requirements:
         renderResumeList();
         updateKPIs();
         renderLeaderboardEmpty();
-        if (state.stageView === 'graph') renderSkillRoleGraph();
         document.getElementById('review-engine-pill').textContent = 'Ready';
         document.getElementById('review-latency-pill').classList.add('hidden');
-        document.getElementById('review-role-subtitle').textContent = 'Enter a job listing & upload resumes on the left, or launch the studio demo.';
+        document.getElementById('review-role-subtitle').textContent = 'Enter a job listing & upload resumes on the left, then review highlighted skills & proof to decide.';
         showToast('Workspace cleared.', 'info');
       });
 
@@ -2792,7 +2822,6 @@ Requirements:
       state.prioritySkills = [...sample.skills];
       renderPrioritySkills();
       updateJDCounter();
-      if (state.stageView === 'graph') renderSkillRoleGraph();
       if (!silent) showToast(`Loaded "${sample.title}" Job Description.`, 'info');
     }
 
@@ -2808,6 +2837,7 @@ Requirements:
       const kwCount = KNOWN_TECH_SKILLS.filter(s => new RegExp(`(^|[^a-z0-9])${s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`, 'i').test(txt)).length;
       const el = document.getElementById('jd-metrics-counter');
       if (el) el.textContent = `${chars.toLocaleString()} chars • ${kwCount} keywords`;
+      updatePipelineBanner();
     }
 
     function renderPrioritySkills() {
@@ -2831,7 +2861,6 @@ Requirements:
       if (!state.prioritySkills.some(s => s.toLowerCase() === val.toLowerCase())) {
         state.prioritySkills.push(val);
         renderPrioritySkills();
-        if (state.stageView === 'graph') renderSkillRoleGraph();
       }
       input.value = '';
     }
@@ -2839,7 +2868,6 @@ Requirements:
     function removePrioritySkill(index) {
       state.prioritySkills.splice(index, 1);
       renderPrioritySkills();
-      if (state.stageView === 'graph') renderSkillRoleGraph();
     }
 
     function updateSpringSliderVisual(key, inputEl, val) {
@@ -2902,7 +2930,6 @@ Requirements:
       });
       sortAndRenderLeaderboard();
       updateKPIs();
-      if (state.stageView === 'graph') renderSkillRoleGraph();
       if (document.getElementById('candidate-drawer').open) renderDrawer();
     }
 
@@ -3115,6 +3142,7 @@ Requirements:
       badge.textContent = `${state.resumes.length} file${state.resumes.length === 1 ? '' : 's'}`;
       if (state.resumes.length === 0) {
         list.innerHTML = `<div class="text-center py-5 text-xs" style="color: var(--text-muted)">No resumes queued yet. Drop files above or try the demo.</div>`;
+        updatePipelineBanner();
         return;
       }
       list.innerHTML = state.resumes.map(res => `
@@ -3137,6 +3165,7 @@ Requirements:
         </div>
       `).join('');
       lucide.createIcons();
+      updatePipelineBanner();
     }
 
     // =========================================================================
@@ -3182,6 +3211,7 @@ Requirements:
         board.classList.remove('hidden');
       }
       lucide.createIcons();
+      updatePipelineBanner();
     }
 
     async function startScreening() {
@@ -3488,27 +3518,65 @@ Requirements:
     function clamp(val, min, max) { return Math.max(min, Math.min(max, Number(val) || 0)); }
 
     // =========================================================================
-    // 12. STAGE VIEW SWITCHER, LEADERBOARD & SKILL/ROLE EXPLORATION GRAPH
+    // 12. 3-STEP PIPELINE BANNER, LEADERBOARD & IN-DRAWER SKILL GRAPH
     // =========================================================================
-    function switchStageView(view) {
-      state.stageView = view;
-      const lb = document.getElementById('view-leaderboard');
-      const gr = document.getElementById('view-skill-graph');
-      const btnLb = document.getElementById('tab-btn-leaderboard');
-      const btnGr = document.getElementById('tab-btn-graph');
+    function updatePipelineBanner() {
+      const s1Badge = document.getElementById('flow-badge-1');
+      const s1Sub = document.getElementById('flow-sub-1');
+      const s2Badge = document.getElementById('flow-badge-2');
+      const s2Sub = document.getElementById('flow-sub-2');
+      const s3Badge = document.getElementById('flow-badge-3');
+      const s3Sub = document.getElementById('flow-sub-3');
+      if (!s1Badge || !s2Badge || !s3Badge) return;
 
-      if (view === 'graph') {
-        lb.classList.add('hidden');
-        gr.classList.remove('hidden');
-        btnGr.style.background = 'var(--text-primary)'; btnGr.style.color = 'var(--bg-canvas)'; btnGr.setAttribute('aria-selected', 'true');
-        btnLb.style.background = 'transparent'; btnLb.style.color = 'var(--text-secondary)'; btnLb.setAttribute('aria-selected', 'false');
-        renderSkillRoleGraph();
+      const jdTitleVal = (document.getElementById('jd-title')?.value || '').trim();
+      const jdTextVal = (document.getElementById('jd-text')?.value || '').trim();
+      const hasJD = Boolean(jdTitleVal || jdTextVal);
+      const resumeCount = state.resumes.length;
+      const screenedCount = state.results.length;
+      const reviewedCount = state.results.filter(r => r.decision !== 'Pending').length;
+      const shortlistedCount = state.results.filter(r => r.decision === 'Shortlisted').length;
+
+      if (hasJD && resumeCount > 0) {
+        s1Badge.className = 'px-2 py-1 rounded-lg text-[10px] font-mono font-bold shrink-0 pill-emerald';
+        s1Badge.textContent = 'Ready';
+        s1Sub.textContent = `${resumeCount} resume${resumeCount === 1 ? '' : 's'} & JD loaded`;
+      } else if (hasJD || resumeCount > 0) {
+        s1Badge.className = 'px-2 py-1 rounded-lg text-[10px] font-mono font-bold shrink-0 pill-amber';
+        s1Badge.textContent = 'In Progress';
+        s1Sub.textContent = hasJD ? 'JD ready — upload PDFs' : `${resumeCount} file${resumeCount === 1 ? '' : 's'} — add JD`;
       } else {
-        gr.classList.add('hidden');
-        lb.classList.remove('hidden');
-        btnLb.style.background = 'var(--text-primary)'; btnLb.style.color = 'var(--bg-canvas)'; btnLb.setAttribute('aria-selected', 'true');
-        btnGr.style.background = 'transparent'; btnGr.style.color = 'var(--text-secondary)'; btnGr.setAttribute('aria-selected', 'false');
-        renderLeaderboard();
+        s1Badge.className = 'px-2 py-1 rounded-lg text-[10px] font-mono font-bold shrink-0 pill-primary';
+        s1Badge.textContent = 'Step 01';
+        s1Sub.textContent = 'Add Job Description & upload PDFs';
+      }
+
+      if (state.isScreening) {
+        s2Badge.className = 'px-2 py-1 rounded-lg text-[10px] font-mono font-bold shrink-0 pill-primary';
+        s2Badge.textContent = 'Comparing';
+        s2Sub.textContent = 'Matching skills & experience...';
+      } else if (screenedCount > 0) {
+        s2Badge.className = 'px-2 py-1 rounded-lg text-[10px] font-mono font-bold shrink-0 pill-emerald';
+        s2Badge.textContent = 'Scored';
+        s2Sub.textContent = `${screenedCount} candidate${screenedCount === 1 ? '' : 's'} compared`;
+      } else {
+        s2Badge.className = 'px-2 py-1 rounded-lg text-[10px] font-mono font-bold shrink-0 studio-subcard';
+        s2Badge.textContent = 'Step 02';
+        s2Sub.textContent = 'NLP + AI skill & exp match';
+      }
+
+      if (screenedCount > 0 && reviewedCount === screenedCount) {
+        s3Badge.className = 'px-2 py-1 rounded-lg text-[10px] font-mono font-bold shrink-0 pill-emerald';
+        s3Badge.textContent = 'Reviewed';
+        s3Sub.textContent = `${shortlistedCount} shortlisted • ${reviewedCount}/${screenedCount} decided`;
+      } else if (screenedCount > 0) {
+        s3Badge.className = 'px-2 py-1 rounded-lg text-[10px] font-mono font-bold shrink-0 pill-primary';
+        s3Badge.textContent = 'Review';
+        s3Sub.textContent = `${shortlistedCount} shortlisted • ${screenedCount - reviewedCount} awaiting human call`;
+      } else {
+        s3Badge.className = 'px-2 py-1 rounded-lg text-[10px] font-mono font-bold shrink-0 studio-subcard';
+        s3Badge.textContent = 'Human Call';
+        s3Sub.textContent = 'Proof snippets • No auto-reject';
       }
     }
 
@@ -3539,21 +3607,20 @@ Requirements:
 
     function setSearchQuery(q) {
       state.searchQuery = (q || '').trim().toLowerCase();
-      if (state.stageView === 'graph') renderSkillRoleGraph();
-      else renderLeaderboard();
+      renderLeaderboard();
     }
 
     function setSortBy(sortVal) { state.sortBy = sortVal; sortAndRenderLeaderboard(); }
 
     function renderDashboard() {
-      document.getElementById('review-role-subtitle').textContent = `Target Role: ${state.jdTitle} • ${state.results.length} candidates ranked`;
+      document.getElementById('review-role-subtitle').textContent = `Target Role: ${state.jdTitle} • ${state.results.length} candidates ranked for human review`;
       document.getElementById('review-engine-pill').textContent = state.lastEngineUsed;
       const latPill = document.getElementById('review-latency-pill');
       latPill.textContent = `${state.totalLatencyMs} ms`;
       latPill.classList.remove('hidden');
       updateKPIs();
       renderLeaderboard();
-      if (state.stageView === 'graph') renderSkillRoleGraph();
+      updatePipelineBanner();
     }
 
     function animateValue(el, target, suffix = '') {
@@ -3572,11 +3639,19 @@ Requirements:
       const total = state.results.length, thr = state.settings.shortlistThreshold;
       const topScore = total ? Math.max(...state.results.map(r => r.overallScore)) : 0;
       const avgFit = total ? Math.round(state.results.reduce((acc, r) => acc + r.overallScore, 0) / total) : 0;
-      const shortlisted = state.results.filter(r => r.decision === 'Shortlisted' || (r.decision === 'Pending' && r.overallScore >= thr)).length;
+      const shortlisted = state.results.filter(r => r.decision === 'Shortlisted').length;
+      const highMatchPending = state.results.filter(r => r.decision === 'Pending' && r.overallScore >= thr).length;
       animateValue(document.getElementById('kpi-total'), total);
       animateValue(document.getElementById('kpi-top-score'), topScore, '%');
       animateValue(document.getElementById('kpi-avg-skills'), avgFit, '%');
       animateValue(document.getElementById('kpi-shortlisted'), shortlisted);
+      const thrSub = document.getElementById('kpi-threshold-sub');
+      if (thrSub) {
+        thrSub.innerHTML = total
+          ? `${shortlisted} human approved &bull; ${highMatchPending} &ge;${thr}% to review`
+          : 'Human approved (0 auto-rejected)';
+      }
+      updatePipelineBanner();
     }
 
     function setFilter(filterVal) {
@@ -3618,7 +3693,30 @@ Requirements:
       if (decision === 'Shortlisted') return `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-emerald">Shortlisted</span>`;
       if (decision === 'Hold') return `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-amber">Hold</span>`;
       if (decision === 'Rejected') return `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-rose">Rejected</span>`;
-      return '';
+      return `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-medium studio-subcard" style="color: var(--text-muted)">Awaiting Review</span>`;
+    }
+
+    function extractCandidateProofSnippet(cand) {
+      let raw = (cand.keyExperiencePhrases && cand.keyExperiencePhrases[0]) || '';
+      if (!raw && cand.text) {
+        const lines = cand.text.split(/\n+/).map(l => l.replace(/^[\s•\-–*]+/, '').trim()).filter(l => l.length >= 24);
+        const matchLine = lines.find(l => (cand.matchedSkills || []).some(sk => l.toLowerCase().includes(sk.toLowerCase())));
+        raw = matchLine || lines[1] || lines[0] || '';
+      }
+      const cleaned = redactTextForBlindMode(raw.trim(), cand);
+      return cleaned.length > 145 ? `${cleaned.slice(0, 142)}...` : cleaned;
+    }
+
+    function highlightSnippetInline(snippet, matchedSkills) {
+      let html = escapeHtml(snippet);
+      [...(matchedSkills || [])].sort((a, b) => b.length - a.length).slice(0, 8).forEach(skill => {
+        const esc = escapeHtml(skill).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        try {
+          const rx = new RegExp(`(?![^<]*>)(^|[^a-zA-Z0-9])(${esc})(?=[^a-zA-Z0-9]|$)`, 'gi');
+          html = html.replace(rx, (full, pre, word) => `${pre}<mark class="hl-skill" style="padding: 0 3px; border-radius: 3px;">${word}</mark>`);
+        } catch (e) {}
+      });
+      return html;
     }
 
     function renderLeaderboard() {
@@ -3641,10 +3739,11 @@ Requirements:
         const tone = getScoreTone(cand.overallScore);
         const offset = (circumference * (1 - cand.overallScore / 100)).toFixed(2);
         const rankStyle = globalRank === 1 ? 'pill-primary' : globalRank === 2 ? 'pill-secondary' : 'studio-subcard';
+        const proofSnippet = extractCandidateProofSnippet(cand);
 
         return `
           <div onclick="openCandidateDrawer('${cand.id}')"
-               class="spotlight-card tilt-card wiggle-card stagger-in cand-row-pad rounded-xl p-4 sm:p-5 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+               class="spotlight-card tilt-card wiggle-card stagger-in cand-row-pad rounded-xl p-4 sm:p-5 cursor-pointer flex flex-col xl:flex-row xl:items-center justify-between gap-4"
                data-wiggle-depth="0.65" style="--stagger-delay: ${idx * 65}ms;">
             <div class="flex items-start gap-3.5 min-w-0 flex-1">
               <div class="w-8 h-8 rounded-lg ${rankStyle} flex items-center justify-center font-mono text-xs font-bold tabular-nums shrink-0 mt-0.5">#${globalRank}</div>
@@ -3659,15 +3758,21 @@ Requirements:
                   <span class="font-mono tabular-nums">${escapeHtml(cand.yearsExperience)} exp</span>
                 </p>
                 <div class="flex flex-wrap gap-1.5 pt-0.5">
-                  ${cand.matchedSkills.slice(0, 5).map(s => `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-emerald">${escapeHtml(s)}</span>`).join('')}
+                  ${cand.matchedSkills.slice(0, 5).map(s => `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-emerald">&check; ${escapeHtml(s)}</span>`).join('')}
                   ${cand.matchedSkills.length > 5 ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono studio-subcard" style="color: var(--text-muted)">+${cand.matchedSkills.length - 5}</span>` : ''}
-                  ${state.settings.showGaps ? cand.missingSkills.slice(0, 3).map(s => `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-rose">-${escapeHtml(s)}</span>`).join('') : ''}
+                  ${state.settings.showGaps ? cand.missingSkills.slice(0, 3).map(s => `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-rose">Gap: ${escapeHtml(s)}</span>`).join('') : ''}
                 </div>
+                ${proofSnippet ? `
+                  <p class="text-[11px] leading-relaxed px-2.5 py-1.5 rounded-lg studio-subcard" style="color: var(--text-secondary)">
+                    <span class="font-mono text-[10px] font-bold uppercase tracking-wider mr-1" style="color: var(--accent-secondary)">Proof:</span>
+                    ${highlightSnippetInline(proofSnippet, cand.matchedSkills)}
+                  </p>
+                ` : ''}
               </div>
             </div>
 
-            <div class="flex items-center justify-between sm:justify-end gap-4 shrink-0">
-              <div class="relative w-14 h-14 flex items-center justify-center">
+            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between xl:justify-end gap-3 shrink-0">
+              <div class="relative w-14 h-14 flex items-center justify-center shrink-0">
                 <svg class="w-14 h-14 -rotate-90" viewBox="0 0 54 54">
                   <circle cx="27" cy="27" r="${radius}" fill="none" stroke="currentColor" stroke-width="4" class="opacity-15" style="color: var(--text-secondary)" />
                   <circle cx="27" cy="27" r="${radius}" fill="none" stroke="${tone.stroke}" stroke-width="4" stroke-linecap="round"
@@ -3676,11 +3781,29 @@ Requirements:
                 </svg>
                 <span class="absolute text-xs font-mono font-bold tabular-nums" style="color: var(--text-primary)">${cand.overallScore}%</span>
               </div>
-              <button type="button" onclick="event.stopPropagation(); openCandidateDrawer('${cand.id}')"
-                      class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold studio-subcard hover:border-[var(--accent-primary)] transition cursor-pointer" style="color: var(--text-primary)">
-                <span>View Deep Analysis</span>
-                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5" style="color: var(--accent-primary)"></i>
-              </button>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="event.stopPropagation(); setDecision('${cand.id}', 'Shortlisted')"
+                        class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer ${cand.decision === 'Shortlisted' ? 'bg-emerald-600 text-white' : 'pill-emerald hover:brightness-95'}"
+                        title="Human approve candidate for interview">
+                  Shortlist
+                </button>
+                <button type="button" onclick="event.stopPropagation(); setDecision('${cand.id}', 'Hold')"
+                        class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer ${cand.decision === 'Hold' ? 'bg-amber-500 text-white' : 'pill-amber hover:brightness-95'}"
+                        title="Keep on hold for team discussion">
+                  Hold
+                </button>
+                <button type="button" onclick="event.stopPropagation(); setDecision('${cand.id}', 'Rejected')"
+                        class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer ${cand.decision === 'Rejected' ? 'bg-rose-600 text-white' : 'pill-rose hover:brightness-95'}"
+                        title="Mark not a fit">
+                  Reject
+                </button>
+                <button type="button" onclick="event.stopPropagation(); openCandidateDrawer('${cand.id}')"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold studio-subcard hover:border-[var(--accent-primary)] transition cursor-pointer" style="color: var(--text-primary)">
+                  <span>Inspect</span>
+                  <i data-lucide="arrow-up-right" class="w-3.5 h-3.5" style="color: var(--accent-primary)"></i>
+                </button>
+              </div>
             </div>
           </div>`;
       }).join('');
@@ -3695,13 +3818,9 @@ Requirements:
     }
 
     // -------------------------------------------------------------------------
-    // INTERACTIVE SKILL & ROLE EXPLORATION GRAPH ("Skill & Role Map")
+    // INTERACTIVE SKILL & ROLE EXPLORATION GRAPH (IN-DRAWER XAI TAB)
     // -------------------------------------------------------------------------
-    function renderSkillRoleGraph() {
-      const container = document.getElementById('view-skill-graph');
-      if (!container) return;
-
-      const cand = state.results.find(r => r.id === state.selectedId) || state.results[0] || null;
+    function renderSkillRoleGraphMarkup(cand) {
       const roleTitle = document.getElementById('jd-title').value.trim() || state.jdTitle || 'Target Role Blueprint';
       const dynInfo = generateSearchSuggestionsJS(roleTitle);
       const roleVariants = (dynInfo.suggestions[0]?.relatedVariants || ['Senior Specialist', 'Lead Architect']).slice(0, 2);
@@ -3714,7 +3833,6 @@ Requirements:
       const query = state.searchQuery;
       const matchesSearch = (lbl) => !query || lbl.toLowerCase().includes(query);
 
-      // Build interactive SVG coordinates (780 x 360)
       const cx = 140, cy = 180;
       const tracks = [
         { id: 'track-0', label: roleTitle, readiness: cand ? cand.overallScore : 100, x: 400, y: 80 },
@@ -3738,136 +3856,101 @@ Requirements:
       const coreFit = cand ? cand.skillsScore : 100;
       const transferFit = cand ? Math.min(98, 45 + bonus.length * 11) : 72;
       const gapClosure = cand ? Math.min(100, Math.round((gaps.length / Math.max(1, matched.length + gaps.length)) * 100)) : 0;
-
       const selectedNodeObj = state.selectedGraphNode;
 
-      container.innerHTML = `
-        <!-- Graph Controls -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Explore Profile:</span>
-            ${state.results.length ? `
-              <select onchange="state.selectedId=this.value; state.selectedGraphNode=null; renderSkillRoleGraph();" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold studio-input cursor-pointer">
-                ${state.results.map((r, i) => `<option value="${r.id}" ${r.id === cand?.id ? 'selected' : ''}>#${i + 1} ${escapeHtml(getDisplayName(r, i))} (${r.overallScore}%)</option>`).join('')}
-              </select>
-            ` : `<span class="text-xs font-semibold pill-primary px-2.5 py-1 rounded-lg">${escapeHtml(roleTitle)} (Blueprint)</span>`}
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono">
-            <span class="px-2 py-0.5 rounded pill-emerald">● Matched (${matched.length})</span>
-            <span class="px-2 py-0.5 rounded pill-secondary">● Adjacent (${bonus.length})</span>
-            <span class="px-2 py-0.5 rounded pill-rose">● Gap (${gaps.length})</span>
-          </div>
-        </div>
-
-        <!-- Interactive SVG Node-and-Connector Exploration Graph -->
-        <div class="studio-subcard rounded-2xl p-3 overflow-x-auto">
-          <svg viewBox="0 0 780 360" class="w-full min-w-[620px] h-auto select-none" role="img" aria-label="Skill and Role Exploration Graph">
-            <!-- Connectors: Core -> Role Tracks -->
-            ${tracks.map(t => {
-              const dim = query && !matchesSearch(t.label) && !matchesSearch(coreName) ? 0.22 : 0.65;
-              return `<path d="M ${cx + 52} ${cy} C ${cx + 140} ${cy}, ${t.x - 140} ${t.y}, ${t.x - 68} ${t.y}" fill="none" stroke="var(--border-strong)" stroke-width="2" opacity="${dim}" />`;
-            }).join('')}
-
-            <!-- Connectors: Role Tracks -> Skill Nodes -->
-            ${skillNodes.map(n => {
-              const dim = query && !matchesSearch(n.name) ? 0.15 : 0.6;
-              const dash = n.kind === 'gap' ? 'stroke-dasharray="5 4"' : '';
-              return `<path d="M ${n.parentTrack.x + 68} ${n.parentTrack.y} C ${n.parentTrack.x + 140} ${n.parentTrack.y}, ${n.x - 120} ${n.y}, ${n.x - 62} ${n.y}" fill="none" stroke="${n.color}" stroke-width="1.6" ${dash} opacity="${dim}" />`;
-            }).join('')}
-
-            <!-- Central Core Profile Node -->
-            <g class="graph-node" onclick="selectGraphNode('core', '${escapeAttr(coreName)}', 'Core Profile (${cand ? cand.overallScore + '% Match' : 'JD Benchmark'})')">
-              <rect x="${cx - 64}" y="${cy - 30}" width="128" height="60" rx="14" fill="var(--bg-card-solid)" stroke="var(--accent-primary)" stroke-width="2.2" />
-              <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)">${escapeHtml(coreName.slice(0, 18))}</text>
-              <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono" fill="var(--accent-primary)">${cand ? `${cand.overallScore}% Fit` : 'Target Profile'}</text>
-            </g>
-
-            <!-- Target Role Track Nodes -->
-            ${tracks.map(t => {
-              const op = query && !matchesSearch(t.label) ? 0.35 : 1;
-              return `
-                <g class="graph-node" opacity="${op}" onclick="selectGraphNode('track', '${escapeAttr(t.label)}', 'Estimated Role Readiness: ${t.readiness}%')">
-                  <rect x="${t.x - 74}" y="${t.y - 22}" width="148" height="44" rx="10" fill="var(--bg-card-solid)" stroke="var(--accent-secondary)" stroke-width="1.6" />
-                  <text x="${t.x}" y="${t.y - 2}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text-primary)">${escapeHtml(t.label.slice(0, 22))}</text>
-                  <text x="${t.x}" y="${t.y + 13}" text-anchor="middle" font-size="9" font-family="JetBrains Mono" fill="var(--accent-secondary)">Readiness ${t.readiness}%</text>
-                </g>`;
-            }).join('')}
-
-            <!-- Skill Nodes -->
-            ${skillNodes.map(n => {
-              const op = query && !matchesSearch(n.name) ? 0.25 : 1;
-              return `
-                <g class="graph-node" opacity="${op}" onclick="selectGraphNode('${n.kind}', '${escapeAttr(n.name)}', '${n.tag}')">
-                  <rect x="${n.x - 62}" y="${n.y - 13}" width="124" height="26" rx="8" fill="var(--bg-card-solid)" stroke="${n.color}" stroke-width="1.6" />
-                  <circle cx="${n.x - 48}" cy="${n.y}" r="4" fill="${n.color}" />
-                  <text x="${n.x - 38}" y="${n.y + 3.5}" font-size="10" font-family="JetBrains Mono" font-weight="600" fill="var(--text-primary)">${escapeHtml(n.name.slice(0, 15))}</text>
-                </g>`;
-            }).join('')}
-          </svg>
-
-          ${selectedNodeObj ? `
-            <div class="mt-2 p-2.5 rounded-xl studio-subcard flex items-center justify-between gap-2 text-xs">
-              <div>
-                <span class="font-bold" style="color: var(--text-primary)">${escapeHtml(selectedNodeObj.label)}</span>
-                <span class="mx-1.5 opacity-40">&bull;</span>
-                <span class="font-mono" style="color: var(--text-secondary)">${escapeHtml(selectedNodeObj.detail)}</span>
-              </div>
-              <button type="button" onclick="state.selectedGraphNode=null; renderSkillRoleGraph();" class="text-[11px] font-mono hover:underline cursor-pointer" style="color: var(--text-muted)">Clear</button>
-            </div>
-          ` : `<p class="text-[11px] font-mono text-center mt-1.5" style="color: var(--text-muted)">Click any role or skill node to inspect readiness &amp; gap details</p>`}
-        </div>
-
-        <!-- Paired Skill Analysis Bars + Skill Gap Circular Rings + Role Progression Tracker -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-          <!-- Skill Analysis Bars -->
-          <div class="md:col-span-6 studio-subcard rounded-2xl p-4 space-y-3">
-            <h4 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Skill Analysis Breakdown</h4>
-            ${graphMetricBar('Core Must-Have Coverage', coreFit, 'var(--accent-emerald)')}
-            ${graphMetricBar('Transferable / Adjacent Overlap', transferFit, 'var(--accent-secondary)')}
-            ${graphMetricBar('Semantic Role Alignment', cand ? cand.roleAlignmentScore : 82, 'var(--accent-primary)')}
-          </div>
-
-          <!-- Skill Gap Circular Progress Rings -->
-          <div class="md:col-span-6 studio-subcard rounded-2xl p-4 flex flex-col justify-between gap-3">
-            <h4 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Skill Gap &amp; Readiness Rings</h4>
-            <div class="grid grid-cols-3 gap-2 text-center">
-              ${miniRing('Core Fit', coreFit, '#059669')}
-              ${miniRing('Transferable', transferFit, '#1D4ED8')}
-              ${miniRing('Gap Closure', gapClosure, '#DC2626')}
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Skill &amp; Role Exploration Graph</h3>
+            <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+              <span class="px-2 py-0.5 rounded pill-emerald">&bull; Matched (${matched.length})</span>
+              <span class="px-2 py-0.5 rounded pill-secondary">&bull; Adjacent (${bonus.length})</span>
+              <span class="px-2 py-0.5 rounded pill-rose">&bull; Gap (${gaps.length})</span>
             </div>
           </div>
 
-          <!-- Role Readiness / Progression Tracker -->
-          <div class="md:col-span-12 studio-subcard rounded-2xl p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h4 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Role Readiness &amp; Progression Tracker</h4>
-              <span class="text-[11px] font-mono pill-primary px-2 py-0.5 rounded">
-                ${gaps.length ? `Bridge ${gaps.slice(0, 2).join(' + ')} → ~${Math.min(6, gaps.length * 2)} wks ramp` : 'Immediate Day-1 Readiness'}
-              </span>
+          <div class="studio-subcard rounded-2xl p-3 overflow-x-auto">
+            <svg viewBox="0 0 780 360" class="w-full min-w-[580px] h-auto select-none" role="img" aria-label="Skill and Role Exploration Graph">
+              ${tracks.map(t => {
+                const dim = query && !matchesSearch(t.label) && !matchesSearch(coreName) ? 0.22 : 0.65;
+                return `<path d="M ${cx + 52} ${cy} C ${cx + 140} ${cy}, ${t.x - 140} ${t.y}, ${t.x - 68} ${t.y}" fill="none" stroke="var(--border-strong)" stroke-width="2" opacity="${dim}" />`;
+              }).join('')}
+              ${skillNodes.map(n => {
+                const dim = query && !matchesSearch(n.name) ? 0.15 : 0.6;
+                const dash = n.kind === 'gap' ? 'stroke-dasharray="5 4"' : '';
+                return `<path d="M ${n.parentTrack.x + 68} ${n.parentTrack.y} C ${n.parentTrack.x + 140} ${n.parentTrack.y}, ${n.x - 120} ${n.y}, ${n.x - 62} ${n.y}" fill="none" stroke="${n.color}" stroke-width="1.6" ${dash} opacity="${dim}" />`;
+              }).join('')}
+              <g class="graph-node" onclick="selectGraphNode('core', '${escapeAttr(coreName)}', 'Core Profile (${cand ? cand.overallScore + '% Match' : 'JD Benchmark'})')">
+                <rect x="${cx - 64}" y="${cy - 30}" width="128" height="60" rx="14" fill="var(--bg-card-solid)" stroke="var(--accent-primary)" stroke-width="2.2" />
+                <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)">${escapeHtml(coreName.slice(0, 18))}</text>
+                <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono" fill="var(--accent-primary)">${cand ? `${cand.overallScore}% Fit` : 'Target Profile'}</text>
+              </g>
+              ${tracks.map(t => {
+                const op = query && !matchesSearch(t.label) ? 0.35 : 1;
+                return `
+                  <g class="graph-node" opacity="${op}" onclick="selectGraphNode('track', '${escapeAttr(t.label)}', 'Estimated Role Readiness: ${t.readiness}%')">
+                    <rect x="${t.x - 74}" y="${t.y - 22}" width="148" height="44" rx="10" fill="var(--bg-card-solid)" stroke="var(--accent-secondary)" stroke-width="1.6" />
+                    <text x="${t.x}" y="${t.y - 2}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text-primary)">${escapeHtml(t.label.slice(0, 22))}</text>
+                    <text x="${t.x}" y="${t.y + 13}" text-anchor="middle" font-size="9" font-family="JetBrains Mono" fill="var(--accent-secondary)">Readiness ${t.readiness}%</text>
+                  </g>`;
+              }).join('')}
+              ${skillNodes.map(n => {
+                const op = query && !matchesSearch(n.name) ? 0.25 : 1;
+                return `
+                  <g class="graph-node" opacity="${op}" onclick="selectGraphNode('${n.kind}', '${escapeAttr(n.name)}', '${n.tag}')">
+                    <rect x="${n.x - 62}" y="${n.y - 13}" width="124" height="26" rx="8" fill="var(--bg-card-solid)" stroke="${n.color}" stroke-width="1.6" />
+                    <circle cx="${n.x - 48}" cy="${n.y}" r="4" fill="${n.color}" />
+                    <text x="${n.x - 38}" y="${n.y + 3.5}" font-size="10" font-family="JetBrains Mono" font-weight="600" fill="var(--text-primary)">${escapeHtml(n.name.slice(0, 15))}</text>
+                  </g>`;
+              }).join('')}
+            </svg>
+            ${selectedNodeObj ? `
+              <div class="mt-2 p-2.5 rounded-xl studio-subcard flex items-center justify-between gap-2 text-xs">
+                <div>
+                  <span class="font-bold" style="color: var(--text-primary)">${escapeHtml(selectedNodeObj.label)}</span>
+                  <span class="mx-1.5 opacity-40">&bull;</span>
+                  <span class="font-mono" style="color: var(--text-secondary)">${escapeHtml(selectedNodeObj.detail)}</span>
+                </div>
+                <button type="button" onclick="state.selectedGraphNode=null; renderDrawer();" class="text-[11px] font-mono hover:underline cursor-pointer" style="color: var(--text-muted)">Clear</button>
+              </div>
+            ` : `<p class="text-[11px] font-mono text-center mt-1.5" style="color: var(--text-muted)">Click any role or skill node to inspect readiness &amp; gap details</p>`}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+            <div class="md:col-span-6 studio-subcard rounded-xl p-4 space-y-3">
+              <h4 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Skill Analysis Breakdown</h4>
+              ${graphMetricBar('Core Must-Have Coverage', coreFit, 'var(--accent-emerald)')}
+              ${graphMetricBar('Transferable Overlap', transferFit, 'var(--accent-secondary)')}
+              ${graphMetricBar('Semantic Role Alignment', cand ? cand.roleAlignmentScore : 82, 'var(--accent-primary)')}
             </div>
-            <div class="grid grid-cols-3 gap-3 text-xs">
-              <div class="p-3 rounded-xl pill-emerald">
-                <p class="font-mono text-[10px] uppercase">01. Immediate Fit</p>
-                <p class="font-bold mt-0.5 tabular-nums">${coreFit}% Core Ready</p>
+            <div class="md:col-span-6 studio-subcard rounded-xl p-4 flex flex-col justify-between gap-3">
+              <h4 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Skill Gap &amp; Readiness Rings</h4>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                ${miniRing('Core Fit', coreFit, '#059669')}
+                ${miniRing('Transferable', transferFit, '#1D4ED8')}
+                ${miniRing('Gap Ratio', gapClosure, '#DC2626')}
               </div>
-              <div class="p-3 rounded-xl pill-secondary">
-                <p class="font-mono text-[10px] uppercase">02. 30-Day Ramp</p>
-                <p class="font-bold mt-0.5 tabular-nums">${Math.min(98, coreFit + 18)}% Projected</p>
+            </div>
+            <div class="md:col-span-12 studio-subcard rounded-xl p-4 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Role Readiness &amp; Ramp</h4>
+                <span class="text-[11px] font-mono pill-primary px-2 py-0.5 rounded">
+                  ${gaps.length ? `Bridge ${gaps.slice(0, 2).join(' + ')} → ~${Math.min(6, gaps.length * 2)} wks ramp` : 'Immediate Day-1 Readiness'}
+                </span>
               </div>
-              <div class="p-3 rounded-xl pill-primary">
-                <p class="font-mono text-[10px] uppercase">03. Target Track</p>
-                <p class="font-bold mt-0.5 truncate">${escapeHtml(roleVariants[0] || roleTitle)}</p>
+              <div class="grid grid-cols-3 gap-2.5 text-xs">
+                <div class="p-2.5 rounded-xl pill-emerald"><p class="font-mono text-[10px] uppercase">01. Immediate</p><p class="font-bold mt-0.5 tabular-nums">${coreFit}% Ready</p></div>
+                <div class="p-2.5 rounded-xl pill-secondary"><p class="font-mono text-[10px] uppercase">02. 30-Day</p><p class="font-bold mt-0.5 tabular-nums">${Math.min(98, coreFit + 18)}% Proj.</p></div>
+                <div class="p-2.5 rounded-xl pill-primary"><p class="font-mono text-[10px] uppercase">03. Track</p><p class="font-bold mt-0.5 truncate">${escapeHtml(roleVariants[0] || roleTitle)}</p></div>
               </div>
             </div>
           </div>
-        </div>
-      `;
+        </div>`;
     }
 
     function selectGraphNode(kind, label, detail) {
       state.selectedGraphNode = { kind, label, detail };
-      renderSkillRoleGraph();
+      renderDrawer();
     }
 
     function graphMetricBar(label, val, color) {
@@ -3904,9 +3987,16 @@ Requirements:
     function openCandidateDrawer(id) {
       state.selectedId = id;
       state.compareTop = false;
+      state.drawerTab = 'evidence';
+      state.selectedGraphNode = null;
       renderDrawer();
       const drawer = document.getElementById('candidate-drawer');
       if (!drawer.open) drawer.showModal();
+    }
+
+    function switchDrawerTab(tab) {
+      state.drawerTab = tab;
+      renderDrawer();
     }
 
     function setDecision(id, decision) {
@@ -4050,137 +4140,153 @@ Requirements:
 
           ${state.compareTop && topBenchmark ? renderComparePanel(cand, topBenchmark, rank === 1 ? '#2' : '#1') : ''}
 
-          <!-- EXPLAINABLE AI (XAI) & DECISION TELEMETRY PANEL -->
-          <div class="space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Explainable AI (XAI) &amp; Decision Telemetry</h3>
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-secondary">Confidence: ${xai.confidenceScore}%</span>
-                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold ${riskPill}">${escapeHtml(xai.riskLevel)}</span>
-              </div>
-            </div>
+          <!-- DRAWER VIEW TABS: HIGHLIGHTED EVIDENCE (PRIMARY) vs XAI TELEMETRY & SKILL GRAPH -->
+          <div class="flex items-center gap-1 p-1 rounded-xl studio-subcard w-full sm:w-fit no-print" role="tablist" aria-label="Candidate analysis tabs">
+            <button type="button" onclick="switchDrawerTab('evidence')" role="tab" aria-selected="${state.drawerTab === 'evidence'}"
+                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer"
+                    style="${state.drawerTab === 'evidence' ? 'background: var(--text-primary); color: var(--bg-canvas);' : 'color: var(--text-secondary);'}">
+              <i data-lucide="file-search" class="w-3.5 h-3.5"></i>
+              <span>Highlighted Evidence &amp; Questions</span>
+            </button>
+            <button type="button" onclick="switchDrawerTab('xai')" role="tab" aria-selected="${state.drawerTab === 'xai'}"
+                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer"
+                    style="${state.drawerTab === 'xai' ? 'background: var(--text-primary); color: var(--bg-canvas);' : 'color: var(--text-secondary);'}">
+              <i data-lucide="network" class="w-3.5 h-3.5"></i>
+              <span>XAI Telemetry &amp; Skill Graph</span>
+            </button>
+          </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-              <!-- Multi-Axis Capability Radar Chart -->
-              <div class="sm:col-span-5 studio-subcard rounded-xl p-3 flex flex-col items-center justify-center">
-                <p class="text-[10px] font-mono uppercase tracking-wider mb-1" style="color: var(--text-muted)">5-Axis Capability Radar</p>
-                ${renderRadarSVG(xai.radarDimensions)}
-              </div>
-
-              <!-- Feature Importance / Score Drivers + Reliability Bars -->
-              <div class="sm:col-span-7 studio-subcard rounded-xl p-3.5 space-y-3">
-                <p class="text-[10px] font-mono uppercase tracking-wider" style="color: var(--text-muted)">Feature Importance (Score Drivers)</p>
-                <div class="space-y-2">
-                  ${(xai.scoreDrivers || []).map(d => {
-                    const pos = d.impact >= 0;
-                    const barW = Math.min(100, Math.max(12, Math.abs(d.impact) * 4));
-                    return `
-                      <div class="space-y-0.5" title="${escapeHtml(d.signal)}">
-                        <div class="flex items-center justify-between text-[11px]">
-                          <span class="truncate pr-2" style="color: var(--text-primary)">${escapeHtml(d.label)}</span>
-                          <span class="font-mono font-bold tabular-nums shrink-0 ${pos ? 'text-emerald-600' : 'text-rose-600'}">${pos ? '+' : ''}${d.impact} pts</span>
-                        </div>
-                        <div class="w-full h-1.5 rounded-full overflow-hidden studio-subcard">
-                          <div class="h-full rounded-full" style="width: ${barW}%; background: ${pos ? '#059669' : '#DC2626'};"></div>
-                        </div>
-                      </div>`;
-                  }).join('')}
+          ${state.drawerTab === 'xai' ? `
+            <!-- TAB 2: EXPLAINABLE AI (XAI) TELEMETRY + SKILL & ROLE GRAPH -->
+            <div class="space-y-6">
+              <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Explainable AI (XAI) &amp; Decision Telemetry</h3>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-secondary">Confidence: ${xai.confidenceScore}%</span>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold ${riskPill}">${escapeHtml(xai.riskLevel)}</span>
+                  </div>
                 </div>
 
-                <div class="pt-2 border-t space-y-1.5" style="border-color: var(--border-hairline);">
-                  <p class="text-[10px] font-mono uppercase tracking-wider" style="color: var(--text-muted)">Model &amp; Parser Reliability</p>
-                  <div class="grid grid-cols-3 gap-2 text-[10px] font-mono">
-                    <div><span style="color: var(--text-muted)">Extraction</span><p class="font-bold tabular-nums" style="color: var(--text-primary)">${rel.extractionIntegrity}%</p></div>
-                    <div><span style="color: var(--text-muted)">Signals</span><p class="font-bold tabular-nums" style="color: var(--text-primary)">${rel.signalCoverage}%</p></div>
-                    <div><span style="color: var(--text-muted)">Consistency</span><p class="font-bold tabular-nums" style="color: var(--text-primary)">${rel.scoringConsistency}%</p></div>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                  <div class="sm:col-span-5 studio-subcard rounded-xl p-3 flex flex-col items-center justify-center">
+                    <p class="text-[10px] font-mono uppercase tracking-wider mb-1" style="color: var(--text-muted)">5-Axis Capability Radar</p>
+                    ${renderRadarSVG(xai.radarDimensions)}
+                  </div>
+
+                  <div class="sm:col-span-7 studio-subcard rounded-xl p-3.5 space-y-3">
+                    <p class="text-[10px] font-mono uppercase tracking-wider" style="color: var(--text-muted)">Feature Importance (Score Drivers)</p>
+                    <div class="space-y-2">
+                      ${(xai.scoreDrivers || []).map(d => {
+                        const pos = d.impact >= 0;
+                        const barW = Math.min(100, Math.max(12, Math.abs(d.impact) * 4));
+                        return `
+                          <div class="space-y-0.5" title="${escapeHtml(d.signal)}">
+                            <div class="flex items-center justify-between text-[11px]">
+                              <span class="truncate pr-2" style="color: var(--text-primary)">${escapeHtml(d.label)}</span>
+                              <span class="font-mono font-bold tabular-nums shrink-0 ${pos ? 'text-emerald-600' : 'text-rose-600'}">${pos ? '+' : ''}${d.impact} pts</span>
+                            </div>
+                            <div class="w-full h-1.5 rounded-full overflow-hidden studio-subcard">
+                              <div class="h-full rounded-full" style="width: ${barW}%; background: ${pos ? '#059669' : '#DC2626'};"></div>
+                            </div>
+                          </div>`;
+                      }).join('')}
+                    </div>
+
+                    <div class="pt-2 border-t space-y-1.5" style="border-color: var(--border-hairline);">
+                      <p class="text-[10px] font-mono uppercase tracking-wider" style="color: var(--text-muted)">Model &amp; Parser Reliability</p>
+                      <div class="grid grid-cols-3 gap-2 text-[10px] font-mono">
+                        <div><span style="color: var(--text-muted)">Extraction</span><p class="font-bold tabular-nums" style="color: var(--text-primary)">${rel.extractionIntegrity}%</p></div>
+                        <div><span style="color: var(--text-muted)">Signals</span><p class="font-bold tabular-nums" style="color: var(--text-primary)">${rel.signalCoverage}%</p></div>
+                        <div><span style="color: var(--text-muted)">Consistency</span><p class="font-bold tabular-nums" style="color: var(--text-primary)">${rel.scoringConsistency}%</p></div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
 
-          <!-- AI Executive Summary (3-Bullet Takeaway) -->
-          <div class="studio-subcard rounded-xl p-4 space-y-2.5">
-            <div class="flex items-center gap-2 text-xs font-bold" style="color: var(--accent-primary)">
-              <i data-lucide="sparkles" class="w-4 h-4"></i>
-              <span>AI Executive Summary (3-Bullet Takeaway)</span>
+              ${renderSkillRoleGraphMarkup(cand)}
             </div>
-            <ul class="space-y-1.5 text-xs leading-relaxed" style="color: var(--text-primary)">
-              ${bullets.map(b => `<li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style="background: var(--accent-primary)"></span><span>${escapeHtml(b)}</span></li>`).join('')}
-            </ul>
-          </div>
-
-          <!-- Score Breakdown Bars -->
-          <div class="space-y-3">
-            <h3 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Weighted Score Breakdown</h3>
-            <div class="studio-subcard rounded-xl p-4 space-y-3">
-              ${drawerMetricBar('Technical Skills', cand.skillsScore, 'var(--accent-emerald)')}
-              ${drawerMetricBar('Semantic JD Similarity', cand.roleAlignmentScore, 'var(--accent-secondary)', cand.tfidfSimilarity !== undefined ? `TF-IDF: ${cand.tfidfSimilarity}` : '')}
-              ${drawerMetricBar('Experience Relevance', cand.experienceScore, 'var(--accent-primary)', cand.yearsExperience)}
-              ${drawerMetricBar('Education', cand.educationScore ?? 78, '#D97706', cand.educationSummary || '')}
-            </div>
-          </div>
-
-          <!-- Skill Gap Matrix -->
-          <div class="space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Skill Gap Matrix</h3>
-              <span class="text-[11px] font-mono" style="color: var(--accent-secondary)">Click matched skills to jump to evidence ↓</span>
+          ` : `
+            <!-- TAB 1: CORE HIGHLIGHTED EVIDENCE, SCORE BREAKDOWN & INTERVIEW QUESTIONS -->
+            <div class="studio-subcard rounded-xl p-4 space-y-2.5">
+              <div class="flex items-center gap-2 text-xs font-bold" style="color: var(--accent-primary)">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span>AI Executive Summary (3-Bullet Takeaway)</span>
+              </div>
+              <ul class="space-y-1.5 text-xs leading-relaxed" style="color: var(--text-primary)">
+                ${bullets.map(b => `<li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style="background: var(--accent-primary)"></span><span>${escapeHtml(b)}</span></li>`).join('')}
+              </ul>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-3">
+              <h3 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Weighted Score Breakdown</h3>
               <div class="studio-subcard rounded-xl p-4 space-y-3">
-                <p class="text-xs font-bold" style="color: var(--text-primary)">Required JD Skills</p>
-                <div class="space-y-2">
-                  <div class="flex flex-wrap gap-1.5">
-                    ${cand.matchedSkills.map(s => `<button type="button" onclick="scrollToSkillHighlight('${escapeAttr(s)}')" class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold pill-emerald cursor-pointer hover:brightness-95 transition">✓ ${escapeHtml(s)}</button>`).join('')}
-                    ${cand.missingSkills.map(s => `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold pill-rose">✕ ${escapeHtml(s)}</span>`).join('')}
+                ${drawerMetricBar('Technical Skills', cand.skillsScore, 'var(--accent-emerald)')}
+                ${drawerMetricBar('Semantic JD Similarity', cand.roleAlignmentScore, 'var(--accent-secondary)', cand.tfidfSimilarity !== undefined ? `TF-IDF: ${cand.tfidfSimilarity}` : '')}
+                ${drawerMetricBar('Experience Relevance', cand.experienceScore, 'var(--accent-primary)', cand.yearsExperience)}
+                ${drawerMetricBar('Education', cand.educationScore ?? 78, '#D97706', cand.educationSummary || '')}
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Skill Gap Matrix</h3>
+                <span class="text-[11px] font-mono" style="color: var(--accent-secondary)">Click matched skills to jump to evidence &darr;</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="studio-subcard rounded-xl p-4 space-y-3">
+                  <p class="text-xs font-bold" style="color: var(--text-primary)">Required JD Skills</p>
+                  <div class="space-y-2">
+                    <div class="flex flex-wrap gap-1.5">
+                      ${cand.matchedSkills.map(s => `<button type="button" onclick="scrollToSkillHighlight('${escapeAttr(s)}')" class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold pill-emerald cursor-pointer hover:brightness-95 transition">&check; ${escapeHtml(s)}</button>`).join('')}
+                      ${cand.missingSkills.map(s => `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold pill-rose">&#10005; ${escapeHtml(s)}</span>`).join('')}
+                    </div>
+                    ${cand.bonusSkills?.length ? `
+                      <div class="pt-2 border-t" style="border-color: var(--border-hairline);">
+                        <p class="text-[10px] font-mono uppercase mb-1.5" style="color: var(--text-muted)">Bonus Capabilities</p>
+                        <div class="flex flex-wrap gap-1">${cand.bonusSkills.map(s => `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-secondary">${escapeHtml(s)}</span>`).join('')}</div>
+                      </div>` : ''}
                   </div>
-                  ${cand.bonusSkills?.length ? `
-                    <div class="pt-2 border-t" style="border-color: var(--border-hairline);">
-                      <p class="text-[10px] font-mono uppercase mb-1.5" style="color: var(--text-muted)">Bonus Capabilities</p>
-                      <div class="flex flex-wrap gap-1">${cand.bonusSkills.map(s => `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-secondary">${escapeHtml(s)}</span>`).join('')}</div>
-                    </div>` : ''}
+                </div>
+
+                <div class="studio-subcard rounded-xl p-4 space-y-2.5">
+                  <p class="text-xs font-bold" style="color: var(--text-primary)">Extracted Resume Evidence</p>
+                  ${(cand.keyExperiencePhrases && cand.keyExperiencePhrases.length) ? `
+                    <ul class="space-y-1.5 text-[11px] leading-relaxed" style="color: var(--text-secondary)">
+                      ${cand.keyExperiencePhrases.map(p => `<li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span><span>${escapeHtml(redactTextForBlindMode(p, cand))}</span></li>`).join('')}
+                    </ul>` : `<p class="text-xs" style="color: var(--text-muted)">Full text highlights available below.</p>`}
                 </div>
               </div>
-
-              <div class="studio-subcard rounded-xl p-4 space-y-2.5">
-                <p class="text-xs font-bold" style="color: var(--text-primary)">Extracted Resume Evidence</p>
-                ${(cand.keyExperiencePhrases && cand.keyExperiencePhrases.length) ? `
-                  <ul class="space-y-1.5 text-[11px] leading-relaxed" style="color: var(--text-secondary)">
-                    ${cand.keyExperiencePhrases.map(p => `<li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span><span>${escapeHtml(redactTextForBlindMode(p, cand))}</span></li>`).join('')}
-                  </ul>` : `<p class="text-xs" style="color: var(--text-muted)">Full text highlights available below.</p>`}
-              </div>
             </div>
-          </div>
 
-          <!-- Highlighted Resume Evidence Viewer -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <h3 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Resume Evidence Viewer</h3>
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold pill-emerald">Skill</span>
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold pill-secondary">Impact</span>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Resume Evidence Viewer</h3>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold pill-emerald">Skill</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold pill-secondary">Impact</span>
+                </div>
+                <button type="button" onclick="toggleHighlights()" class="text-xs font-semibold hover:underline cursor-pointer" style="color: var(--accent-secondary)">
+                  ${state.showHighlights ? 'Hide Highlights' : 'Show Highlights'}
+                </button>
               </div>
-              <button type="button" onclick="toggleHighlights()" class="text-xs font-semibold hover:underline cursor-pointer" style="color: var(--accent-secondary)">
-                ${state.showHighlights ? 'Hide Highlights' : 'Show Highlights'}
-              </button>
+              <div id="resume-highlight-viewer" tabindex="0" class="studio-viewer p-4 rounded-xl max-h-[240px] overflow-y-auto text-xs leading-relaxed whitespace-pre-wrap font-mono" style="color: var(--text-primary)">${highlightedHTML}</div>
             </div>
-            <div id="resume-highlight-viewer" tabindex="0" class="studio-viewer p-4 rounded-xl max-h-[240px] overflow-y-auto text-xs leading-relaxed whitespace-pre-wrap font-mono" style="color: var(--text-primary)">${highlightedHTML}</div>
-          </div>
 
-          <!-- Tailored Interview Questions & Recruiter Notes -->
-          <div class="space-y-3">
-            <h3 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Tailored Interview Questions</h3>
-            <ul class="space-y-2">
-              ${(cand.interviewQuestions || []).map((q, i) => `<li class="flex items-start gap-2.5 text-xs studio-subcard p-3 rounded-xl"><span class="px-1.5 py-0.5 rounded font-mono font-bold text-[10px] pill-secondary shrink-0">Q${i + 1}</span><span class="leading-relaxed" style="color: var(--text-primary)">${escapeHtml(q)}</span></li>`).join('')}
-            </ul>
-          </div>
+            <div class="space-y-3">
+              <h3 class="text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Tailored Interview Questions</h3>
+              <ul class="space-y-2">
+                ${(cand.interviewQuestions || []).map((q, i) => `<li class="flex items-start gap-2.5 text-xs studio-subcard p-3 rounded-xl"><span class="px-1.5 py-0.5 rounded font-mono font-bold text-[10px] pill-secondary shrink-0">Q${i + 1}</span><span class="leading-relaxed" style="color: var(--text-primary)">${escapeHtml(q)}</span></li>`).join('')}
+              </ul>
+            </div>
 
-          <div class="space-y-1.5 no-print">
-            <label for="recruiter-notes-input" class="block text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Recruiter Notes</label>
-            <textarea id="recruiter-notes-input" rows="2" oninput="updateRecruiterNotes('${cand.id}', this.value)" placeholder="Add review notes before CSV/JSON export..." class="w-full px-3 py-2 rounded-xl text-xs studio-input">${escapeHtml(cand.notes)}</textarea>
-          </div>
+            <div class="space-y-1.5 no-print">
+              <label for="recruiter-notes-input" class="block text-xs font-mono font-bold uppercase tracking-wider" style="color: var(--text-secondary)">Recruiter Notes</label>
+              <textarea id="recruiter-notes-input" rows="2" oninput="updateRecruiterNotes('${cand.id}', this.value)" placeholder="Add review notes before CSV/JSON export..." class="w-full px-3 py-2 rounded-xl text-xs studio-input">${escapeHtml(cand.notes)}</textarea>
+            </div>
+          `}
         </div>
       `;
 
@@ -4235,7 +4341,10 @@ Requirements:
     }
 
     function scrollToSkillHighlight(skill) {
-      if (!state.showHighlights) { state.showHighlights = true; renderDrawer(); }
+      let dirty = false;
+      if (state.drawerTab !== 'evidence') { state.drawerTab = 'evidence'; dirty = true; }
+      if (!state.showHighlights) { state.showHighlights = true; dirty = true; }
+      if (dirty) renderDrawer();
       const viewer = document.getElementById('resume-highlight-viewer');
       if (!viewer) return;
       const targets = Array.from(viewer.querySelectorAll('.hl-skill'));
