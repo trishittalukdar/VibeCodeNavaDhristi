@@ -1,5 +1,5 @@
 """
-Vercel Serverless FastAPI entrypoint for TalentLens AI.
+Vercel Serverless FastAPI entrypoint for Cognivue AI.
 Defines a top-level `app = FastAPI(...)` instance as required by Vercel's FastAPI runtime,
 using lightweight pypdf + pure-Python TF-IDF + google-genai so it fits well under serverless limits.
 """
@@ -46,9 +46,9 @@ KNOWN_TECH_SKILLS = [
 
 # Top-level FastAPI instance required by Vercel Python / FastAPI builder
 app = FastAPI(
-    title="TalentLens AI — Cloud Screening API",
+    title="Cognivue AI — Cloud Screening API",
     version="1.0.0",
-    description="FastAPI + pypdf + TF-IDF + Gemini API backend for TalentLens AI.",
+    description="FastAPI + pypdf + TF-IDF + Gemini API backend for Cognivue AI.",
 )
 
 app.add_middleware(
@@ -249,7 +249,7 @@ def serve_frontend():
     for candidate in (ROOT_DIR / "public" / "index.html", ROOT_DIR / "index.html"):
         if candidate.exists():
             return FileResponse(candidate)
-    return JSONResponse({"status": "ok", "service": "TalentLens AI API"})
+    return JSONResponse({"status": "ok", "service": "Cognivue AI API"})
 
 
 @app.get("/api/health")
@@ -258,7 +258,7 @@ def health_check() -> dict[str, Any]:
     gemini_ready = _get_gemini_client() is not None
     return {
         "status": "ok",
-        "service": "TalentLens AI Cloud API",
+        "service": "Cognivue AI Cloud API",
         "pdfParser": "pypdf (Serverless)",
         "nlpEngine": "Python TF-IDF Cosine",
         "geminiConfigured": gemini_ready,

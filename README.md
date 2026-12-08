@@ -1,4 +1,4 @@
-# TalentLens AI — AI Resume Screening System (VIBE CODE 1.0)
+# Cognivue AI — AI Resume Screening System (VIBE CODE 1.0)
 
 An AI-powered, human-in-the-loop Resume Screening System built for **VIBE CODE 1.0 (Theme 04: NLP • Python • PDF Parser • AI API)**.
 

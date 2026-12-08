@@ -1,5 +1,5 @@
 """
-FastAPI backend for TalentLens AI (VIBE CODE 1.0).
+FastAPI backend for Cognivue AI (VIBE CODE 1.0).
 Combines PyMuPDF PDF extraction, scikit-learn TF-IDF NLP scoring,
 and Google Gemini API semantic evaluation with automatic fallback.
 """
@@ -30,7 +30,7 @@ load_dotenv()
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
 app = FastAPI(
-    title="TalentLens AI — Resume Screening API",
+    title="Cognivue AI — Resume Screening API",
     version="1.0.0",
     description="NLP + PyMuPDF + Gemini API resume screening backend for VIBE CODE 1.0.",
 )
@@ -134,7 +134,7 @@ def health_check() -> dict[str, Any]:
     gemini_ready = _get_gemini_client() is not None
     return {
         "status": "ok",
-        "service": "TalentLens AI Backend",
+        "service": "Cognivue AI Backend",
         "pdfParser": "PyMuPDF (fitz)",
         "nlpEngine": "scikit-learn TF-IDF",
         "geminiConfigured": gemini_ready,
