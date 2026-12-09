@@ -3463,22 +3463,25 @@ Requirements:
             ? { isResume: true, confidence: 60, docType: 'resume', reasons: ['Scanned PDF queued for Vision OCR.'], warnings: [] }
             : DetectingModule.analyzeDocument(extractedText, { jdTitle: jdTitleNow, jdText: jdTextNow, fileName: file.name, sourceType });
 
+          const isValidResume = initialDetection.isResume !== false;
           state.resumes.push({
             id: 'res_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
             fileName: file.name,
             candidateName: inferCandidateName(extractedText, file.name),
-            roleTitle: initialDetection.isResume ? inferCandidateRole(extractedText) : (initialDetection.docType === 'job_description' ? 'Job Description Upload' : 'Non-Resume Document'),
+            roleTitle: isValidResume ? inferCandidateRole(extractedText) : (initialDetection.docType === 'job_description' ? 'Not a Resume (JD Echo)' : 'Not a Resume'),
             text: (extractedText || '[Scanned/Canva PDF ready for Vision OCR]').trim(),
             sourceType,
             fileSizeBytes: file.size || extractedText.length,
             pagesBase64,
             rawFile: (ext === 'docx' || pagesBase64?.length) ? null : file,
-            enabled: true,
+            enabled: isValidResume,
+            autoExcluded: !isValidResume,
+            manualForceInclude: false,
             detection: initialDetection
           });
           addedCount++;
-          if (!initialDetection.isResume) {
-            showToast(`Flagged "${file.name}" as ${initialDetection.docType === 'job_description' ? 'Job Description Echo' : 'Non-Resume Text'} — it will be scored 0%.`, 'warning');
+          if (!isValidResume) {
+            showToast(`Not a Resume: "${file.name}" excluded automatically.`, 'warning');
           }
         } catch (err) {
           console.error('File parse error:', err);
@@ -3632,19 +3635,22 @@ Requirements:
       const res = state.resumes.find(r => r.id === id);
       if (!res) return;
       res.enabled = res.enabled === false;
+      res.manualForceInclude = res.enabled && res.detection && !res.detection.isResume;
+      if (!res.enabled && res.detection && !res.detection.isResume) res.autoExcluded = true;
       renderResumeList();
-      showToast(res.enabled ? `Included "${res.candidateName}" in screening.` : `Excluded "${res.candidateName}" for now.`, 'info');
+      if (res.manualForceInclude) {
+        showToast(`Included "${res.candidateName}", but DetectingModule still flags it as Not a Resume (0%).`, 'warning');
+      } else {
+        showToast(res.enabled ? `Included "${res.candidateName}" in screening.` : `Excluded "${res.candidateName}" for now.`, 'info');
+      }
     }
 
     function renderResumeList() {
       const list = document.getElementById('resume-list');
       const badge = document.getElementById('resume-count-badge');
       const total = state.resumes.length;
-      const activeCount = state.resumes.filter(r => r.enabled !== false).length;
-      badge.textContent = total === activeCount
-        ? `${total} file${total === 1 ? '' : 's'}`
-        : `${activeCount}/${total} active`;
       if (total === 0) {
+        badge.textContent = '0 files';
         list.innerHTML = `<div class="text-center py-4 text-xs" style="color: var(--text-muted)">No resumes queued yet. Drop files above or try the demo.</div>`;
         updatePipelineBanner();
         return;
@@ -3652,15 +3658,19 @@ Requirements:
       const jdTitleVal = (document.getElementById('jd-title')?.value || '').trim();
       const jdTextVal = (document.getElementById('jd-text')?.value || '').trim();
       list.innerHTML = state.resumes.map(res => {
-        const isActive = res.enabled !== false;
         const det = res.pagesBase64?.length
           ? (res.detection || { isResume: true, docType: 'resume', reasons: [] })
           : DetectingModule.analyzeDocument(res.text, { jdTitle: jdTitleVal, jdText: jdTextVal, fileName: res.fileName, sourceType: res.sourceType });
         res.detection = det;
         const flagged = !det.isResume;
-        const flagLabel = det.docType === 'job_description' ? 'JD Echo Blocked' : det.docType === 'invalid_or_empty' ? 'Invalid / Short' : 'Not a Resume';
+        if (flagged && !res.manualForceInclude) {
+          res.enabled = false;
+          res.autoExcluded = true;
+        }
+        const isActive = res.enabled !== false;
+        const flagLabel = det.docType === 'job_description' ? 'Not a Resume • JD Echo' : 'Not a Resume';
         return `
-        <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl studio-subcard transition ${!isActive ? 'opacity-55' : flagged ? 'border-rose-500/45' : 'hover:border-[var(--accent-primary)]'}">
+        <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl studio-subcard transition ${flagged ? 'border-rose-500/45 opacity-85' : !isActive ? 'opacity-55' : 'hover:border-[var(--accent-primary)]'}">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-8 h-8 rounded-lg ${flagged ? 'pill-rose' : isActive ? 'pill-secondary' : 'studio-subcard'} flex items-center justify-center shrink-0">
               <i data-lucide="${flagged ? 'shield-alert' : isActive ? 'file-check-2' : 'file-minus'}" class="w-4 h-4"></i>
@@ -3668,18 +3678,19 @@ Requirements:
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-1.5">
                 <p class="text-xs font-semibold truncate ${isActive ? '' : 'line-through'}" style="color: var(--text-primary)">${escapeHtml(res.candidateName)}</p>
-                ${!isActive
-                  ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold pill-amber">Excluded</span>`
-                  : flagged
-                    ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold pill-rose" title="${escapeHtml((det.reasons || []).join(' '))}">${flagLabel}</span>`
+                ${flagged
+                  ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold pill-rose" title="${escapeHtml((det.reasons || []).join(' '))}">${flagLabel}${!isActive ? ' • Auto-Excluded' : ''}</span>`
+                  : !isActive
+                    ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold pill-amber">Excluded</span>`
                     : `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold ${res.sourceType.includes('Vision') ? 'pill-primary' : 'pill-emerald'}">${escapeHtml(res.sourceType)}</span>`
                 }
               </div>
               <p class="text-[11px] font-mono tabular-nums truncate" style="color: var(--text-muted)">${escapeHtml(res.fileName)} &bull; ${formatBytes(res.fileSizeBytes)}</p>
+              ${flagged && det.reasons?.length ? `<p class="text-[10px] text-rose-500 truncate mt-0.5">${escapeHtml(det.reasons[0])}</p>` : ''}
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <label class="relative inline-flex items-center cursor-pointer" title="${isActive ? 'Exclude this resume for now' : 'Re-include resume in screening'}">
+            <label class="relative inline-flex items-center cursor-pointer" title="${isActive ? 'Exclude this resume for now' : 'Include resume in screening'}">
               <input type="checkbox" ${isActive ? 'checked' : ''} onchange="toggleResumeEnabled('${res.id}')" class="sr-only peer" aria-label="Include ${escapeHtml(res.fileName)}" />
               <div class="w-8 h-4 bg-slate-400/35 border border-slate-400/40 rounded-full peer peer-checked:after:translate-x-4 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-500"></div>
             </label>
@@ -3689,6 +3700,10 @@ Requirements:
           </div>
         </div>`;
       }).join('');
+      const activeCount = state.resumes.filter(r => r.enabled !== false).length;
+      badge.textContent = total === activeCount
+        ? `${total} file${total === 1 ? '' : 's'}`
+        : `${activeCount}/${total} active`;
       lucide.createIcons();
       updatePipelineBanner();
     }
@@ -3745,31 +3760,59 @@ Requirements:
       state.jdText = document.getElementById('jd-text').value.trim();
       if (!state.jdText) { showToast('Please enter a Job Description or click "AI Auto-Fill JD" first.', 'warning'); return; }
       if (state.resumes.length === 0) { showToast('Please upload at least one resume or click "Try Live Demo".', 'warning'); return; }
+
+      renderResumeList();
       const activeResumes = state.resumes.filter(r => r.enabled !== false);
-      if (activeResumes.length === 0) { showToast('All uploaded resumes are excluded. Turn at least one switch ON to screen.', 'warning'); return; }
+      const autoExcludedFiles = state.resumes.filter(r => r.enabled === false && r.detection && r.detection.isResume === false);
+
+      if (activeResumes.length === 0 && autoExcludedFiles.length === 0) {
+        showToast('All uploaded resumes are manually paused. Turn at least one switch ON to screen.', 'warning');
+        return;
+      }
 
       setScreeningLoading(true);
       state.results = [];
       const pipelineStart = performance.now();
 
       try {
-        await probeBackendHealth(false);
-        if (state.backendAvailable) {
-          try { await runPythonBackendPipeline(pipelineStart, activeResumes); return; }
-          catch (err) {
-            console.warn('FastAPI backend fallback to browser Web AI:', err);
-            showToast('Backend unavailable — seamlessly switched to Browser Web AI.', 'warning');
-            state.backendAvailable = false;
-            updateBackendStatusUI();
+        if (activeResumes.length > 0) {
+          await probeBackendHealth(false);
+          if (state.backendAvailable) {
+            try { await runPythonBackendPipeline(pipelineStart, activeResumes, autoExcludedFiles); return; }
+            catch (err) {
+              console.warn('FastAPI backend fallback to browser Web AI:', err);
+              showToast('Backend unavailable — seamlessly switched to Browser Web AI.', 'warning');
+              state.backendAvailable = false;
+              updateBackendStatusUI();
+            }
           }
+          await runBrowserPipeline(pipelineStart, activeResumes, autoExcludedFiles);
+        } else {
+          appendAutoExcludedRecords(autoExcludedFiles);
+          state.lastEngineUsed = 'DetectingModule Gate';
+          state.totalLatencyMs = Math.round(performance.now() - pipelineStart);
+          finalizeResults();
         }
-        await runBrowserPipeline(pipelineStart, activeResumes);
       } finally {
         setScreeningLoading(false);
       }
     }
 
-    async function runPythonBackendPipeline(pipelineStart, activeResumes) {
+    function appendAutoExcludedRecords(autoExcludedFiles = []) {
+      autoExcludedFiles.forEach(res => {
+        if (state.results.some(r => r.id === res.id)) return;
+        const det = res.detection || DetectingModule.analyzeDocument(res.text, { jdTitle: state.jdTitle, jdText: state.jdText, fileName: res.fileName });
+        const rejected = DetectingModule.buildRejectedResult(res.candidateName, state.jdTitle, det, 1, 'Auto-Excluded (Not a Resume)');
+        state.results.push({
+          ...res,
+          ...rejected,
+          decision: 'Rejected',
+          notes: 'Auto-excluded by DetectingModule (Not a Resume).'
+        });
+      });
+    }
+
+    async function runPythonBackendPipeline(pipelineStart, activeResumes, autoExcludedFiles = []) {
       const baseUrl = getBackendBaseUrl();
       if (!baseUrl) throw new Error('No backend URL');
       const useCustomW = state.settings.showWeightSimulator;
@@ -3835,13 +3878,14 @@ Requirements:
         return enriched;
       });
 
+      appendAutoExcludedRecords(autoExcludedFiles);
       state.lastEngineUsed = payload.engineUsed || 'Python FastAPI';
       state.totalLatencyMs = Math.round(payload.totalLatencyMs || (performance.now() - pipelineStart));
       if (!REDUCED_MOTION_QUERY.matches) await new Promise(r => setTimeout(r, 240));
       finalizeResults();
     }
 
-    async function runBrowserPipeline(pipelineStart, activeResumes) {
+    async function runBrowserPipeline(pipelineStart, activeResumes, autoExcludedFiles = []) {
       let aiEngineLabel = null;
       const delayStep = REDUCED_MOTION_QUERY.matches ? 20 : 220;
 
@@ -3908,6 +3952,7 @@ Requirements:
         state.results.push(enriched);
       }
 
+      appendAutoExcludedRecords(autoExcludedFiles);
       updateRadarTelemetry(3, 'Ranking top matches...', 100);
       await new Promise(r => setTimeout(r, delayStep));
 
@@ -3918,10 +3963,19 @@ Requirements:
 
     function finalizeResults() {
       sortCandidatesArray();
-      state.selectedId = state.results[0]?.id || null;
+      const firstValid = state.results.find(r => r.isResume !== false);
+      state.selectedId = firstValid?.id || state.results[0]?.id || null;
       state.activeFilter = 'all';
       renderDashboard();
-      showToast(`Screened & ranked ${state.results.length} candidates in ${state.totalLatencyMs} ms.`, 'success');
+      const validCount = state.results.filter(r => r.isResume !== false).length;
+      const excludedCount = state.results.length - validCount;
+      if (excludedCount > 0 && validCount === 0) {
+        showToast(`Not a Resume — auto-excluded ${excludedCount} non-resume file${excludedCount > 1 ? 's' : ''} (0%).`, 'warning');
+      } else if (excludedCount > 0) {
+        showToast(`Ranked ${validCount} valid resume${validCount > 1 ? 's' : ''} • Auto-excluded ${excludedCount} non-resume file${excludedCount > 1 ? 's' : ''}.`, 'info');
+      } else {
+        showToast(`Screened & ranked ${validCount} candidates in ${state.totalLatencyMs} ms.`, 'success');
+      }
     }
 
     function parseYearsNum(str) { const m = String(str || '').match(/(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; }
@@ -3930,8 +3984,9 @@ Requirements:
     // 10B. DETECTING MODULE (DOCUMENT & RESUME VALIDATION CLASSIFIER)
     // =========================================================================
     const DetectingModule = (() => {
-      const RESUME_SECTION_RX = /(?:^|\n)[\s•\-*#]*(?:professional\s+summary|career\s+summary|executive\s+summary|summary|profile|objective|work\s+experience|professional\s+experience|experience|employment\s+history|career\s+history|technical\s+skills|core\s+skills|key\s+skills|skills|competencies|education|academic\s+background|qualifications|projects|key\s+projects|certifications|awards|publications|internships?)\b/i;
-      const RESUME_SECTION_GLOBAL_RX = /(?:^|\n)[\s•\-*#]*(?:professional\s+summary|career\s+summary|executive\s+summary|summary|profile|objective|work\s+experience|professional\s+experience|experience|employment\s+history|career\s+history|technical\s+skills|core\s+skills|key\s+skills|skills|competencies|education|academic\s+background|qualifications|projects|key\s+projects|certifications|awards|publications|internships?)\b/gi;
+      const SECTION_HEADING_KEYWORDS_RX = /^(?:professional\s+summary|career\s+summary|executive\s+summary|summary|profile|objective|work\s+experience|professional\s+experience|experience|employment\s+history|career\s+history|technical\s+skills|core\s+skills|key\s+skills|skills|competencies|education|academic\s+background|qualifications|projects|key\s+projects|certifications|awards|publications|internships?)\b/i;
+      const FAKE_PLACEHOLDER_RX = /\b(?:lorem\s+ipsum|dolor\s+sit\s+amet|asdf|qwerty|fake\s+resume|dummy\s+resume|sample\s+text|placeholder\s+text|test\s+document|just\s+testing)\b/i;
+      const COVER_LETTER_RX = /\b(?:dear\s+hiring\s+manager|to\s+whom\s+it\s+may\s+concern|i\s+am\s+writing\s+to\s+apply|please\s+find\s+my\s+resume\s+attached|sincerely,|warm\s+regards,)\b/i;
       const JD_PHRASES = [
         /\b(?:we are seeking|we're seeking|we are looking for|we're looking for|we are hiring)\b/i,
         /\b(?:about the role|about the job|about the team|about us|role overview|position summary)\b/i,
@@ -3955,6 +4010,22 @@ Requirements:
         /\b(?:SELECT\s+.+\s+FROM\s+\w+|CREATE\s+TABLE|Traceback\s+\(most recent call last\))\b/gi
       ];
       const NON_RESUME_DOC_RX = /\b(?:invoice\s*(?:no|number|#)|subtotal|grand\s+total|tax\s+amount|receipt|order\s+id|chapter\s+\d+|dear\s+diary|meeting\s+minutes|agenda\s+items|terms\s+and\s+conditions|privacy\s+policy)\b/i;
+
+      function extractSectionHits(text) {
+        const hits = new Set();
+        text.split('\n').forEach(rawLine => {
+          const clean = rawLine.replace(/^[\s•\-*#]+/, '').trim();
+          if (!clean) return;
+          const m = clean.match(SECTION_HEADING_KEYWORDS_RX);
+          if (!m) return;
+          const rest = clean.slice(m[0].length).trim();
+          const wc = clean.split(/\s+/).length;
+          if (rest.startsWith(':') || (wc <= 4 && clean.length <= 42)) {
+            hits.add(m[0].toLowerCase());
+          }
+        });
+        return Array.from(hits).sort();
+      }
 
       function sanitizeText(text) {
         return String(text || '')
@@ -4015,31 +4086,42 @@ Requirements:
           };
         }
 
-        if (normalized.length < 60 || words.length < 15) {
+        if (normalized.length < 80 || words.length < 25) {
           return {
             isResume: false,
             confidence: 96,
             docType: 'invalid_or_empty',
             reasons: [
-              `Document is too short (${words.length} words, ${normalized.length} chars) to be a valid resume.`,
-              'Resumes require structured experience, education, or skills context.'
+              `Not a resume: too short (${words.length} words, ${normalized.length} chars) for structured candidate history.`,
+              'A proper resume needs career experience, education, or skills sections.'
             ],
-            warnings: ['Upload a complete PDF, DOCX, or TXT resume.']
+            warnings: ['Auto-excluded: upload a complete PDF, DOCX, or TXT resume.']
           };
         }
 
         const alphaCount = (normalized.match(/[a-zA-Z]/g) || []).length;
-        if (alphaCount / Math.max(1, normalized.length) < 0.42) {
+        const uniqueRatio = new Set(words).size / Math.max(1, words.length);
+        if (alphaCount / Math.max(1, normalized.length) < 0.42 || uniqueRatio < 0.25) {
           return {
             isResume: false,
-            confidence: 94,
+            confidence: 95,
             docType: 'invalid_or_empty',
-            reasons: ['High ratio of non-alphabetic symbols or corrupt text detected.'],
-            warnings: ['File content does not resemble readable resume prose.']
+            reasons: ['Not a resume: symbol noise, repetitive keyword stuffing, or corrupt text detected.'],
+            warnings: ['Auto-excluded because file content is not a proper resume.']
           };
         }
 
-        const sectionHits = Array.from(new Set((normalized.match(RESUME_SECTION_GLOBAL_RX) || []).map(s => s.trim().toLowerCase())));
+        if (FAKE_PLACEHOLDER_RX.test(normalized)) {
+          return {
+            isResume: false,
+            confidence: 97,
+            docType: 'non_resume_text',
+            reasons: ['Not a resume: fake or placeholder text detected (e.g., Lorem Ipsum / dummy text).'],
+            warnings: ['Auto-excluded from resume screening.']
+          };
+        }
+
+        const sectionHits = extractSectionHits(normalized);
         const contactHits = CONTACT_PATTERNS.filter(rx => rx.test(normalized)).length;
         const eduHit = EDU_RX.test(normalized);
         const chronHits = (normalized.match(CHRON_GLOBAL_RX) || []).length;
@@ -4120,7 +4202,17 @@ Requirements:
           };
         }
 
-        if (resumeSignals < 4 || (sectionHits.length === 0 && contactHits === 0 && !eduHit && chronHits === 0)) {
+        if (COVER_LETTER_RX.test(normalized) && sectionHits.length < 2) {
+          return {
+            isResume: false,
+            confidence: 91,
+            docType: 'non_resume_text',
+            reasons: ['Not a resume: document appears to be a cover letter or email rather than a structured CV.'],
+            warnings: ['Auto-excluded because cover letters are not structured resumes.']
+          };
+        }
+
+        if (resumeSignals < 5 || sectionHits.length === 0 || (contactHits === 0 && !eduHit && chronHits === 0)) {
           if (!sectionHits.length) reasons.push('Missing standard resume sections (Experience, Education, Skills, Projects).');
           if (!contactHits) reasons.push('No candidate identity or contact markers found (email, phone, LinkedIn/GitHub).');
           if (!eduHit && !chronHits) reasons.push('No work timeline date ranges (e.g., 2022 - Present) or education history found.');
@@ -4155,14 +4247,15 @@ Requirements:
 
       function buildRejectedResult(candidateName, jdTitle, detection, latencyMs = 1, engine = 'DetectingModule Gate (Blocked)') {
         const statusMap = {
-          job_description: 'JD Echo Blocked',
+          job_description: 'Not a Resume (JD Echo)',
           non_resume_text: 'Not a Resume',
-          invalid_or_empty: 'Invalid Document'
+          invalid_or_empty: 'Not a Resume (Invalid)'
         };
         const docStatus = statusMap[detection.docType] || 'Not a Resume';
         const reason0 = (detection.reasons && detection.reasons[0]) || 'Uploaded text is not a valid candidate resume.';
         return {
           isResume: false,
+          excluded: true,
           detection,
           documentStatus: docStatus,
           overallScore: 0,
@@ -4667,7 +4760,7 @@ Requirements:
                 </p>
                 ${isFlagged ? `
                   <div class="px-3 py-2 rounded-lg pill-rose text-[11px] space-y-1">
-                    <p class="font-semibold">DetectingModule Gate &mdash; Excluded from match scoring (0%)</p>
+                    <p class="font-semibold">Not a Resume &mdash; Auto-Excluded from candidate ranking (0%)</p>
                     <p class="opacity-90">${escapeHtml((det.reasons || [])[0] || 'Missing candidate resume structure.')}</p>
                   </div>
                 ` : `

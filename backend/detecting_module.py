@@ -22,14 +22,43 @@ class DetectionResult(TypedDict):
     warnings: list[str]
 
 
-_RESUME_SECTION_RE = re.compile(
-    r"(?im)^[\s•\-*#]*"
-    r"(?:professional\s+summary|career\s+summary|executive\s+summary|summary|profile|objective|"
+_SECTION_HEADING_KEYWORDS_RE = re.compile(
+    r"^(?:professional\s+summary|career\s+summary|executive\s+summary|summary|profile|objective|"
     r"work\s+experience|professional\s+experience|experience|employment\s+history|career\s+history|"
     r"technical\s+skills|core\s+skills|key\s+skills|skills|competencies|"
     r"education|academic\s+background|qualifications|projects|key\s+projects|"
-    r"certifications|awards|publications|internships?)\b"
+    r"certifications|awards|publications|internships?)\b",
+    re.I,
 )
+
+_FAKE_PLACEHOLDER_RE = re.compile(
+    r"\b(?:lorem\s+ipsum|dolor\s+sit\s+amet|asdf|qwerty|fake\s+resume|dummy\s+resume|"
+    r"sample\s+text|placeholder\s+text|test\s+document|just\s+testing)\b",
+    re.I,
+)
+
+_COVER_LETTER_RE = re.compile(
+    r"\b(?:dear\s+hiring\s+manager|to\s+whom\s+it\s+may\s+concern|i\s+am\s+writing\s+to\s+apply|"
+    r"please\s+find\s+my\s+resume\s+attached|sincerely,|warm\s+regards,)\b",
+    re.I,
+)
+
+
+def _extract_section_hits(text: str) -> list[str]:
+    """Detect genuine resume section headers (short labels or 'HEADER:' lines, not prose sentences)."""
+    hits: set[str] = set()
+    for raw_line in text.splitlines():
+        clean = re.sub(r"^[\s•\-*#]+", "", raw_line).strip()
+        if not clean:
+            continue
+        m = _SECTION_HEADING_KEYWORDS_RE.match(clean)
+        if not m:
+            continue
+        rest = clean[m.end() :].strip()
+        word_count = len(clean.split())
+        if rest.startswith(":") or (word_count <= 4 and len(clean) <= 42):
+            hits.add(m.group(0).lower())
+    return sorted(hits)
 
 _JD_PHRASE_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\b(?:we are seeking|we're seeking|we are looking for|we're looking for|we are hiring)\b", re.I),
@@ -147,31 +176,41 @@ def detect_resume_document(
         }
 
     # 1. Invalid / empty / too-short text gate
-    if len(normalized) < 60 or len(words) < 15:
+    if len(normalized) < 80 or len(words) < 25:
         return {
             "isResume": False,
             "confidence": 96,
             "docType": "invalid_or_empty",
             "reasons": [
-                f"Document is too short ({len(words)} words, {len(normalized)} chars) to be a valid resume.",
-                "Resumes require structured experience, education, or skills context.",
+                f"Not a resume: too short ({len(words)} words, {len(normalized)} chars) for structured candidate history.",
+                "A proper resume needs career experience, education, or skills sections.",
             ],
-            "warnings": ["Upload a complete PDF, DOCX, or TXT resume."],
+            "warnings": ["Auto-excluded: upload a complete PDF, DOCX, or TXT resume."],
         }
 
-    # Check alphanumeric richness (reject symbol dumps / binary noise)
+    # Check alphanumeric richness & fake/placeholder/keyword-spam dumps
     alpha_chars = sum(1 for ch in normalized if ch.isalpha())
-    if alpha_chars / max(1, len(normalized)) < 0.42:
+    unique_ratio = len(set(words)) / max(1, len(words))
+    if alpha_chars / max(1, len(normalized)) < 0.42 or unique_ratio < 0.25:
         return {
             "isResume": False,
-            "confidence": 94,
+            "confidence": 95,
             "docType": "invalid_or_empty",
-            "reasons": ["High ratio of non-alphabetic symbols or binary/corrupt text detected."],
-            "warnings": ["File content does not resemble readable resume prose."],
+            "reasons": ["Not a resume: symbol noise, repetitive keyword stuffing, or corrupt text detected."],
+            "warnings": ["Auto-excluded because file content is not a proper resume."],
+        }
+
+    if _FAKE_PLACEHOLDER_RE.search(normalized):
+        return {
+            "isResume": False,
+            "confidence": 97,
+            "docType": "non_resume_text",
+            "reasons": ["Not a resume: fake or placeholder text detected (e.g., Lorem Ipsum / dummy text)."],
+            "warnings": ["Auto-excluded from resume screening."],
         }
 
     # 2. Compute positive resume structure signals
-    section_hits = list({m.group(0).strip().lower() for m in _RESUME_SECTION_RE.finditer(normalized)})
+    section_hits = _extract_section_hits(normalized)
     contact_hits = sum(1 for pat in _CONTACT_PATTERNS if pat.search(normalized))
     edu_hit = bool(_EDUCATION_RE.search(normalized))
     chron_hits = len(_CHRONOLOGY_RE.findall(normalized))
@@ -268,8 +307,17 @@ def detect_resume_document(
             "warnings": ["Scored 0% until a structured resume is provided."],
         }
 
-    # Threshold check: genuine resumes should accumulate >= 4 resume structural points
-    if resume_signals < 4 or (len(section_hits) == 0 and contact_hits == 0 and not edu_hit and chron_hits == 0):
+    if _COVER_LETTER_RE.search(normalized) and len(section_hits) < 2:
+        return {
+            "isResume": False,
+            "confidence": 91,
+            "docType": "non_resume_text",
+            "reasons": ["Not a resume: document appears to be a cover letter or email rather than a structured CV."],
+            "warnings": ["Auto-excluded because cover letters are not structured resumes."],
+        }
+
+    # Threshold check: genuine resumes should accumulate >= 5 resume structural points with real structure
+    if resume_signals < 5 or len(section_hits) == 0 or (contact_hits == 0 and not edu_hit and chron_hits == 0):
         if not section_hits:
             reasons.append("Missing standard resume sections (Experience, Education, Skills, Projects).")
         if not contact_hits:
@@ -322,15 +370,16 @@ def build_rejected_screening_result(
     """Return a zero-score payload for non-resume or JD-echo inputs."""
     doc_type = detection["docType"]
     status_map = {
-        "job_description": "JD Echo Blocked",
+        "job_description": "Not a Resume (JD Echo)",
         "non_resume_text": "Not a Resume",
-        "invalid_or_empty": "Invalid Document",
+        "invalid_or_empty": "Not a Resume (Invalid)",
     }
     doc_status = status_map.get(doc_type, "Not a Resume")
     primary_reason = (detection["reasons"] or ["Uploaded text is not a valid candidate resume."])[0]
 
     return {
         "isResume": False,
+        "excluded": True,
         "detection": detection,
         "documentStatus": doc_status,
         "overallScore": 0,

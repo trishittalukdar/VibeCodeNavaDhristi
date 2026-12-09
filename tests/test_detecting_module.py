@@ -150,9 +150,12 @@ CODE_SNIPPET_TXT = """import os
 from fastapi import FastAPI
 app = FastAPI()
 
-def compute_score(x, y):
-    const_val = x + y;
-    return {"score": const_val};"""
+def compute_score(candidate_skills, required_skills, multiplier_weight):
+    const_val = len(candidate_skills) + len(required_skills);
+    for item in candidate_skills:
+        if item in required_skills:
+            const_val = const_val + multiplier_weight;
+    return {"score": const_val, "status": "ok"};"""
 
 TOO_SHORT_TXT = "Hello world test."
 
@@ -198,6 +201,32 @@ def test_python_engines() -> None:
     # 6. Too short / empty text -> blocked as invalid_or_empty at 0%
     det_short = detect_resume_document(TOO_SHORT_TXT, JD_TITLE, JD_TEXT, "short.txt")
     assert det_short["isResume"] is False and det_short["docType"] == "invalid_or_empty", det_short
+
+    # 7. Fake essay / prose trap mentioning words like Experience, Summary, University, and dates -> MUST be rejected as Not a Resume
+    fake_essay = (
+        "Experience has taught many students how difficult finals feel at university during 2022 - 2024. "
+        "Summary of the essay explores whether Python coding workshops help learners understand technology better "
+        "over long semesters and campus hackathons without real work history or portfolio."
+    )
+    det_essay = detect_resume_document(fake_essay, JD_TITLE, JD_TEXT, "fake_essay.txt")
+    assert det_essay["isResume"] is False and det_essay["docType"] == "non_resume_text", det_essay
+    res_essay = analyze_with_nlp(fake_essay, "Fake Essay", JD_TITLE, JD_TEXT, SKILLS, WEIGHTS)
+    assert res_essay["overallScore"] == 0 and res_essay["excluded"] is True and "Not a Resume" in res_essay["documentStatus"], res_essay
+
+    # 8. Cover letter & Lorem Ipsum placeholder & keyword spam -> rejected as Not a Resume + excluded=True
+    fake_lorem = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Python FastAPI Docker."
+    fake_cover = (
+        "Dear Hiring Manager,\n"
+        "I am writing to apply for the AI/ML Software Engineer role at your company. "
+        "During my degree at State University in 2022 - 2024 I studied Python and Docker deeply. "
+        "Please find my resume attached.\nSincerely, Alex."
+    )
+    fake_spam = ("Python FastAPI PyTorch Docker SQL " * 12).strip()
+    for fname, bad_text in [("lorem.docx", fake_lorem), ("cover.docx", fake_cover), ("spam.pdf", fake_spam)]:
+        det_bad = detect_resume_document(bad_text, JD_TITLE, JD_TEXT, fname)
+        assert det_bad["isResume"] is False, (fname, det_bad)
+        res_bad = vercel_api._analyze_nlp(bad_text, fname, JD_TITLE, JD_TEXT, SKILLS, WEIGHTS)
+        assert res_bad["overallScore"] == 0 and res_bad["excluded"] is True and "Not a Resume" in res_bad["documentStatus"], (fname, res_bad)
 
 
 def test_frontend_js_detecting_module() -> None:
@@ -255,8 +284,15 @@ assert.strictEqual(dRand.isResume, false);
 assert.strictEqual(dRand.docType, 'non_resume_text');
 const rRand = analyzeWithLocalNLP({ candidateName: 'Notes', fileName: 'notes.txt', text: payload.randomNotes }, payload.jdTitle, payload.jdText, payload.skills, payload.weights, 0);
 assert.strictEqual(rRand.isResume, false);
+assert.strictEqual(rRand.excluded, true);
+assert.strictEqual(rRand.documentStatus, 'Not a Resume');
 assert.strictEqual(rRand.overallScore, 0);
-console.log('JS DetectingModule tests PASSED:', { valid: rValid.overallScore, jdEcho: rJd.overallScore, randomTxt: rRand.overallScore });
+
+const rEssay = analyzeWithLocalNLP({ candidateName: 'Fake Essay', fileName: 'essay.docx', text: payload.fakeEssay }, payload.jdTitle, payload.jdText, payload.skills, payload.weights, 0);
+assert.strictEqual(rEssay.isResume, false);
+assert.strictEqual(rEssay.excluded, true);
+assert.strictEqual(rEssay.overallScore, 0);
+console.log('JS DetectingModule tests PASSED:', { valid: rValid.overallScore, jdEcho: rJd.overallScore, randomTxt: rRand.overallScore, fakeEssay: rEssay.overallScore });
 """
 
     payload = json.dumps({
@@ -267,6 +303,11 @@ console.log('JS DetectingModule tests PASSED:', { valid: rValid.overallScore, jd
         "validResume": VALID_RESUME_TXT,
         "exactJd": EXACT_JD_AS_TXT,
         "randomNotes": RANDOM_NOTES_TXT,
+        "fakeEssay": (
+            "Experience has taught many students how difficult finals feel at university during 2022 - 2024. "
+            "Summary of the essay explores whether Python coding workshops help learners understand technology better "
+            "over long semesters and campus hackathons without real work history or portfolio."
+        ),
     })
     proc = subprocess.run(
         ["node", "-e", node_harness, str(ROOT / "index.html"), payload],
