@@ -13,17 +13,24 @@ import json
 import math
 import os
 import re
+import sys
 import time
+import xml.etree.ElementTree as ET
+import zipfile
 from collections import Counter
 from pathlib import Path
 from typing import Any, Optional
 
-from dotenv import load_dotenv
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, Field
-from pypdf import PdfReader
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from dotenv import load_dotenv  # type: ignore[import-not-found]
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile  # type: ignore[import-not-found]
+from fastapi.middleware.cors import CORSMiddleware  # type: ignore[import-not-found]
+from fastapi.responses import FileResponse, JSONResponse  # type: ignore[import-not-found]
+from pydantic import BaseModel, Field  # type: ignore[import-not-found]
+from pypdf import PdfReader  # type: ignore[import-not-found]
 
 from backend.ai_providers import (
     call_ai_json,
@@ -43,7 +50,6 @@ from backend.detecting_module import (
 load_dotenv()
 
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-ROOT_DIR = Path(__file__).resolve().parent.parent
 
 STOP_WORDS = {
     "the", "and", "for", "with", "that", "this", "from", "are", "was", "were",
@@ -54,11 +60,15 @@ STOP_WORDS = {
 KNOWN_TECH_SKILLS = [
     "Python", "JavaScript", "TypeScript", "React", "Node.js", "Next.js", "Tailwind CSS",
     "FastAPI", "Django", "Flask", "PyTorch", "TensorFlow", "Scikit-learn", "NLP", "LLMs",
-    "RAG", "HuggingFace", "SQL", "PostgreSQL", "MongoDB", "Redis", "Docker", "Kubernetes",
-    "AWS", "GCP", "Azure", "Terraform", "Git", "REST APIs", "GraphQL", "Power BI", "Tableau",
-    "Pandas", "NumPy", "Excel", "Statistics", "Data Visualization", "Figma", "HTML", "CSS",
-    "MLflow", "Java", "C++", "C", "Rust", "Go", "RTOS", "Embedded Rust", "Unreal Engine",
-    "Unity", "Behavior Trees", "FHIR", "HL7", "BioBERT", "dbt", "Snowflake", "Apache Spark",
+    "RAG", "HuggingFace", "LangChain", "OpenAI", "Gemini", "Claude", "Embeddings",
+    "SQL", "PostgreSQL", "MySQL", "MongoDB", "Redis", "Docker", "Kubernetes",
+    "AWS", "GCP", "Azure", "Terraform", "Git", "GitHub Actions", "CI/CD", "Linux",
+    "REST APIs", "GraphQL", "Power BI", "Tableau", "Pandas", "NumPy", "Excel",
+    "Statistics", "Data Visualization", "A/B Testing", "Cohort Analysis", "Figma", "HTML", "CSS",
+    "MLflow", "Java", "Spring Boot", "C++", "C#", "Rust", "Go", "RTOS",
+    "Embedded Rust", "Unreal Engine", "Unity", "Behavior Trees", "FHIR", "HL7",
+    "BioBERT", "dbt", "Snowflake", "BigQuery", "Airflow", "Apache Spark", "Pytest", "Jest",
+    "Angular", "Vue", "Svelte", "Express", "Machine Learning", "Deep Learning", "Computer Vision",
 ]
 
 # Top-level FastAPI instance required by Vercel Python / FastAPI builder
@@ -124,18 +134,49 @@ def _infer_name(text: str, file_name: str) -> str:
     return re.sub(r"[_-]+", " ", Path(file_name).stem).strip() or "Candidate"
 
 
+def _extract_docx(raw_bytes: bytes) -> str:
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw_bytes)) as archive:
+            if "word/document.xml" not in archive.namelist():
+                raise ValueError("Missing word/document.xml in DOCX file.")
+            xml_bytes = archive.read("word/document.xml")
+    except (zipfile.BadZipFile, KeyError) as exc:
+        raise ValueError("Invalid or corrupted DOCX file.") from exc
+
+    root = ET.fromstring(xml_bytes)
+    paragraphs: list[str] = []
+    for p_elem in root.iter():
+        if p_elem.tag.endswith("}p") or p_elem.tag == "p":
+            texts = [t.text for t in p_elem.iter() if (t.tag.endswith("}t") or t.tag == "t") and t.text]
+            if texts:
+                paragraphs.append("".join(texts))
+    return "\n".join(paragraphs)
+
+
 def _extract_bytes(raw_bytes: bytes, file_name: str) -> tuple[str, str, float]:
     t0 = time.perf_counter()
+    if not raw_bytes:
+        raise ValueError(f"Uploaded file '{file_name}' is empty.")
+
     ext = Path(file_name).suffix.lower()
     if ext == ".pdf":
-        reader = PdfReader(io.BytesIO(raw_bytes))
-        text = "\n\n".join((p.extract_text() or "") for p in reader.pages)
+        try:
+            reader = PdfReader(io.BytesIO(raw_bytes))
+            text = "\n\n".join((p.extract_text() or "") for p in reader.pages)
+        except Exception as exc:
+            raise ValueError(f"Could not read PDF file '{file_name}': {exc}") from exc
         src = "PDF (Digital Text)"
+    elif ext == ".docx":
+        text = _extract_docx(raw_bytes)
+        src = "DOCX"
     elif ext == ".txt":
-        text = raw_bytes.decode("utf-8", errors="ignore")
+        try:
+            text = raw_bytes.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            text = raw_bytes.decode("latin-1", errors="ignore")
         src = "TXT"
     else:
-        raise ValueError(f"Unsupported file type '{ext}' for '{file_name}'.")
+        raise ValueError(f"Unsupported file type '{ext}' for '{file_name}'. Supported: .pdf, .docx, .txt.")
     normalized = sanitize_document_text(text)
     if ext != ".txt" and len(normalized) < 20:
         raise ValueError(f"Could not extract sufficient text from '{file_name}'.")
@@ -167,7 +208,7 @@ def _tfidf_cosine(doc_a: str, doc_b: str) -> float:
 
 def _skill_regex(skill: str) -> re.Pattern[str]:
     escaped = re.escape(skill.strip())
-    return re.compile(rf"(?:^|[^a-zA-Z0-9]){escaped}(?:[^a-zA-Z0-9]|$)", re.IGNORECASE)
+    return re.compile(rf"(?:^|[^a-zA-Z0-9.#+]){escaped}(?=[^a-zA-Z0-9+#]|$)", re.IGNORECASE)
 
 
 def _extract_years(text: str) -> float:
@@ -449,14 +490,30 @@ async def screen_resumes(
     if not jd_text.strip():
         raise HTTPException(status_code=400, detail="Job description text is required.")
 
-    parsed_skills = json.loads(priority_skills) if priority_skills else []
-    parsed_weights = json.loads(weights) if weights else {"skills": 50, "exp": 50}
     try:
-        parsed_scoring_opts = json.loads(scoring_options) if scoring_options else {}
+        parsed_skills: list[str] = json.loads(priority_skills) if priority_skills else []
+    except json.JSONDecodeError:
+        parsed_skills = [s.strip() for s in priority_skills.split(",") if s.strip()]
+
+    try:
+        parsed_weights: dict[str, int] = json.loads(weights) if weights else {"skills": 50, "exp": 50}
+    except json.JSONDecodeError:
+        parsed_weights = {"skills": 50, "exp": 50}
+
+    try:
+        parsed_scoring_opts: dict[str, Any] = json.loads(scoring_options) if scoring_options else {}
     except json.JSONDecodeError:
         parsed_scoring_opts = {}
-    inline_resumes = json.loads(text_resumes) if text_resumes else []
-    vision_items = json.loads(vision_resumes) if vision_resumes else []
+
+    try:
+        inline_resumes: list[dict[str, Any]] = json.loads(text_resumes) if text_resumes else []
+    except json.JSONDecodeError:
+        inline_resumes = []
+
+    try:
+        vision_items: list[dict[str, Any]] = json.loads(vision_resumes) if vision_resumes else []
+    except json.JSONDecodeError:
+        vision_items = []
 
     candidates: list[dict[str, Any]] = []
     for upload in files:
