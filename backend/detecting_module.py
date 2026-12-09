@@ -9,9 +9,38 @@ Runs strictly BEFORE any resume-to-JD scoring to reject:
 from __future__ import annotations
 
 import re
+from pathlib import Path
 from typing import Any, Literal, TypedDict
 
 DocType = Literal["resume", "job_description", "non_resume_text", "invalid_or_empty"]
+
+# Optimal per-format resume file size caps (also safe under Vercel's 4.5 MB serverless limit)
+MAX_FILE_SIZE_BYTES: dict[str, int] = {
+    ".pdf": 4 * 1024 * 1024,   # 4 MB max (optimal resume PDF: 50 KB - 2 MB)
+    ".docx": 3 * 1024 * 1024,  # 3 MB max (optimal resume DOCX: 20 KB - 500 KB)
+    ".txt": 512 * 1024,        # 512 KB max (optimal resume TXT: 2 KB - 25 KB)
+}
+
+
+def validate_resume_file_size(raw_bytes: bytes, file_name: str) -> None:
+    """Validate non-empty and per-format optimal maximum resume file size."""
+    if not raw_bytes:
+        raise ValueError(f"Uploaded file '{file_name}' is empty (0 bytes).")
+
+    ext = Path(file_name).suffix.lower()
+    max_bytes = MAX_FILE_SIZE_BYTES.get(ext)
+    if max_bytes is None:
+        raise ValueError(
+            f"Unsupported file type '{ext}' for '{file_name}'. Supported formats: .pdf, .docx, .txt."
+        )
+
+    if len(raw_bytes) > max_bytes:
+        limit_str = f"{max_bytes // (1024 * 1024)} MB" if max_bytes >= 1024 * 1024 else f"{max_bytes // 1024} KB"
+        actual_mb = len(raw_bytes) / (1024 * 1024)
+        actual_str = f"{actual_mb:.2f} MB" if actual_mb >= 1.0 else f"{max(1, len(raw_bytes) // 1024)} KB"
+        raise ValueError(
+            f"File '{file_name}' ({actual_str}) exceeds the {limit_str} optimal resume limit for {ext} files."
+        )
 
 
 class DetectionResult(TypedDict):

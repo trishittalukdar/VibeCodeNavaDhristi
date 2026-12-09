@@ -1168,7 +1168,7 @@
               </div>
               <div class="text-left">
                 <p class="text-xs font-semibold" style="color: var(--text-primary)">Drop Digital or Scanned PDF, DOCX, or TXT resumes</p>
-                <p class="text-[11px]" style="color: var(--text-muted)">Dual-Path PDF + Vision OCR normalization</p>
+                <p class="text-[11px]" style="color: var(--text-muted)">Max per file: PDF &le; 4 MB &bull; DOCX &le; 3 MB &bull; TXT &le; 512 KB</p>
               </div>
             </div>
           </div>
@@ -3411,6 +3411,12 @@ Requirements:
       if (document.getElementById('candidate-drawer').open) renderDrawer();
     }
 
+    const RESUME_SIZE_LIMITS = {
+      pdf: 4 * 1024 * 1024,   // 4 MB max (optimal PDF resume: 50 KB - 2 MB; Vercel serverless safe)
+      docx: 3 * 1024 * 1024,  // 3 MB max (optimal DOCX resume: 20 KB - 500 KB)
+      txt: 512 * 1024         // 512 KB max (optimal TXT resume: 2 KB - 25 KB)
+    };
+
     async function handleUploadedFiles(files) {
       if (!files.length) return;
       const progWrap = document.getElementById('upload-progress-wrap');
@@ -3429,8 +3435,17 @@ Requirements:
         progLbl.textContent = `Parsing ${file.name}...`;
 
         const ext = file.name.split('.').pop().toLowerCase();
-        if (ext !== 'pdf' && ext !== 'txt' && ext !== 'docx') {
+        const maxSize = RESUME_SIZE_LIMITS[ext];
+        if (!maxSize) {
           showToast(`Skipped "${file.name}" — supported formats: PDF, DOCX, TXT.`, 'warning');
+          continue;
+        }
+        if (file.size === 0) {
+          showToast(`Excluded "${file.name}" — file is empty (0 bytes).`, 'warning');
+          continue;
+        }
+        if (file.size > maxSize) {
+          showToast(`Excluded "${file.name}" (${formatBytes(file.size)}) — max ${formatBytes(maxSize)} optimal limit for .${ext} resumes.`, 'warning');
           continue;
         }
 

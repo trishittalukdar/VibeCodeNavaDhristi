@@ -42,9 +42,11 @@ from backend.ai_providers import (
     resolve_ai_credentials,
 )
 from backend.detecting_module import (
+    MAX_FILE_SIZE_BYTES,
     build_rejected_screening_result,
     detect_resume_document,
     sanitize_document_text,
+    validate_resume_file_size,
 )
 
 load_dotenv()
@@ -155,8 +157,7 @@ def _extract_docx(raw_bytes: bytes) -> str:
 
 def _extract_bytes(raw_bytes: bytes, file_name: str) -> tuple[str, str, float]:
     t0 = time.perf_counter()
-    if not raw_bytes:
-        raise ValueError(f"Uploaded file '{file_name}' is empty.")
+    validate_resume_file_size(raw_bytes, file_name)
 
     ext = Path(file_name).suffix.lower()
     if ext == ".pdf":

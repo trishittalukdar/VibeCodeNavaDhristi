@@ -27,10 +27,10 @@ except ImportError:
 
 try:
     from .ai_providers import call_vision_ocr
-    from .detecting_module import sanitize_document_text
+    from .detecting_module import MAX_FILE_SIZE_BYTES, sanitize_document_text, validate_resume_file_size
 except ImportError:
     from ai_providers import call_vision_ocr
-    from detecting_module import sanitize_document_text
+    from detecting_module import MAX_FILE_SIZE_BYTES, sanitize_document_text, validate_resume_file_size
 
 
 @dataclass
@@ -161,8 +161,7 @@ def extract_resume_from_bytes(
     2. Scanned/Canva image PDF path via PyMuPDF rasterization + Vision OCR
     """
     t0 = time.perf_counter()
-    if not file_bytes:
-        raise ValueError(f"Uploaded file '{file_name}' is empty.")
+    validate_resume_file_size(file_bytes, file_name)
 
     ext = Path(file_name).suffix.lower()
     ocr_engine: Optional[str] = None

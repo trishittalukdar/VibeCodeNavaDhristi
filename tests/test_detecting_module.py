@@ -97,7 +97,7 @@ if "sklearn" not in sys.modules:
     sys.modules["sklearn.metrics"] = sk_m
     sys.modules["sklearn.metrics.pairwise"] = sk_mp
 
-from backend.detecting_module import detect_resume_document
+from backend.detecting_module import MAX_FILE_SIZE_BYTES, detect_resume_document, validate_resume_file_size
 from backend.nlp_engine import analyze_with_nlp
 import api.index as vercel_api
 
@@ -337,7 +337,34 @@ def test_syntax_and_sync() -> None:
         py_compile.compile(str(ROOT / pyf), doraise=True)
 
 
+def test_file_size_limits() -> None:
+    assert MAX_FILE_SIZE_BYTES[".pdf"] == 4 * 1024 * 1024
+    assert MAX_FILE_SIZE_BYTES[".docx"] == 3 * 1024 * 1024
+    assert MAX_FILE_SIZE_BYTES[".txt"] == 512 * 1024
+
+    validate_resume_file_size(b"a" * 1024, "resume.txt")
+    validate_resume_file_size(b"a" * (2 * 1024 * 1024), "resume.docx")
+    validate_resume_file_size(b"a" * (3 * 1024 * 1024), "resume.pdf")
+
+    for bad_bytes, fname in [
+        (b"", "empty.txt"),
+        (b"a" * (512 * 1024 + 1), "huge_log.txt"),
+        (b"a" * (3 * 1024 * 1024 + 1), "huge.docx"),
+        (b"a" * (4 * 1024 * 1024 + 1), "huge.pdf"),
+        (b"abc", "script.exe"),
+    ]:
+        try:
+            validate_resume_file_size(bad_bytes, fname)
+            raise AssertionError(f"Expected ValueError for {fname}")
+        except ValueError:
+            pass
+
+    html = ROOT.joinpath("index.html").read_text(encoding="utf-8")
+    assert "RESUME_SIZE_LIMITS" in html and "512 * 1024" in html
+
+
 if __name__ == "__main__":
+    test_file_size_limits()
     test_python_engines()
     test_frontend_js_detecting_module()
     test_syntax_and_sync()
