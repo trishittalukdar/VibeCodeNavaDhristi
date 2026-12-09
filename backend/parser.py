@@ -112,7 +112,7 @@ def extract_resume_from_bytes(
     else:
         raise ValueError(f"Unsupported file type '{ext}' for '{file_name}'. Only .pdf and .txt are supported.")
 
-    if len(normalized) < 20:
+    if ext != ".txt" and len(normalized) < 20:
         raise ValueError(f"Could not extract sufficient text from '{file_name}'.")
 
     resolved_name = candidate_name or infer_candidate_name(normalized, file_name)

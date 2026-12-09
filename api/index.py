@@ -34,6 +34,11 @@ from backend.ai_providers import (
     get_configured_providers_summary,
     resolve_ai_credentials,
 )
+from backend.detecting_module import (
+    build_rejected_screening_result,
+    detect_resume_document,
+    sanitize_document_text,
+)
 
 load_dotenv()
 
@@ -131,8 +136,8 @@ def _extract_bytes(raw_bytes: bytes, file_name: str) -> tuple[str, str, float]:
         src = "TXT"
     else:
         raise ValueError(f"Unsupported file type '{ext}' for '{file_name}'.")
-    normalized = re.sub(r"\n{3,}", "\n\n", text).strip()
-    if len(normalized) < 20:
+    normalized = sanitize_document_text(text)
+    if ext != ".txt" and len(normalized) < 20:
         raise ValueError(f"Could not extract sufficient text from '{file_name}'.")
     return normalized, src, round((time.perf_counter() - t0) * 1000, 2)
 
@@ -200,31 +205,72 @@ def _analyze_nlp(
     priority_skills: list[str],
     weights: dict[str, int],
     source_type: str = "TEXT",
+    required_exp_years: float = 0.0,
+    scoring_options: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     t0 = time.perf_counter()
+    clean_resume = sanitize_document_text(resume_text)
+    detection = detect_resume_document(clean_resume, jd_title=jd_title, jd_text=jd_text, file_name=candidate_name)
+    if not detection["isResume"]:
+        return build_rejected_screening_result(
+            candidate_name=candidate_name,
+            jd_title=jd_title,
+            detection=detection,
+            latency_ms=(time.perf_counter() - t0) * 1000,
+            engine="Python FastAPI (DetectingModule Gate)",
+        )
+
+    opts = scoring_options or {}
+    depth_scoring = bool(opts.get("depthScoring", True))
+    impact_boost = bool(opts.get("impactBoost", True))
+    strict_skills = bool(opts.get("strictSkills", False))
+
     jd_combined = f"{jd_title} {jd_text}".lower()
     target_skills = (
         [s.strip() for s in priority_skills if s.strip()]
         if priority_skills
-        else [s for s in KNOWN_TECH_SKILLS if s.lower() in jd_combined]
+        else [s for s in KNOWN_TECH_SKILLS if _skill_regex(s).search(jd_combined)]
     )
-    matched = [s for s in target_skills if _skill_regex(s).search(resume_text)]
-    missing = [s for s in target_skills if s not in matched]
+    matched: list[str] = []
+    missing: list[str] = []
+    depth_hits = 0
+    for s in target_skills:
+        hits = len(_skill_regex(s).findall(clean_resume))
+        if hits > 0:
+            matched.append(s)
+            if hits >= 2:
+                depth_hits += 1
+        else:
+            missing.append(s)
     target_lower = {s.lower() for s in target_skills}
     bonus = [
         s for s in KNOWN_TECH_SKILLS
-        if s.lower() not in target_lower and _skill_regex(s).search(resume_text)
+        if s.lower() not in target_lower and _skill_regex(s).search(clean_resume)
     ][:6]
 
-    skills_score = round((len(matched) / len(target_skills)) * 100) if target_skills else 65
-    yrs = _extract_years(resume_text)
+    if target_skills:
+        base_cov = (len(matched) / len(target_skills)) * 92.0
+        depth_bonus = min(8.0, (depth_hits / len(target_skills)) * 10.0) if depth_scoring else (len(matched) / len(target_skills)) * 6.0
+        bonus_credit = min(5.0, len(bonus) * 1.2) if matched else 0.0
+        skills_score = _clamp(base_cov + depth_bonus + bonus_credit, 10, 100)
+    else:
+        skills_score = _clamp(45 + len(bonus) * 7, 35, 92)
+
+    yrs = _extract_years(clean_resume)
     yrs_fmt = int(yrs) if yrs.is_integer() else round(yrs, 1)
     years_exp = f"{yrs_fmt} yr{'' if yrs_fmt == 1 else 's'}"
-    exp_score = _clamp(50 + min(yrs, 5.0) * 10, 40, 98)
+    req_exp = max(0.0, float(required_exp_years or 0.0))
+    if req_exp > 0:
+        exp_score = _clamp(84 + min(15, round((yrs - req_exp) * 4.5)), 84, 99) if yrs >= req_exp else _clamp(round(28 + (yrs / req_exp) * 55), 20, 83)
+    else:
+        exp_score = _clamp(52 + min(yrs, 8.0) * 5.8, 42, 98)
 
-    sim = _tfidf_cosine(f"{jd_title}\n{jd_text}", resume_text)
-    align_score = _clamp(sim * 185, 35, 96)
-    edu_score, edu_label = _extract_education(resume_text)
+    sim = _tfidf_cosine(f"{jd_title}\n{jd_text}", clean_resume)
+    title_words = [w for w in re.findall(r"[a-zA-Z0-9+#]{3,}", jd_title.lower()) if w not in {"and", "the", "for", "with"}]
+    title_hits = sum(1 for w in title_words if w in clean_resume.lower())
+    title_bonus = min(14, round((title_hits / max(1, len(title_words))) * 14)) if title_words else 0
+    align_score = _clamp(sim * 185 + title_bonus, 30, 97)
+    edu_score, edu_label = _extract_education(clean_resume)
 
     sw = float(weights.get("skills", 50)) / 100.0
     if "experience" in weights and "education" in weights:
@@ -234,19 +280,25 @@ def _analyze_nlp(
         ew = float(weights.get("exp", 40)) / 100.0
         edw = 0.0
 
-    overall = _clamp((skills_score * sw) + (((exp_score + align_score) * 0.5) * ew) + (edu_score * edw), 15, 99)
-
     impact_re = re.compile(
-        r"\d+%|\d+k|\d+M|improved|built|architected|developed|designed|automated",
+        r"\d+%|\d+k|\d+M|\$\d+|improved|built|architected|developed|designed|automated|reduced|scaled",
         re.IGNORECASE,
     )
     phrases = []
-    for line in resume_text.splitlines():
+    metric_lines = 0
+    for line in clean_resume.splitlines():
         clean = re.sub(r"^[-•*]\s*", "", line.strip())
         if len(clean) > 25 and impact_re.search(clean):
-            phrases.append(clean[:95])
-        if len(phrases) >= 3:
-            break
+            metric_lines += 1
+            if len(phrases) < 3:
+                phrases.append(clean[:95])
+
+    raw_overall = (skills_score * sw) + (((exp_score * 0.52) + (align_score * 0.48)) * ew) + (edu_score * edw)
+    if impact_boost:
+        raw_overall += min(5.0, metric_lines * 1.5)
+    if strict_skills and target_skills and (len(matched) / len(target_skills)) < 0.5:
+        raw_overall -= min(10.0, (0.5 - (len(matched) / len(target_skills))) * 20.0)
+    overall = _clamp(raw_overall, 10, 99)
 
     gap_msg = (
         f"Key areas to probe during human review include {', '.join(missing[:3])}."
@@ -265,6 +317,9 @@ def _analyze_nlp(
     ]
 
     base = {
+        "isResume": True,
+        "detection": detection,
+        "documentStatus": "Verified Resume",
         "overallScore": overall,
         "skillsScore": _clamp(skills_score, 0, 100),
         "experienceScore": exp_score,
@@ -379,6 +434,8 @@ async def screen_resumes(
     jd_text: str = Form(...),
     priority_skills: str = Form("[]"),
     weights: str = Form('{"skills": 50, "experience": 35, "education": 15, "exp": 50}'),
+    required_exp_years: float = Form(0.0),
+    scoring_options: str = Form("{}"),
     use_local_nlp: bool = Form(False),
     text_resumes: str = Form("[]"),
     vision_resumes: str = Form("[]"),
@@ -394,6 +451,10 @@ async def screen_resumes(
 
     parsed_skills = json.loads(priority_skills) if priority_skills else []
     parsed_weights = json.loads(weights) if weights else {"skills": 50, "exp": 50}
+    try:
+        parsed_scoring_opts = json.loads(scoring_options) if scoring_options else {}
+    except json.JSONDecodeError:
+        parsed_scoring_opts = {}
     inline_resumes = json.loads(text_resumes) if text_resumes else []
     vision_items = json.loads(vision_resumes) if vision_resumes else []
 
@@ -441,9 +502,7 @@ async def screen_resumes(
             raise HTTPException(status_code=400, detail=f"Vision OCR failed for '{fname}': {exc}") from exc
 
     for item in inline_resumes:
-        text = str(item.get("text", "")).strip()
-        if len(text) < 20:
-            continue
+        text = sanitize_document_text(str(item.get("text", "")))
         fname = str(item.get("fileName", "Candidate_Resume.txt"))
         candidates.append({
             "id": item.get("id"),
@@ -462,18 +521,40 @@ async def screen_resumes(
     ai_engine_name = None
 
     for cand in candidates:
+        clean_text = sanitize_document_text(cand["text"])
+        detection = detect_resume_document(clean_text, jd_title=jd_title, jd_text=jd_text, file_name=cand["fileName"])
+        if not detection["isResume"]:
+            rejected = build_rejected_screening_result(
+                candidate_name=cand["candidateName"],
+                jd_title=jd_title,
+                detection=detection,
+                engine="DetectingModule Gate (Blocked)",
+            )
+            results.append({
+                "id": cand["id"],
+                "fileName": cand["fileName"],
+                "candidateName": cand["candidateName"],
+                "text": clean_text,
+                "sourceType": cand["sourceType"],
+                "parseMs": cand["parseMs"],
+                **rejected,
+            })
+            continue
+
         nlp_res = _analyze_nlp(
-            cand["text"], cand["candidateName"], jd_title, jd_text, parsed_skills, parsed_weights, cand["sourceType"]
+            clean_text, cand["candidateName"], jd_title, jd_text, parsed_skills, parsed_weights, cand["sourceType"],
+            required_exp_years=required_exp_years, scoring_options=parsed_scoring_opts,
         )
         final = nlp_res
         if prov and key:
             try:
                 g_t0 = time.perf_counter()
                 sys_p = "Unbiased technical recruiter. Return ONLY valid JSON."
+                exp_line = f"{required_exp_years:g}+ years" if required_exp_years > 0 else "Infer from JD"
                 usr_p = (
-                    f"JOB TITLE: {jd_title}\nPRIORITY SKILLS: {', '.join(parsed_skills)}\n"
+                    f"JOB TITLE: {jd_title}\nPRIORITY SKILLS: {', '.join(parsed_skills)}\nREQUIRED EXPERIENCE: {exp_line}\n"
                     f"WEIGHTS: Skills {parsed_weights.get('skills', 50)}%, Experience {parsed_weights.get('experience', 35)}%, Education {parsed_weights.get('education', 15)}%\n\n"
-                    f"JOB DESCRIPTION:\n{jd_text}\n\nRESUME ({cand['candidateName']}):\n{cand['text'][:8000]}\n\n"
+                    f"JOB DESCRIPTION:\n{jd_text}\n\nRESUME ({cand['candidateName']}):\n{clean_text[:8000]}\n\n"
                     "Return JSON keys: overallScore, skillsScore, experienceScore, roleAlignmentScore, yearsExperience, "
                     "matchedSkills, missingSkills, bonusSkills, executiveSummary, keyExperiencePhrases, interviewQuestions."
                 )
@@ -487,12 +568,15 @@ async def screen_resumes(
                 parsed["experienceScore"] = _clamp(parsed.get("experienceScore", 0), 0, 100)
                 parsed["roleAlignmentScore"] = _clamp(parsed.get("roleAlignmentScore", 0), 0, 100)
                 parsed["tfidfSimilarity"] = nlp_res["tfidfSimilarity"]
-                edu_sc, edu_lbl = _extract_education(cand["text"])
+                parsed["isResume"] = True
+                parsed["detection"] = detection
+                parsed["documentStatus"] = "Verified Resume"
+                edu_sc, edu_lbl = _extract_education(clean_text)
                 parsed["educationScore"] = parsed.get("educationScore", edu_sc)
                 parsed["educationSummary"] = edu_lbl
                 parsed["latencyMs"] = round((time.perf_counter() - g_t0) * 1000, 2)
                 parsed["engine"] = f"Python FastAPI + {eng}"
-                parsed.update(compute_xai_telemetry(parsed, parsed_skills, source_type=cand["sourceType"], word_count=len(cand["text"].split())))
+                parsed.update(compute_xai_telemetry(parsed, parsed_skills, source_type=cand["sourceType"], word_count=len(clean_text.split())))
                 final = parsed
                 ai_engine_name = parsed["engine"]
             except Exception:
@@ -502,13 +586,23 @@ async def screen_resumes(
             "id": cand["id"],
             "fileName": cand["fileName"],
             "candidateName": cand["candidateName"],
-            "text": cand["text"],
+            "text": clean_text,
             "sourceType": cand["sourceType"],
             "parseMs": cand["parseMs"],
             **final,
         })
 
-    results.sort(key=lambda r: r["overallScore"], reverse=True)
+    results.sort(
+        key=lambda r: (
+            1 if r.get("isResume", True) else 0,
+            r.get("overallScore", 0),
+            r.get("skillsScore", 0),
+            len(r.get("matchedSkills", [])),
+            r.get("experienceScore", 0),
+            r.get("roleAlignmentScore", 0),
+        ),
+        reverse=True,
+    )
     return {
         "engineUsed": ai_engine_name or "Python FastAPI + Cloud TF-IDF",
         "totalLatencyMs": round((time.perf_counter() - t0) * 1000, 2),

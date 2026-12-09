@@ -28,6 +28,7 @@ try:
         get_configured_providers_summary,
         resolve_ai_credentials,
     )
+    from .detecting_module import build_rejected_screening_result, detect_resume_document, sanitize_document_text
     from .nlp_engine import analyze_with_nlp, clamp, extract_education_score
     from .parser import extract_resume_from_bytes, infer_candidate_name
 except ImportError:
@@ -40,6 +41,7 @@ except ImportError:
         get_configured_providers_summary,
         resolve_ai_credentials,
     )
+    from detecting_module import build_rejected_screening_result, detect_resume_document, sanitize_document_text
     from nlp_engine import analyze_with_nlp, clamp, extract_education_score
     from parser import extract_resume_from_bytes, infer_candidate_name
 
@@ -344,11 +346,9 @@ async def screen_resumes(
         except Exception as exc:
             raise HTTPException(status_code=400, detail=f"Vision OCR failed for '{fname}': {exc}") from exc
 
-    # 3. Include inline text resumes (Samples, DOCX, TXT)
+    # 3. Include inline text resumes (Samples, DOCX, TXT) through uniform sanitization
     for item in inline_resumes:
-        text = str(item.get("text", "")).strip()
-        if len(text) < 20:
-            continue
+        text = sanitize_document_text(str(item.get("text", "")))
         file_name = str(item.get("fileName", "Candidate_Resume.txt"))
         cand_name = str(item.get("candidateName") or infer_candidate_name(text, file_name))
         candidates_to_screen.append({
@@ -368,8 +368,30 @@ async def screen_resumes(
     ai_engine_name = None
 
     for cand in candidates_to_screen:
+        clean_text = sanitize_document_text(cand["text"])
+        detection = detect_resume_document(
+            clean_text, jd_title=jd_title, jd_text=jd_text, file_name=cand["fileName"]
+        )
+        if not detection["isResume"]:
+            rejected = build_rejected_screening_result(
+                candidate_name=cand["candidateName"],
+                jd_title=jd_title,
+                detection=detection,
+                engine="DetectingModule Gate (Blocked)",
+            )
+            results.append({
+                "id": cand["id"],
+                "fileName": cand["fileName"],
+                "candidateName": cand["candidateName"],
+                "text": clean_text,
+                "sourceType": cand["sourceType"],
+                "parseMs": cand["parseMs"],
+                **rejected,
+            })
+            continue
+
         nlp_result = analyze_with_nlp(
-            resume_text=cand["text"],
+            resume_text=clean_text,
             candidate_name=cand["candidateName"],
             jd_title=jd_title,
             jd_text=jd_text,
@@ -385,7 +407,7 @@ async def screen_resumes(
             try:
                 ai_result = _analyze_with_ai_provider(
                     candidate_name=cand["candidateName"],
-                    resume_text=cand["text"],
+                    resume_text=clean_text,
                     jd_title=jd_title,
                     jd_text=jd_text,
                     priority_skills=parsed_skills,
@@ -397,11 +419,14 @@ async def screen_resumes(
                     base_url=ai_base_url,
                 )
                 ai_result["tfidfSimilarity"] = nlp_result["tfidfSimilarity"]
-                edu_sc, edu_lbl = extract_education_score(cand["text"])
+                ai_result["isResume"] = True
+                ai_result["detection"] = detection
+                ai_result["documentStatus"] = "Verified Resume"
+                edu_sc, edu_lbl = extract_education_score(clean_text)
                 ai_result["educationScore"] = ai_result.get("educationScore", edu_sc)
                 ai_result["educationSummary"] = edu_lbl
                 ai_result.update(compute_xai_telemetry(
-                    ai_result, parsed_skills, source_type=cand["sourceType"], word_count=len(cand["text"].split())
+                    ai_result, parsed_skills, source_type=cand["sourceType"], word_count=len(clean_text.split())
                 ))
                 final_analysis = ai_result
                 ai_engine_name = ai_result["engine"]
@@ -412,7 +437,7 @@ async def screen_resumes(
             "id": cand["id"],
             "fileName": cand["fileName"],
             "candidateName": cand["candidateName"],
-            "text": cand["text"],
+            "text": clean_text,
             "sourceType": cand["sourceType"],
             "parseMs": cand["parseMs"],
             **final_analysis,
@@ -420,6 +445,7 @@ async def screen_resumes(
 
     results.sort(
         key=lambda r: (
+            1 if r.get("isResume", True) else 0,
             r.get("overallScore", 0),
             r.get("skillsScore", 0),
             len(r.get("matchedSkills", [])),

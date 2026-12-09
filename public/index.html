@@ -3271,6 +3271,7 @@ Requirements:
         const inf = inferRequiredExpFromText(document.getElementById('jd-text')?.value || '');
         if (inf > 0) setRequiredExperienceYears(inf, false);
       }
+      if (state.resumes.length > 0) renderResumeList();
     }
 
     async function loadDemoResumesAndJD() {
@@ -3381,6 +3382,13 @@ Requirements:
       const reqExp = state.settings.showExpMeter ? state.requiredExpYears : 0;
 
       state.results.forEach(cand => {
+        if (cand.isResume === false || cand.detection?.isResume === false) {
+          cand.overallScore = 0;
+          cand.skillsScore = 0;
+          cand.experienceScore = 0;
+          cand.roleAlignmentScore = 0;
+          return;
+        }
         if (cand.baseSkillsScore !== undefined) {
           cand.skillsScore = clamp(Math.round(cand.baseSkillsScore + (state.settings.depthScoring ? (cand.depthBonusPts || 0) : 0)), 10, 100);
         }
@@ -3442,24 +3450,36 @@ Requirements:
             extractedText = await file.text();
           }
 
-          if ((!extractedText || extractedText.trim().length < 20) && !pagesBase64?.length) {
+          extractedText = DetectingModule.sanitizeText(extractedText);
+
+          if (!extractedText && !pagesBase64?.length) {
             showToast(`Could not extract readable text from "${file.name}".`, 'warning');
             continue;
           }
+
+          const jdTitleNow = (document.getElementById('jd-title')?.value || '').trim();
+          const jdTextNow = (document.getElementById('jd-text')?.value || '').trim();
+          const initialDetection = pagesBase64?.length
+            ? { isResume: true, confidence: 60, docType: 'resume', reasons: ['Scanned PDF queued for Vision OCR.'], warnings: [] }
+            : DetectingModule.analyzeDocument(extractedText, { jdTitle: jdTitleNow, jdText: jdTextNow, fileName: file.name, sourceType });
 
           state.resumes.push({
             id: 'res_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
             fileName: file.name,
             candidateName: inferCandidateName(extractedText, file.name),
-            roleTitle: inferCandidateRole(extractedText),
+            roleTitle: initialDetection.isResume ? inferCandidateRole(extractedText) : (initialDetection.docType === 'job_description' ? 'Job Description Upload' : 'Non-Resume Document'),
             text: (extractedText || '[Scanned/Canva PDF ready for Vision OCR]').trim(),
             sourceType,
             fileSizeBytes: file.size || extractedText.length,
             pagesBase64,
             rawFile: (ext === 'docx' || pagesBase64?.length) ? null : file,
-            enabled: true
+            enabled: true,
+            detection: initialDetection
           });
           addedCount++;
+          if (!initialDetection.isResume) {
+            showToast(`Flagged "${file.name}" as ${initialDetection.docType === 'job_description' ? 'Job Description Echo' : 'Non-Resume Text'} — it will be scored 0%.`, 'warning');
+          }
         } catch (err) {
           console.error('File parse error:', err);
           showToast(`Failed to parse "${file.name}": ${err.message || 'Check file format.'}`, 'error');
@@ -3629,20 +3649,30 @@ Requirements:
         updatePipelineBanner();
         return;
       }
+      const jdTitleVal = (document.getElementById('jd-title')?.value || '').trim();
+      const jdTextVal = (document.getElementById('jd-text')?.value || '').trim();
       list.innerHTML = state.resumes.map(res => {
         const isActive = res.enabled !== false;
+        const det = res.pagesBase64?.length
+          ? (res.detection || { isResume: true, docType: 'resume', reasons: [] })
+          : DetectingModule.analyzeDocument(res.text, { jdTitle: jdTitleVal, jdText: jdTextVal, fileName: res.fileName, sourceType: res.sourceType });
+        res.detection = det;
+        const flagged = !det.isResume;
+        const flagLabel = det.docType === 'job_description' ? 'JD Echo Blocked' : det.docType === 'invalid_or_empty' ? 'Invalid / Short' : 'Not a Resume';
         return `
-        <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl studio-subcard transition ${isActive ? 'hover:border-[var(--accent-primary)]' : 'opacity-55'}">
+        <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl studio-subcard transition ${!isActive ? 'opacity-55' : flagged ? 'border-rose-500/45' : 'hover:border-[var(--accent-primary)]'}">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-lg ${isActive ? 'pill-secondary' : 'studio-subcard'} flex items-center justify-center shrink-0">
-              <i data-lucide="${isActive ? 'file-check-2' : 'file-minus'}" class="w-4 h-4"></i>
+            <div class="w-8 h-8 rounded-lg ${flagged ? 'pill-rose' : isActive ? 'pill-secondary' : 'studio-subcard'} flex items-center justify-center shrink-0">
+              <i data-lucide="${flagged ? 'shield-alert' : isActive ? 'file-check-2' : 'file-minus'}" class="w-4 h-4"></i>
             </div>
             <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
                 <p class="text-xs font-semibold truncate ${isActive ? '' : 'line-through'}" style="color: var(--text-primary)">${escapeHtml(res.candidateName)}</p>
-                ${isActive
-                  ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold ${res.sourceType.includes('Vision') ? 'pill-primary' : 'pill-emerald'}">${escapeHtml(res.sourceType)}</span>`
-                  : `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold pill-amber">Excluded</span>`
+                ${!isActive
+                  ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold pill-amber">Excluded</span>`
+                  : flagged
+                    ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold pill-rose" title="${escapeHtml((det.reasons || []).join(' '))}">${flagLabel}</span>`
+                    : `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold ${res.sourceType.includes('Vision') ? 'pill-primary' : 'pill-emerald'}">${escapeHtml(res.sourceType)}</span>`
                 }
               </div>
               <p class="text-[11px] font-mono tabular-nums truncate" style="color: var(--text-muted)">${escapeHtml(res.fileName)} &bull; ${formatBytes(res.fileSizeBytes)}</p>
@@ -3828,30 +3858,42 @@ Requirements:
       for (let i = 0; i < activeResumes.length; i++) {
         const res = activeResumes[i];
         const t0 = performance.now();
-        let analysis = null;
+        const cleanText = DetectingModule.sanitizeText(res.text);
+        const detection = DetectingModule.analyzeDocument(cleanText, {
+          jdTitle: state.jdTitle,
+          jdText: state.jdText,
+          fileName: res.fileName,
+          sourceType: res.sourceType
+        });
 
-        if (canUseLLM) {
+        let analysis = null;
+        if (!detection.isResume) {
+          analysis = DetectingModule.buildRejectedResult(res.candidateName, state.jdTitle, detection, Math.max(1, Math.round(performance.now() - t0)), 'DetectingModule Gate (Blocked)');
+        } else if (canUseLLM) {
           try {
             const sysP = 'Unbiased technical recruiter. Evaluate resume strictly against JD & Priority Skills. Return ONLY valid JSON.';
             const expReqStr = reqExp > 0 ? `${reqExp}+ years` : 'Infer from JD';
-            const usrP = `JOB TITLE: ${state.jdTitle}\nPRIORITY SKILLS: ${state.prioritySkills.join(', ')}\nREQUIRED EXPERIENCE: ${expReqStr}\nWEIGHTS: Skills ${effectiveWeights.skills}%, Exp ${effectiveWeights.experience}%, Edu ${effectiveWeights.education}%\n\nJD:\n${state.jdText}\n\nRESUME (${res.candidateName}):\n${res.text.slice(0, 8000)}\n\nJSON keys: overallScore, skillsScore, experienceScore, roleAlignmentScore, yearsExperience, matchedSkills, missingSkills, bonusSkills, executiveSummary, keyExperiencePhrases, interviewQuestions.`;
+            const usrP = `JOB TITLE: ${state.jdTitle}\nPRIORITY SKILLS: ${state.prioritySkills.join(', ')}\nREQUIRED EXPERIENCE: ${expReqStr}\nWEIGHTS: Skills ${effectiveWeights.skills}%, Exp ${effectiveWeights.experience}%, Edu ${effectiveWeights.education}%\n\nJD:\n${state.jdText}\n\nRESUME (${res.candidateName}):\n${cleanText.slice(0, 8000)}\n\nJSON keys: overallScore, skillsScore, experienceScore, roleAlignmentScore, yearsExperience, matchedSkills, missingSkills, bonusSkills, executiveSummary, keyExperiencePhrases, interviewQuestions.`;
             const out = await callBrowserAIJson(sysP, usrP);
             const p = out.data;
+            p.isResume = true;
+            p.detection = detection;
+            p.documentStatus = 'Verified Resume';
             p.overallScore = clamp(p.overallScore, 0, 100);
             p.skillsScore = clamp(p.skillsScore, 0, 100);
             p.experienceScore = clamp(p.experienceScore, 0, 100);
             p.roleAlignmentScore = clamp(p.roleAlignmentScore, 0, 100);
-            p.tfidfSimilarity = Number(computeCosineSimilarity(state.jdText, res.text).toFixed(4));
+            p.tfidfSimilarity = Number(computeCosineSimilarity(state.jdText, cleanText).toFixed(4));
             aiEngineLabel = out.engine;
             analysis = p;
           } catch (err) {
-            analysis = analyzeWithLocalNLP(res, state.jdTitle, state.jdText, state.prioritySkills, effectiveWeights, reqExp);
+            analysis = analyzeWithLocalNLP({ ...res, text: cleanText }, state.jdTitle, state.jdText, state.prioritySkills, effectiveWeights, reqExp);
           }
         } else {
-          analysis = analyzeWithLocalNLP(res, state.jdTitle, state.jdText, state.prioritySkills, effectiveWeights, reqExp);
+          analysis = analyzeWithLocalNLP({ ...res, text: cleanText }, state.jdTitle, state.jdText, state.prioritySkills, effectiveWeights, reqExp);
         }
 
-        const eduInfo = extractEducationScore(res.text);
+        const eduInfo = analysis.isResume === false ? { score: 0, label: 'Not Applicable' } : extractEducationScore(cleanText);
         const enriched = {
           ...res,
           ...analysis,
@@ -3883,6 +3925,276 @@ Requirements:
     }
 
     function parseYearsNum(str) { const m = String(str || '').match(/(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; }
+
+    // =========================================================================
+    // 10B. DETECTING MODULE (DOCUMENT & RESUME VALIDATION CLASSIFIER)
+    // =========================================================================
+    const DetectingModule = (() => {
+      const RESUME_SECTION_RX = /(?:^|\n)[\s•\-*#]*(?:professional\s+summary|career\s+summary|executive\s+summary|summary|profile|objective|work\s+experience|professional\s+experience|experience|employment\s+history|career\s+history|technical\s+skills|core\s+skills|key\s+skills|skills|competencies|education|academic\s+background|qualifications|projects|key\s+projects|certifications|awards|publications|internships?)\b/i;
+      const RESUME_SECTION_GLOBAL_RX = /(?:^|\n)[\s•\-*#]*(?:professional\s+summary|career\s+summary|executive\s+summary|summary|profile|objective|work\s+experience|professional\s+experience|experience|employment\s+history|career\s+history|technical\s+skills|core\s+skills|key\s+skills|skills|competencies|education|academic\s+background|qualifications|projects|key\s+projects|certifications|awards|publications|internships?)\b/gi;
+      const JD_PHRASES = [
+        /\b(?:we are seeking|we're seeking|we are looking for|we're looking for|we are hiring)\b/i,
+        /\b(?:about the role|about the job|about the team|about us|role overview|position summary)\b/i,
+        /\b(?:what you(?:'ll| will) do|what we offer|what you bring|your responsibilities|key responsibilities)\b/i,
+        /\b(?:minimum qualifications|preferred qualifications|required qualifications|basic qualifications)\b/i,
+        /\b(?:the ideal candidate|successful candidate will|candidates should have|priority must-have)\b/i,
+        /\b(?:compensation|salary range|benefits include|equal opportunity employer|apply now|how to apply)\b/i,
+        /\b(?:demonstrated mastery of|partner closely with cross-functional)\b/i
+      ];
+      const JD_HEADER_GLOBAL_RX = /(?:^|\n)[\s•\-*#]*(?:responsibilities|requirements|qualifications|job description|job title|nice to have|perks & benefits)\s*:?/gi;
+      const CONTACT_PATTERNS = [
+        /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/,
+        /(?:\+?\d{1,3}[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/,
+        /(?:linkedin\.com\/in\/|github\.com\/|behance\.net\/|kaggle\.com\/)/i
+      ];
+      const EDU_RX = /\b(?:b\.?tech|b\.?e\.|b\.?sc|b\.?s\.|b\.?a\.|m\.?tech|m\.?sc|m\.?s\.|mba|ph\.?d|bachelor|master|doctorate|university|college|institute of technology|polytechnic|cgpa|gpa|diploma)\b/i;
+      const CHRON_GLOBAL_RX = /\b(?:19|20)\d{2}\s*[-–—to]+\s*(?:(?:19|20)\d{2}|present|current|now)\b/gi;
+      const BULLET_GLOBAL_RX = /(?:^|\n)\s*[-•*]\s+(?:architected|built|created|developed|designed|deployed|engineered|implemented|improved|integrated|led|managed|automated|optimized|reduced|launched|maintained|analyzed)\b/gi;
+      const CODE_PATTERNS = [
+        /(?:^|\n)\s*(?:import|from\s+\w+\s+import|def\s+\w+|class\s+\w+\s*[:(]|function\s+\w+|const\s+\w+\s*=|let\s+\w+\s*=|<\!DOCTYPE|<html|<div)\b/g,
+        /\b(?:SELECT\s+.+\s+FROM\s+\w+|CREATE\s+TABLE|Traceback\s+\(most recent call last\))\b/gi
+      ];
+      const NON_RESUME_DOC_RX = /\b(?:invoice\s*(?:no|number|#)|subtotal|grand\s+total|tax\s+amount|receipt|order\s+id|chapter\s+\d+|dear\s+diary|meeting\s+minutes|agenda\s+items|terms\s+and\s+conditions|privacy\s+policy)\b/i;
+
+      function sanitizeText(text) {
+        return String(text || '')
+          .replace(/\r\n/g, '\n')
+          .replace(/\r/g, '\n')
+          .replace(/\x00/g, ' ')
+          .split('\n')
+          .map(ln => ln.replace(/[ \t]+/g, ' ').trim())
+          .join('\n')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+      }
+
+      function normalizeWords(text) {
+        return (text.toLowerCase().match(/[a-z0-9+#]{2,}/g) || []);
+      }
+
+      function shingleOverlap(textA, textB, k = 4) {
+        const wa = normalizeWords(textA), wb = normalizeWords(textB);
+        if (wa.length < k || wb.length < k) {
+          const sa = new Set(wa), sb = new Set(wb);
+          if (!sa.size || !sb.size) return { jaccard: 0, containment: 0 };
+          let inter = 0;
+          sa.forEach(w => { if (sb.has(w)) inter++; });
+          const union = new Set([...sa, ...sb]).size;
+          return { jaccard: inter / union, containment: inter / sa.size };
+        }
+        const shA = new Set(), shB = new Set();
+        for (let i = 0; i <= wa.length - k; i++) shA.add(wa.slice(i, i + k).join(' '));
+        for (let i = 0; i <= wb.length - k; i++) shB.add(wb.slice(i, i + k).join(' '));
+        let inter = 0;
+        shA.forEach(s => { if (shB.has(s)) inter++; });
+        const union = new Set([...shA, ...shB]).size;
+        return { jaccard: inter / union, containment: inter / shA.size };
+      }
+
+      function lineMirrorRatio(docText, jdText) {
+        const dLines = docText.split('\n').map(l => l.trim().toLowerCase()).filter(l => l.length >= 18);
+        const jSet = new Set(jdText.split('\n').map(l => l.trim().toLowerCase()).filter(l => l.length >= 18));
+        if (!dLines.length || !jSet.size) return 0;
+        const hits = dLines.filter(l => jSet.has(l)).length;
+        return hits / dLines.length;
+      }
+
+      function analyzeDocument(documentText, opts = {}) {
+        const { jdTitle = '', jdText = '', fileName = '' } = opts;
+        const normalized = sanitizeText(documentText);
+        const words = normalizeWords(normalized);
+        const lines = normalized.split('\n').filter(l => l.trim());
+
+        if (normalized.startsWith('[Scanned/Canva PDF ready for Vision OCR]')) {
+          return {
+            isResume: true,
+            confidence: 60,
+            docType: 'resume',
+            reasons: ['Scanned PDF queued for Vision OCR validation.'],
+            warnings: ['Vision OCR required before final scoring.']
+          };
+        }
+
+        if (normalized.length < 60 || words.length < 15) {
+          return {
+            isResume: false,
+            confidence: 96,
+            docType: 'invalid_or_empty',
+            reasons: [
+              `Document is too short (${words.length} words, ${normalized.length} chars) to be a valid resume.`,
+              'Resumes require structured experience, education, or skills context.'
+            ],
+            warnings: ['Upload a complete PDF, DOCX, or TXT resume.']
+          };
+        }
+
+        const alphaCount = (normalized.match(/[a-zA-Z]/g) || []).length;
+        if (alphaCount / Math.max(1, normalized.length) < 0.42) {
+          return {
+            isResume: false,
+            confidence: 94,
+            docType: 'invalid_or_empty',
+            reasons: ['High ratio of non-alphabetic symbols or corrupt text detected.'],
+            warnings: ['File content does not resemble readable resume prose.']
+          };
+        }
+
+        const sectionHits = Array.from(new Set((normalized.match(RESUME_SECTION_GLOBAL_RX) || []).map(s => s.trim().toLowerCase())));
+        const contactHits = CONTACT_PATTERNS.filter(rx => rx.test(normalized)).length;
+        const eduHit = EDU_RX.test(normalized);
+        const chronHits = (normalized.match(CHRON_GLOBAL_RX) || []).length;
+        const bulletHits = (normalized.match(BULLET_GLOBAL_RX) || []).length;
+        const yearsClaim = /\b\d+(?:\.\d+)?\+?\s*(?:years?|yrs?)\s+(?:of\s+)?(?:experience|hands-on|internship)/i.test(normalized);
+
+        const firstLine = lines[0] || '';
+        const nameHeader = firstLine.length > 2 && firstLine.length <= 45 && /^[A-Za-z\s.'-]+$/.test(firstLine)
+          && firstLine.split(/\s+/).length >= 2 && firstLine.split(/\s+/).length <= 4
+          && !/\b(?:job|description|responsibilities|requirements|invoice|chapter|notes|readme)\b/i.test(firstLine);
+
+        let resumeSignals = 0;
+        if (sectionHits.length >= 2) resumeSignals += 3;
+        else if (sectionHits.length === 1) resumeSignals += 1;
+        if (contactHits >= 1) resumeSignals += 2;
+        if (eduHit) resumeSignals += 2;
+        if (chronHits >= 1) resumeSignals += 2;
+        if (bulletHits >= 2) resumeSignals += 2;
+        else if (bulletHits === 1) resumeSignals += 1;
+        if (nameHeader) resumeSignals += 1;
+        if (yearsClaim) resumeSignals += 1;
+
+        const jdCombined = sanitizeText(`${jdTitle}\n${jdText}`);
+        const { jaccard, containment } = jdCombined ? shingleOverlap(normalized, jdCombined, 4) : { jaccard: 0, containment: 0 };
+        const mirror = jdCombined ? lineMirrorRatio(normalized, jdCombined) : 0;
+        const jdPhraseHits = JD_PHRASES.filter(rx => rx.test(normalized)).length;
+        const jdHeaderHits = (normalized.match(JD_HEADER_GLOBAL_RX) || []).length;
+        const hasStrongIdentity = contactHits >= 1 && eduHit && chronHits >= 1;
+
+        const reasons = [], warnings = [];
+        let isJdEcho = false;
+        if (jdCombined && (containment >= 0.35 || jaccard >= 0.30 || mirror >= 0.40) && !hasStrongIdentity) {
+          isJdEcho = true;
+          reasons.push(`Matches the target Job Description phrasing (${Math.round(Math.max(containment, jaccard, mirror) * 100)}% phrase/line echo).`);
+        }
+        if ((jdPhraseHits >= 2 || (jdPhraseHits >= 1 && jdHeaderHits >= 2)) && !hasStrongIdentity && (resumeSignals < 7 || (contactHits === 0 && chronHits === 0))) {
+          isJdEcho = true;
+          reasons.push("Contains employer/hiring-post language ('We are seeking', 'Responsibilities', 'Requirements') rather than candidate history.");
+        }
+
+        if (isJdEcho) {
+          if (!contactHits) reasons.push('Missing candidate contact details (email, phone, LinkedIn/GitHub).');
+          if (!eduHit && !chronHits) reasons.push('No candidate education credentials or employment date ranges detected.');
+          warnings.push('Job descriptions uploaded as candidate files are blocked from scoring (forced to 0%).');
+          return {
+            isResume: false,
+            confidence: Math.min(99, Math.max(82, Math.round(75 + Math.max(containment, mirror) * 20 + jdPhraseHits * 4))),
+            docType: 'job_description',
+            reasons,
+            warnings
+          };
+        }
+
+        const codeHits = CODE_PATTERNS.reduce((acc, rx) => acc + (normalized.match(rx) || []).length, 0);
+        const nonResDoc = NON_RESUME_DOC_RX.test(normalized);
+        const punctDensity = ((normalized.match(/[{};]/g) || []).length) / Math.max(1, normalized.length);
+
+        if ((codeHits >= 3 || punctDensity > 0.03) && resumeSignals < 5) {
+          return {
+            isResume: false,
+            confidence: 92,
+            docType: 'non_resume_text',
+            reasons: [
+              'Document appears to be source code, config, or structured logs rather than a resume.',
+              'Lacks candidate profile, education, and employment timeline structure.'
+            ],
+            warnings: ['Scored 0% because non-resume technical files are excluded from matching.']
+          };
+        }
+
+        if (nonResDoc && resumeSignals < 5) {
+          return {
+            isResume: false,
+            confidence: 89,
+            docType: 'non_resume_text',
+            reasons: ['Document resembles general notes, an invoice, or an article rather than a candidate CV.'],
+            warnings: ['Scored 0% until a structured resume is provided.']
+          };
+        }
+
+        if (resumeSignals < 4 || (sectionHits.length === 0 && contactHits === 0 && !eduHit && chronHits === 0)) {
+          if (!sectionHits.length) reasons.push('Missing standard resume sections (Experience, Education, Skills, Projects).');
+          if (!contactHits) reasons.push('No candidate identity or contact markers found (email, phone, LinkedIn/GitHub).');
+          if (!eduHit && !chronHits) reasons.push('No work timeline date ranges (e.g., 2022 - Present) or education history found.');
+          if (!bulletHits) reasons.push('Lacks project or experience achievement statements.');
+          warnings.push('Arbitrary text or notes are flagged as non-resume and cannot inflate match percentages.');
+          return {
+            isResume: false,
+            confidence: Math.min(96, Math.max(76, 94 - resumeSignals * 5)),
+            docType: 'non_resume_text',
+            reasons,
+            warnings
+          };
+        }
+
+        const okReasons = [];
+        if (sectionHits.length >= 2) okReasons.push(`Structured CV sections (${sectionHits.length} detected)`);
+        if (contactHits) okReasons.push('Candidate contact/profile markers found');
+        if (eduHit || chronHits) okReasons.push('Career timeline / education credentials verified');
+        if (bulletHits) okReasons.push(`Experience/project bullets (${bulletHits} matched)`);
+        if (fileName.toLowerCase().endsWith('.txt') && !contactHits) {
+          warnings.push('Plain TXT resume validated, though explicit contact details were not detected.');
+        }
+
+        return {
+          isResume: true,
+          confidence: Math.min(99, Math.max(68, 52 + resumeSignals * 4)),
+          docType: 'resume',
+          reasons: okReasons.length ? okReasons : ['Valid candidate resume structure detected.'],
+          warnings
+        };
+      }
+
+      function buildRejectedResult(candidateName, jdTitle, detection, latencyMs = 1, engine = 'DetectingModule Gate (Blocked)') {
+        const statusMap = {
+          job_description: 'JD Echo Blocked',
+          non_resume_text: 'Not a Resume',
+          invalid_or_empty: 'Invalid Document'
+        };
+        const docStatus = statusMap[detection.docType] || 'Not a Resume';
+        const reason0 = (detection.reasons && detection.reasons[0]) || 'Uploaded text is not a valid candidate resume.';
+        return {
+          isResume: false,
+          detection,
+          documentStatus: docStatus,
+          overallScore: 0,
+          skillsScore: 0,
+          baseSkillsScore: 0,
+          depthBonusPts: 0,
+          experienceScore: 0,
+          roleAlignmentScore: 0,
+          educationScore: 0,
+          educationSummary: 'Not Applicable',
+          yearsExperience: '0 yrs',
+          matchedSkills: [],
+          missingSkills: [],
+          bonusSkills: [],
+          metricLinesCount: 0,
+          executiveSummary: `Blocked by DetectingModule (${docStatus}) for ${jdTitle}: ${reason0}`,
+          keyExperiencePhrases: [],
+          interviewQuestions: [],
+          tfidfSimilarity: 0,
+          latencyMs,
+          engine,
+          confidenceScore: detection.confidence,
+          riskLevel: `Blocked • ${docStatus}`,
+          riskTone: 'rose',
+          radarDimensions: { technicalDepth: 0, domainFit: 0, projectExecution: 0, toolingBreadth: 0, roleAlignment: 0 },
+          scoreDrivers: [{ label: `DetectingModule Gate (${docStatus})`, impact: -100, signal: (detection.reasons || []).slice(0, 2).join('; ') }],
+          reliabilityMetrics: { extractionIntegrity: detection.docType === 'invalid_or_empty' ? 35 : 88, signalCoverage: 0, scoringConsistency: 100 }
+        };
+      }
+
+      return { sanitizeText, analyzeDocument, buildRejectedResult };
+    })();
 
     // =========================================================================
     // 11. LOCAL NLP ENGINE + EXPLAINABLE AI (XAI) TELEMETRY
@@ -3974,6 +4286,23 @@ Requirements:
 
     function analyzeWithLocalNLP(resume, jdTitle, jdText, prioritySkills, weights, requiredExpYears = 0) {
       const t0 = performance.now();
+      const cleanText = DetectingModule.sanitizeText(resume.text);
+      const detection = DetectingModule.analyzeDocument(cleanText, {
+        jdTitle,
+        jdText,
+        fileName: resume.fileName || resume.candidateName || '',
+        sourceType: resume.sourceType || 'TEXT'
+      });
+      if (!detection.isResume) {
+        return DetectingModule.buildRejectedResult(
+          resume.candidateName || 'Candidate',
+          jdTitle,
+          detection,
+          Math.max(1, Math.round(performance.now() - t0)),
+          'Web AI (DetectingModule Gate)'
+        );
+      }
+
       const jdCombined = `${jdTitle} ${jdText}`;
       const targetSkills = prioritySkills.length > 0
         ? prioritySkills
@@ -4047,6 +4376,7 @@ Requirements:
       ];
 
       const base = {
+        isResume: true, detection, documentStatus: 'Verified Resume',
         overallScore, skillsScore, baseSkillsScore, depthBonusPts, experienceScore, roleAlignmentScore,
         educationScore: eduInfo.score, educationSummary: eduInfo.label,
         yearsExperience, matchedSkills, missingSkills, bonusSkills, metricLinesCount,
@@ -4151,12 +4481,14 @@ Requirements:
     }
 
     function sortCandidatesArray() {
+      const byValidityFirst = (a, b) => (b.isResume !== false ? 1 : 0) - (a.isResume !== false ? 1 : 0);
       if (state.sortBy === 'exp') {
-        state.results.sort((a, b) => (b.yearsNum || 0) - (a.yearsNum || 0) || b.overallScore - a.overallScore || b.skillsScore - a.skillsScore);
+        state.results.sort((a, b) => byValidityFirst(a, b) || (b.yearsNum || 0) - (a.yearsNum || 0) || b.overallScore - a.overallScore || b.skillsScore - a.skillsScore);
       } else if (state.sortBy === 'skills') {
-        state.results.sort((a, b) => b.matchedSkills.length - a.matchedSkills.length || b.skillsScore - a.skillsScore || b.overallScore - a.overallScore);
+        state.results.sort((a, b) => byValidityFirst(a, b) || b.matchedSkills.length - a.matchedSkills.length || b.skillsScore - a.skillsScore || b.overallScore - a.overallScore);
       } else {
         state.results.sort((a, b) =>
+          byValidityFirst(a, b) ||
           (b.overallScore - a.overallScore) ||
           (b.skillsScore - a.skillsScore) ||
           ((b.matchedSkills?.length || 0) - (a.matchedSkills?.length || 0)) ||
@@ -4201,10 +4533,12 @@ Requirements:
 
     function updateKPIs() {
       const total = state.results.length, thr = state.settings.shortlistThreshold;
-      const topScore = total ? Math.max(...state.results.map(r => r.overallScore)) : 0;
-      const avgFit = total ? Math.round(state.results.reduce((acc, r) => acc + r.overallScore, 0) / total) : 0;
-      const shortlisted = state.results.filter(r => r.decision === 'Shortlisted').length;
-      const highMatchPending = state.results.filter(r => r.decision === 'Pending' && r.overallScore >= thr).length;
+      const validResults = state.results.filter(r => r.isResume !== false);
+      const flaggedCount = total - validResults.length;
+      const topScore = validResults.length ? Math.max(...validResults.map(r => r.overallScore)) : 0;
+      const avgFit = validResults.length ? Math.round(validResults.reduce((acc, r) => acc + r.overallScore, 0) / validResults.length) : 0;
+      const shortlisted = validResults.filter(r => r.decision === 'Shortlisted').length;
+      const highMatchPending = validResults.filter(r => r.decision === 'Pending' && r.overallScore >= thr).length;
       animateValue(document.getElementById('kpi-total'), total);
       animateValue(document.getElementById('kpi-top-score'), topScore, '%');
       animateValue(document.getElementById('kpi-avg-skills'), avgFit, '%');
@@ -4212,7 +4546,7 @@ Requirements:
       const thrSub = document.getElementById('kpi-threshold-sub');
       if (thrSub) {
         thrSub.innerHTML = total
-          ? `${shortlisted} human approved &bull; ${highMatchPending} &ge;${thr}% to review`
+          ? `${shortlisted} approved &bull; ${highMatchPending} &ge;${thr}%${flaggedCount ? ` &bull; ${flaggedCount} non-resume blocked` : ''}`
           : 'Human approved (0 auto-rejected)';
       }
       updatePipelineBanner();
@@ -4299,39 +4633,56 @@ Requirements:
       const radius = 22, circumference = 2 * Math.PI * radius;
       list.innerHTML = filtered.map((cand, idx) => {
         const globalRank = state.results.findIndex(r => r.id === cand.id) + 1;
+        const isFlagged = cand.isResume === false || cand.detection?.isResume === false;
+        const det = cand.detection || { isResume: true, confidence: cand.confidenceScore || 88, docType: 'resume', reasons: [], warnings: [] };
         const displayName = getDisplayName(cand, idx);
-        const tone = getScoreTone(cand.overallScore);
-        const offset = (circumference * (1 - cand.overallScore / 100)).toFixed(2);
-        const rankStyle = globalRank === 1 ? 'pill-primary' : globalRank === 2 ? 'pill-secondary' : 'studio-subcard';
-        const proofSnippet = extractCandidateProofSnippet(cand);
+        const tone = isFlagged ? { stroke: '#DC2626', pill: 'pill-rose' } : getScoreTone(cand.overallScore);
+        const displayScore = isFlagged ? 0 : cand.overallScore;
+        const offset = (circumference * (1 - displayScore / 100)).toFixed(2);
+        const rankStyle = isFlagged ? 'pill-rose' : globalRank === 1 ? 'pill-primary' : globalRank === 2 ? 'pill-secondary' : 'studio-subcard';
+        const proofSnippet = isFlagged ? '' : extractCandidateProofSnippet(cand);
+        const statusBadgeLabel = cand.documentStatus || (det.docType === 'job_description' ? 'JD Echo Blocked' : det.docType === 'invalid_or_empty' ? 'Invalid Document' : 'Not a Resume');
 
         return `
           <div onclick="openCandidateDrawer('${cand.id}')"
-               class="spotlight-card tilt-card wiggle-card stagger-in cand-row-pad rounded-xl p-4 sm:p-5 cursor-pointer flex flex-col xl:flex-row xl:items-center justify-between gap-4"
+               class="spotlight-card tilt-card wiggle-card stagger-in cand-row-pad rounded-xl p-4 sm:p-5 cursor-pointer flex flex-col xl:flex-row xl:items-center justify-between gap-4 ${isFlagged ? 'border-rose-500/45' : ''}"
                data-wiggle-depth="0.65" style="--stagger-delay: ${idx * 65}ms;">
             <div class="flex items-start gap-3.5 min-w-0 flex-1">
-              <div class="w-8 h-8 rounded-lg ${rankStyle} flex items-center justify-center font-mono text-xs font-bold tabular-nums shrink-0 mt-0.5">#${globalRank}</div>
+              <div class="w-8 h-8 rounded-lg ${rankStyle} flex items-center justify-center font-mono text-xs font-bold tabular-nums shrink-0 mt-0.5">${isFlagged ? '!' : `#${globalRank}`}</div>
               <div class="min-w-0 flex-1 space-y-2">
                 <div class="flex flex-wrap items-center gap-2">
                   <h3 class="text-sm font-bold truncate" style="color: var(--text-primary)">${escapeHtml(displayName)}</h3>
-                  ${getDecisionBadge(cand.decision)}
-                  <span class="px-1.5 py-0.5 rounded text-[9px] font-mono studio-subcard" style="color: var(--text-muted)">Conf: ${cand.confidenceScore || 88}%</span>
+                  ${isFlagged
+                    ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold pill-rose">${escapeHtml(statusBadgeLabel)}</span>
+                       <span class="px-1.5 py-0.5 rounded text-[9px] font-mono studio-subcard" style="color: var(--text-muted)">docType: ${escapeHtml(det.docType)}</span>`
+                    : `${getDecisionBadge(cand.decision)}`
+                  }
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-mono studio-subcard" style="color: var(--text-muted)">${isFlagged ? 'Detector' : 'Conf'}: ${det.confidence ?? cand.confidenceScore ?? 88}%</span>
                 </div>
                 <p class="text-xs truncate" style="color: var(--text-secondary)">
-                  ${escapeHtml(cand.roleTitle || 'Technical Candidate')} <span class="mx-1.5 opacity-40">&bull;</span>
-                  <span class="font-mono tabular-nums">${escapeHtml(cand.yearsExperience)} exp</span>
+                  ${isFlagged
+                    ? `${escapeHtml(det.docType === 'job_description' ? 'Detected as Job Description / Prompt Echo' : 'Not recognized as a candidate resume')} <span class="mx-1.5 opacity-40">&bull;</span> <span class="font-mono">${escapeHtml(cand.fileName)}</span>`
+                    : `${escapeHtml(cand.roleTitle || 'Technical Candidate')} <span class="mx-1.5 opacity-40">&bull;</span> <span class="font-mono tabular-nums">${escapeHtml(cand.yearsExperience)} exp</span>`
+                  }
                 </p>
-                <div class="flex flex-wrap gap-1.5 pt-0.5">
-                  ${cand.matchedSkills.slice(0, 5).map(s => `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-emerald">&check; ${escapeHtml(s)}</span>`).join('')}
-                  ${cand.matchedSkills.length > 5 ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono studio-subcard" style="color: var(--text-muted)">+${cand.matchedSkills.length - 5}</span>` : ''}
-                  ${state.settings.showGaps ? cand.missingSkills.slice(0, 3).map(s => `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-rose">Gap: ${escapeHtml(s)}</span>`).join('') : ''}
-                </div>
-                ${state.settings.showInlineProof && proofSnippet ? `
-                  <p class="text-[11px] leading-relaxed px-2.5 py-1.5 rounded-lg studio-subcard" style="color: var(--text-secondary)">
-                    <span class="font-mono text-[10px] font-bold uppercase tracking-wider mr-1" style="color: var(--accent-secondary)">Proof:</span>
-                    ${highlightSnippetInline(proofSnippet, cand.matchedSkills)}
-                  </p>
-                ` : ''}
+                ${isFlagged ? `
+                  <div class="px-3 py-2 rounded-lg pill-rose text-[11px] space-y-1">
+                    <p class="font-semibold">DetectingModule Gate &mdash; Excluded from match scoring (0%)</p>
+                    <p class="opacity-90">${escapeHtml((det.reasons || [])[0] || 'Missing candidate resume structure.')}</p>
+                  </div>
+                ` : `
+                  <div class="flex flex-wrap gap-1.5 pt-0.5">
+                    ${cand.matchedSkills.slice(0, 5).map(s => `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-emerald">&check; ${escapeHtml(s)}</span>`).join('')}
+                    ${cand.matchedSkills.length > 5 ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono studio-subcard" style="color: var(--text-muted)">+${cand.matchedSkills.length - 5}</span>` : ''}
+                    ${state.settings.showGaps ? cand.missingSkills.slice(0, 3).map(s => `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold pill-rose">Gap: ${escapeHtml(s)}</span>`).join('') : ''}
+                  </div>
+                  ${state.settings.showInlineProof && proofSnippet ? `
+                    <p class="text-[11px] leading-relaxed px-2.5 py-1.5 rounded-lg studio-subcard" style="color: var(--text-secondary)">
+                      <span class="font-mono text-[10px] font-bold uppercase tracking-wider mr-1" style="color: var(--accent-secondary)">Proof:</span>
+                      ${highlightSnippetInline(proofSnippet, cand.matchedSkills)}
+                    </p>
+                  ` : ''}
+                `}
               </div>
             </div>
 
@@ -4343,25 +4694,32 @@ Requirements:
                           stroke-dasharray="${circumference.toFixed(2)}" stroke-dashoffset="${REDUCED_MOTION_QUERY.matches ? offset : circumference.toFixed(2)}"
                           data-target-offset="${offset}" class="leaderboard-ring radial-ring-arc" />
                 </svg>
-                <span class="absolute text-xs font-mono font-bold tabular-nums" style="color: var(--text-primary)">${cand.overallScore}%</span>
+                <span class="absolute text-xs font-mono font-bold tabular-nums" style="color: var(--text-primary)">${displayScore}%</span>
               </div>
 
               <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" onclick="event.stopPropagation(); setDecision('${cand.id}', 'Shortlisted')"
-                        class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer ${cand.decision === 'Shortlisted' ? 'bg-emerald-600 text-white' : 'pill-emerald hover:brightness-95'}"
-                        title="Human approve candidate for interview">
-                  Shortlist
-                </button>
-                <button type="button" onclick="event.stopPropagation(); setDecision('${cand.id}', 'Hold')"
-                        class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer ${cand.decision === 'Hold' ? 'bg-amber-500 text-white' : 'pill-amber hover:brightness-95'}"
-                        title="Keep on hold for team discussion">
-                  Hold
-                </button>
-                <button type="button" onclick="event.stopPropagation(); setDecision('${cand.id}', 'Rejected')"
-                        class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer ${cand.decision === 'Rejected' ? 'bg-rose-600 text-white' : 'pill-rose hover:brightness-95'}"
-                        title="Mark not a fit">
-                  Reject
-                </button>
+                ${isFlagged ? `
+                  <button type="button" onclick="event.stopPropagation(); setDecision('${cand.id}', 'Rejected')"
+                          class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer ${cand.decision === 'Rejected' ? 'bg-rose-600 text-white' : 'pill-rose hover:brightness-95'}">
+                    Confirm Invalid
+                  </button>
+                ` : `
+                  <button type="button" onclick="event.stopPropagation(); setDecision('${cand.id}', 'Shortlisted')"
+                          class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer ${cand.decision === 'Shortlisted' ? 'bg-emerald-600 text-white' : 'pill-emerald hover:brightness-95'}"
+                          title="Human approve candidate for interview">
+                    Shortlist
+                  </button>
+                  <button type="button" onclick="event.stopPropagation(); setDecision('${cand.id}', 'Hold')"
+                          class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer ${cand.decision === 'Hold' ? 'bg-amber-500 text-white' : 'pill-amber hover:brightness-95'}"
+                          title="Keep on hold for team discussion">
+                    Hold
+                  </button>
+                  <button type="button" onclick="event.stopPropagation(); setDecision('${cand.id}', 'Rejected')"
+                          class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer ${cand.decision === 'Rejected' ? 'bg-rose-600 text-white' : 'pill-rose hover:brightness-95'}"
+                          title="Mark not a fit">
+                    Reject
+                  </button>
+                `}
                 <button type="button" onclick="event.stopPropagation(); openCandidateDrawer('${cand.id}')"
                         class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold studio-subcard hover:border-[var(--accent-primary)] transition cursor-pointer" style="color: var(--text-primary)">
                   <span>Inspect</span>
@@ -4703,6 +5061,21 @@ Requirements:
           </div>
 
           ${state.compareTop && topBenchmark ? renderComparePanel(cand, topBenchmark, rank === 1 ? '#2' : '#1') : ''}
+
+          ${(cand.isResume === false || cand.detection?.isResume === false) ? `
+            <div class="rounded-xl p-4 pill-rose space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-xs font-bold">DetectingModule Gate &mdash; ${escapeHtml(cand.documentStatus || 'Not a Resume')}</p>
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold studio-subcard" style="color: var(--text-primary)">
+                  docType: ${escapeHtml(cand.detection?.docType || 'non_resume_text')} &bull; Confidence ${cand.detection?.confidence ?? 90}%
+                </span>
+              </div>
+              <ul class="space-y-1 text-xs list-disc pl-4">
+                ${(cand.detection?.reasons || []).map(r => `<li>${escapeHtml(r)}</li>`).join('')}
+              </ul>
+              ${(cand.detection?.warnings || []).length ? `<p class="text-[11px] font-mono opacity-90">${escapeHtml(cand.detection.warnings.join(' '))}</p>` : ''}
+            </div>
+          ` : ''}
 
           ${state.settings.enableXaiDrawerTab ? `
             <!-- DRAWER VIEW TABS: HIGHLIGHTED EVIDENCE (PRIMARY) vs XAI TELEMETRY & SKILL GRAPH -->

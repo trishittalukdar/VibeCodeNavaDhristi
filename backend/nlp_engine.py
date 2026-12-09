@@ -14,8 +14,10 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 try:
     from .ai_providers import compute_xai_telemetry
+    from .detecting_module import build_rejected_screening_result, detect_resume_document, sanitize_document_text
 except ImportError:
     from ai_providers import compute_xai_telemetry
+    from detecting_module import build_rejected_screening_result, detect_resume_document, sanitize_document_text
 
 KNOWN_TECH_SKILLS: list[str] = [
     "Python", "JavaScript", "TypeScript", "React", "Node.js", "Next.js", "Tailwind CSS",
@@ -113,6 +115,23 @@ def analyze_with_nlp(
     experience-target calibration + XAI telemetry.
     """
     t0 = time.perf_counter()
+    normalized_resume = sanitize_document_text(resume_text)
+    detection = detect_resume_document(
+        normalized_resume,
+        jd_title=jd_title,
+        jd_text=jd_text,
+        file_name=candidate_name,
+    )
+    if not detection["isResume"]:
+        return build_rejected_screening_result(
+            candidate_name=candidate_name,
+            jd_title=jd_title,
+            detection=detection,
+            latency_ms=(time.perf_counter() - t0) * 1000,
+            engine="Python NLP (DetectingModule Gate)",
+        )
+
+    resume_text = normalized_resume
     opts = scoring_options or {}
     depth_scoring = bool(opts.get("depthScoring", True))
     impact_boost = bool(opts.get("impactBoost", True))
@@ -233,6 +252,9 @@ def analyze_with_nlp(
     elapsed_ms = round((time.perf_counter() - t0) * 1000, 2)
 
     base_result: dict[str, Any] = {
+        "isResume": True,
+        "detection": detection,
+        "documentStatus": "Verified Resume",
         "overallScore": overall_score,
         "skillsScore": clamp(skills_score, 0, 100),
         "experienceScore": experience_score,
